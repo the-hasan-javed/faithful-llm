@@ -1,0 +1,30 @@
+{"id": 1, "ticker": "AAPL", "sector": "Technology", "headline": "Apple beats expectations as profit surges and revenue growth accelerates", "label": "positive", "gold_evidence": "beats expectations"}
+{"id": 2, "ticker": "MSFT", "sector": "Technology", "headline": "Microsoft raises guidance after strong cloud growth and record profit", "label": "positive", "gold_evidence": "raises guidance"}
+{"id": 3, "ticker": "NVDA", "sector": "Technology", "headline": "Nvidia stock jumps on robust demand and upgraded outlook", "label": "positive", "gold_evidence": "jumps"}
+{"id": 4, "ticker": "JPM", "sector": "Finance", "headline": "JPMorgan outperforms rivals with gains in trading and higher earnings", "label": "positive", "gold_evidence": "outperforms"}
+{"id": 5, "ticker": "HD", "sector": "Retail", "headline": "Home Depot sales rise as customers return, lifting full-year outlook", "label": "positive", "gold_evidence": "sales rise"}
+{"id": 6, "ticker": "XOM", "sector": "Energy", "headline": "Exxon wins approval for expansion and reports profitable quarter", "label": "positive", "gold_evidence": "wins approval"}
+{"id": 7, "ticker": "AMZN", "sector": "Technology", "headline": "Amazon expands logistics network and announces share buyback", "label": "positive", "gold_evidence": "expands"}
+{"id": 8, "ticker": "PFE", "sector": "Healthcare", "headline": "Pfizer exceeds forecasts; optimistic outlook boosts shares", "label": "positive", "gold_evidence": "exceeds forecasts"}
+{"id": 9, "ticker": "UNH", "sector": "Healthcare", "headline": "UnitedHealth raises dividend and upgrades profit forecast", "label": "positive", "gold_evidence": "raises dividend"}
+{"id": 10, "ticker": "TSLA", "sector": "Auto", "headline": "Tesla deliveries climb sharply, beating estimates with record output", "label": "positive", "gold_evidence": "beating estimates"}
+{"id": 11, "ticker": "INTC", "sector": "Technology", "headline": "Intel misses estimates as losses widen and guidance is cut", "label": "negative", "gold_evidence": "misses estimates"}
+{"id": 12, "ticker": "BA", "sector": "Aerospace", "headline": "Boeing faces probe and falls after warning on debt and delays", "label": "negative", "gold_evidence": "faces probe"}
+{"id": 13, "ticker": "NKE", "sector": "Retail", "headline": "Nike cuts forecast; sales decline prompts layoffs", "label": "negative", "gold_evidence": "cuts forecast"}
+{"id": 14, "ticker": "META", "sector": "Technology", "headline": "Meta plunges as weak ad sales and rising losses trouble investors", "label": "negative", "gold_evidence": "plunges"}
+{"id": 15, "ticker": "WFC", "sector": "Finance", "headline": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs", "label": "negative", "gold_evidence": "downgraded"}
+{"id": 16, "ticker": "CVX", "sector": "Energy", "headline": "Oil prices drop; Chevron warns earnings will fall on weak demand", "label": "negative", "gold_evidence": "warns earnings"}
+{"id": 17, "ticker": "DIS", "sector": "Media", "headline": "Disney misses subscriber targets, revenue declines and shares slide", "label": "negative", "gold_evidence": "misses subscriber"}
+{"id": 18, "ticker": "UBER", "sector": "Transport", "headline": "Uber announces job cuts after disappointing quarter and growing debt", "label": "negative", "gold_evidence": "disappointing"}
+{"id": 19, "ticker": "F", "sector": "Auto", "headline": "Ford recalls vehicles; recall costs drag profit lower", "label": "negative", "gold_evidence": "recalls"}
+{"id": 20, "ticker": "LLY", "sector": "Healthcare", "headline": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles", "label": "negative", "gold_evidence": "faces lawsuit"}
+{"id": 21, "ticker": "AAPL", "sector": "Technology", "headline": "Apple schedules annual shareholder meeting for March", "label": "neutral", "gold_evidence": "shareholder meeting"}
+{"id": 22, "ticker": "MSFT", "sector": "Technology", "headline": "Microsoft names date for annual investor presentation", "label": "neutral", "gold_evidence": "investor presentation"}
+{"id": 23, "ticker": "JPM", "sector": "Finance", "headline": "JPMorgan publishes 2026 conference schedule", "label": "neutral", "gold_evidence": "conference schedule"}
+{"id": 24, "ticker": "XOM", "sector": "Energy", "headline": "Exxon board sets date for annual shareholder vote", "label": "neutral", "gold_evidence": "shareholder vote"}
+{"id": 25, "ticker": "AMZN", "sector": "Technology", "headline": "Amazon announces location for its yearly shareholder gathering", "label": "neutral", "gold_evidence": "shareholder gathering"}
+{"id": 26, "ticker": "PFE", "sector": "Healthcare", "headline": "Pfizer calendar lists upcoming medical conference appearances", "label": "neutral", "gold_evidence": "conference appearances"}
+{"id": 27, "ticker": "HD", "sector": "Retail", "headline": "Home Depot confirms timing of annual shareholders event", "label": "neutral", "gold_evidence": "shareholders event"}
+{"id": 28, "ticker": "DIS", "sector": "Media", "headline": "Disney releases schedule for annual meeting of shareholders", "label": "neutral", "gold_evidence": "annual meeting"}
+{"id": 29, "ticker": "NKE", "sector": "Retail", "headline": "Nike details agenda for upcoming annual shareholder session", "label": "neutral", "gold_evidence": "shareholder session"}
+{"id": 30, "ticker": "UNH", "sector": "Healthcare", "headline": "UnitedHealth posts investor day agenda online", "label": "neutral", "gold_evidence": "investor day"}
