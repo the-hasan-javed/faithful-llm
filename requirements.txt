@@ -1,0 +1,5 @@
+# Core pipeline and tests use only the Python standard library -- nothing to install.
+# Optional, only for the real-LLM backends (no pip packages needed either):
+#   --backend opencode : uses your local `opencode` CLI (any authenticated model)
+#   --backend llm      : any OpenAI-compatible HTTP API (Ollama / OpenAI / Groq ...)
+#   --source newsapi   : requires NEWSAPI_KEY env var (https://newsapi.org free tier)

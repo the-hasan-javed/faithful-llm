@@ -1,5 +1,6 @@
 import sys, unittest
 from pathlib import Path
+from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import finfaith as F
 
@@ -37,6 +38,33 @@ class TestFinFaithLM(unittest.TestCase):
         self.assertEqual(out["best_prompt"], "P2_evidence+direction+magnitude")
         self.assertGreater(out["prompt_scores"]["P2_evidence+direction+magnitude"],
                            out["prompt_scores"]["P0_generic"])
+
+    def test_opencode_backend_predict_and_cache(self):
+        b = F.OpenCodeBackend("opencode-go/muse-ember-1.1-free")
+        fake = mock.Mock(stdout='{"label": "positive", "confidence": 90}\n', stderr="", returncode=0)
+        with mock.patch.object(F.subprocess, "run", return_value=fake) as run:
+            lab, dist = b.predict("Nvidia stock jumps on robust demand")
+            self.assertEqual(lab, "positive"); self.assertAlmostEqual(dist["positive"], 0.9)
+            cmd = run.call_args[0][0]
+            self.assertEqual(cmd[:4], ["opencode", "run", "--model", "opencode-go/muse-ember-1.1-free"])
+            b.predict("Nvidia stock jumps on robust demand")  # cached: no second call
+            self.assertEqual(run.call_count, 1)
+
+    def test_opencode_backend_retries_after_timeout(self):
+        b = F.OpenCodeBackend()
+        fake = mock.Mock(stdout='{"label": "negative", "confidence": 80}\n', stderr="", returncode=0)
+        hang = F.subprocess.TimeoutExpired(cmd="opencode", timeout=300)
+        with mock.patch.object(F.subprocess, "run", side_effect=[hang, fake]) as run:
+            lab, _ = b.predict("Intel misses estimates")
+            self.assertEqual(lab, "negative"); self.assertEqual(run.call_count, 2)
+
+    def test_llm_explain_accepts_trajectory_dicts(self):
+        b = F.OpenCodeBackend()
+        b._chat = lambda p: "because exact words drove it"
+        out = b.explain(self.records[0], "positive", 2,
+                        trajectory=[{"explanation": "old", "fidelity": 0.1}],
+                        prompt=F.LEVEL_PROMPTS[2])
+        self.assertEqual(out, "because exact words drove it")
 
     def test_rss_parser(self):
         import xml.etree.ElementTree as ET

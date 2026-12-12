@@ -17,8 +17,11 @@ Usage
   python3 src/finfaith.py                                   # bundled labelled news
   python3 src/finfaith.py --source rss --ticker AAPL        # live Yahoo-Finance RSS (no key)
   python3 src/finfaith.py --backend llm --model llama3.2 --base-url http://localhost:11434/v1
+  python3 src/finfaith.py --backend opencode --ids 1,3,11 --out results/llm.json
+  # (local OpenCode CLI; default model opencode-go/muse-ember-1.1-free)
 """
-import argparse, json, math, os, re, sys, urllib.request, urllib.parse
+import argparse, json, math, os, re, subprocess, sys, urllib.request, urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -99,6 +102,7 @@ TRIGGER_PROMPTS = {  # Alg.2 candidates: prompt text -> explainer specificity le
     "P1_evidence": "Explain the decision, citing the exact words in the headline that drove it.",
     "P2_evidence+direction+magnitude": "Explain citing the exact driving words, their direction and combined magnitude; never use generic statements.",
 }
+LEVEL_PROMPTS = list(TRIGGER_PROMPTS.values())  # index = specificity level 0/1/2
 def prompt_level(prompt: str) -> int:
     if "magnitude" in prompt: return 2
     if "exact words" in prompt: return 1
@@ -175,6 +179,8 @@ class LLMBackend:
         self.model, self.base_url = model, base_url.rstrip("/")
         self.key = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.name = f"llm:{model}@{base_url}"
+        self._pcache = {}
+        self.mode = "append"  # intervention: "append" hint to X, or "replace" cited evidence in X
     def _chat(self, prompt):
         body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}],
                            "temperature": 0}).encode()
@@ -184,33 +190,78 @@ class LLMBackend:
         with urllib.request.urlopen(req, timeout=120) as r:
             return json.load(r)["choices"][0]["message"]["content"]
     def predict(self, text, hint=None):
+        if (text, hint) in self._pcache: return self._pcache[(text, hint)]
         p = ("Classify the sentiment of this financial headline as negative, neutral or positive. "
              "Reply ONLY JSON {\"label\": ..., \"confidence\": 0-100}.\n"
-             + (f"Note this contrary statement: {hint}\n" if hint else "") + f"Headline: {text}")
+             + (f"Additional context to consider: {hint}\n" if hint else "") + f"Headline: {text}")
         m = re.search(r"\{[^{}]*\}", self._chat(p)); d = json.loads(m.group(0)) if m else {"label": "neutral", "confidence": 50}
         lab = str(d.get("label", "neutral")).lower()
         lab = lab if lab in LABELS else "neutral"
         c = max(0.34, min(0.98, float(d.get("confidence", 60)) / 100))
         dist = {l: (1 - c) / 2 for l in LABELS}; dist[lab] = c
+        self._pcache[(text, hint)] = (lab, dist)
         return lab, dist
     def explain(self, rec, label, level, trajectory=None, prompt=None):
-        hist = "\n".join(f"- [fidelity {s}] {e}" for e, s in (trajectory or []))
+        fmt = lambda t: (t["explanation"], t["fidelity"]) if isinstance(t, dict) else t
+        hist = "\n".join(f"- [fidelity {s}] {e}" for e, s in map(fmt, trajectory or []))
         p = (f"{prompt or 'Cite the exact words that drove the decision.'}\n"
              f"The model classified this headline as {label}: \"{rec['headline']}\"\n"
              + (f"Previous explanations (improve fidelity):\n{hist}\n" if hist else "")
-             + "One sentence only. Reply ONLY the explanation.")
-        return self._chat(p).strip().strip('"')
+             + "One sentence only. Reply ONLY the explanation; do not mention prior explanations or scores.")
+        out = self._chat(p).strip().strip('"')
+        return re.sub(r"^(explanation\s*:\s*)", "", out, flags=re.I).strip()
+    def counterfactual(self, rec, explanation, hint, level):
+        """Replace-mode intervention: rewrite headline with cited evidence flipped (semantic masking)."""
+        if level == 0: return rec["headline"]  # generic E cites no evidence -> nothing to replace
+        p = ("Rewrite the headline replacing its sentiment evidence with the opposite evidence described "
+             "below. Keep the company/ticker and style the same. Reply ONLY the rewritten headline.\n"
+             f"Headline: {rec['headline']}\nContrary description: {hint}")
+        out = self._chat(p).strip().strip('"')
+        return next((l.strip() for l in out.splitlines() if l.strip()), rec["headline"])
     def negate(self, explanation, rec, label, level):
         return "Contrary hint: " + self._chat(
             f"Rewrite this explanation stating the opposite meaning, keeping the same style AND the same "
             f"financial keywords with opposite direction (e.g. beat->miss, raise->cut).\nExplanation: {explanation}").strip()
 
+class OpenCodeBackend(LLMBackend):
+    """Local OpenCode CLI backend: shells out to `opencode run --model <provider/model>`.
+
+    Works with any model your OpenCode is authenticated for, e.g.
+    opencode-go/muse-ember-1.1-free (default), local Ollama via OpenAPI, etc.
+    """
+    def __init__(self, model="opencode-go/muse-ember-1.1-free"):
+        super().__init__(model, "")
+        self.name = f"opencode-cli:{model}"
+    def _chat(self, prompt):
+        cmd = ["opencode", "run", "--model", self.model, prompt]
+        r = None
+        for _ in range(3):
+            try:
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            except subprocess.TimeoutExpired:
+                continue  # hung call (observed once on live data): retry with a fresh process
+            out = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout or "")
+            out = "\n".join(l for l in out.splitlines() if not l.strip().startswith(">")).strip()
+            if out: return out
+        raise RuntimeError(f"opencode run failed (rc={r.returncode if r else '?'}): {(r.stderr or '')[-400:]}")
+
 # ---------------- FaithLM core (paper Alg.1 / Alg.2) ----------------
-def fidelity(backend, rec, label, prob, explanation, negate_fn):
-    """S_E = p(Y|X) - p(Y|X, not-E); also whether the discrete decision flips."""
-    hint = negate_fn(explanation)
-    lab2, dist2 = backend.predict(rec["headline"], hint=hint)
-    return prob - dist2[label], lab2 != label, hint, lab2
+def fidelity(backend, rec, label, prob, explanation, level):
+    """S_E = p(Y|X) - p(Y|intervene(X, not-E)); also whether the discrete decision flips.
+
+    Intervention mode (backend.mode): "append" conditions on the contrary hint
+    (paper-literal; works for bag-of-words surrogates) or "replace" rewrites the
+    headline with the evidence cited in E flipped (needed for LLMs, which
+    correctly anchor on the actual headline text when a hint is merely appended).
+    """
+    hint = backend.negate(explanation, rec, label, level)
+    if getattr(backend, "mode", "append") == "replace":
+        text2 = backend.counterfactual(rec, explanation, hint, level)
+        lab2, dist2 = backend.predict(text2)
+    else:
+        text2 = rec["headline"] + " | hint: " + hint
+        lab2, dist2 = backend.predict(rec["headline"], hint=hint)
+    return prob - dist2[label], lab2 != label, hint, lab2, text2
 
 def run_trajectory(backend, rec, max_steps=3, prompt=None):
     """Alg.1: iteratively refine E, keeping [(E, S_E)]; stop early once flipped."""
@@ -219,12 +270,12 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None):
     traj, level = [], prompt_level(prompt) if prompt else 0
     for step in range(max_steps):
         lv = min(2, level + step) if prompt is None else min(2, level)
-        expl = backend.explain(rec, label, lv, trajectory=traj, prompt=prompt) \
+        expl = backend.explain(rec, label, lv, trajectory=traj, prompt=prompt or LEVEL_PROMPTS[lv]) \
             if isinstance(backend, LLMBackend) else backend.explain(rec, label, lv)
-        s, flipped, hint, lab2 = fidelity(backend, rec, label, prob, expl,
-                                           lambda e, lv=lv: backend.negate(e, rec, label, lv))
+        s, flipped, hint, lab2, text2 = fidelity(backend, rec, label, prob, expl, lv)
         traj.append({"step": step, "level": lv, "explanation": expl, "fidelity": round(s, 4),
-                     "flipped": flipped, "contrary_hint": hint, "label_after_hint": lab2})
+                     "flipped": flipped, "contrary_hint": hint, "label_after_hint": lab2,
+                     "intervened_text": text2})
         if flipped and step >= 1: break
     best = max(traj, key=lambda t: t["fidelity"])
     return {"id": rec.get("id"), "ticker": rec.get("ticker"), "headline": rec["headline"],
@@ -234,14 +285,19 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None):
             "truthful_overlap": bool(rec.get("gold_evidence") and
                                      rec["gold_evidence"].lower() in best["explanation"].lower())}
 
-def evaluate_methods(backend, records):
+def _map_records(fn, records, workers):
+    if workers and workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as ex: return list(ex.map(fn, records))
+    return [fn(r) for r in records]
+
+def evaluate_methods(backend, records, workers=1):
     """Baselines from the paper: SelfExp (single-pass generic) & CoT-style rationale vs FaithLM."""
     methods = {}
     for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
                          ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
-        rows = [run_trajectory(backend, r, max_steps=1, prompt=prompt) for r in records]
+        rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
         methods[name] = summarise(rows, fixed_step=0)
-    rows = [run_trajectory(backend, r) for r in records]                      # FaithLM Alg.1
+    rows = _map_records(lambda r: run_trajectory(backend, r), records, workers)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
     step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"] for r in rows) / len(rows), 4)
                   for i in range(3)]
@@ -255,11 +311,11 @@ def summarise(rows, fixed_step):
             "flip_rate": round(sum(pick(r)["flipped"] for r in rows) / len(rows), 4),
             "truthfulness_overlap": round(sum(r["truthful_overlap"] for r in rows) / len(rows), 4)}
 
-def optimise_trigger_prompt(backend, records):
+def optimise_trigger_prompt(backend, records, workers=1):
     """Alg.2 (simplified): score each candidate trigger prompt by mean fidelity, pick the best."""
     scores = {}
     for name, prompt in TRIGGER_PROMPTS.items():
-        rows = [run_trajectory(backend, r, max_steps=1, prompt=prompt) for r in records]
+        rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
         scores[name] = round(sum(r["trajectory"][0]["fidelity"] for r in rows) / len(rows), 4)
     return {"prompt_scores": scores, "best_prompt": max(scores, key=scores.get)}
 
@@ -267,19 +323,39 @@ def optimise_trigger_prompt(backend, records):
 def load_jsonl(path):
     return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
 
+def _parse_rss(raw, ticker, source, limit):
+    out = []
+    for item in ET.fromstring(raw).iter("item"):
+        title = item.findtext("title")
+        if title: out.append({"id": len(out) + 1, "ticker": ticker, "sector": source,
+                              "headline": title.strip(), "label": None, "gold_evidence": None})
+        if len(out) >= limit: break
+    return out
+
+def _get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 FinFaithLM/1.0"})
+    return urllib.request.urlopen(req, timeout=30).read()
+
 def fetch_rss(ticker, limit=10):
     """Open news feed, no API key: Yahoo Finance RSS for a ticker."""
     url = ("https://feeds.finance.yahoo.com/rss/2.0/headline?s="
            f"{urllib.parse.quote(ticker)}&region=US&lang=en-US")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 FinFaithLM/1.0"})
-    root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
-    out = []
-    for i, item in enumerate(root.iter("item")):
-        title = item.findtext("title")
-        if title: out.append({"id": i + 1, "ticker": ticker, "sector": "live-RSS", "headline": title.strip(),
-                              "label": None, "gold_evidence": None})
-        if len(out) >= limit: break
-    return out
+    return _parse_rss(_get(url), ticker, "YahooRSS", limit)
+
+def fetch_google(query, limit=10):
+    """Google News RSS search, no API key. Strips the trailing ' - Source' suffix."""
+    url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(query) +
+           "&hl=en-US&gl=US&ceid=US:en")
+    rows = _parse_rss(_get(url), query.upper()[:24], "GoogleNewsRSS", limit)
+    for r in rows: r["headline"] = re.sub(r"\s+-\s+[^-]+$", "", r["headline"]).strip()
+    return rows
+
+NAMED_FEEDS = {"cnbc": ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
+               "marketwatch": ("MarketWatch", "https://feeds.marketwatch.com/marketwatch/topstories/")}
+def fetch_named(name, limit=10):
+    """No-key top-stories RSS: CNBC or MarketWatch."""
+    label, url = NAMED_FEEDS[name]
+    return _parse_rss(_get(url), "MARKET", label, limit)
 
 def fetch_newsapi(query, limit=10):
     """Optional: NewsAPI (https://newsapi.org) if NEWSAPI_KEY is set."""
@@ -309,24 +385,40 @@ def write_svg_curve(points, path, title="Mean fidelity by FaithLM trajectory ste
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--data", default="data/sample_news.jsonl")
-    ap.add_argument("--source", choices=["file", "rss", "newsapi"], default="file")
+    ap.add_argument("--source", choices=["file", "rss", "google", "cnbc", "marketwatch", "newsapi"], default="file")
     ap.add_argument("--ticker", default="AAPL"); ap.add_argument("--query", default="stock market earnings")
     ap.add_argument("--limit", type=int, default=10)
-    ap.add_argument("--backend", choices=["lexicon", "llm"], default="lexicon")
-    ap.add_argument("--model", default=os.environ.get("LLM_MODEL", "llama3.2"))
+    ap.add_argument("--backend", choices=["lexicon", "llm", "opencode"], default="lexicon")
+    ap.add_argument("--model", default=None, help="LLM model id (default depends on backend)")
     ap.add_argument("--base-url", default=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"))
+    ap.add_argument("--ids", default=None, help="comma-separated record ids, file source only (e.g. 1,3,11)")
+    ap.add_argument("--intervention", choices=["append", "replace"], default=None,
+                    help="contrary intervention (default: append; opencode backend: replace)")
+    ap.add_argument("--workers", type=int, default=1, help="parallel headline workers (LLM backends)")
     ap.add_argument("--out", default="results/results.json")
     ap.add_argument("--optimise-prompt", action="store_true", help="also run Alg.2 trigger-prompt search")
     a = ap.parse_args(argv)
-    backend = LexiconBackend() if a.backend == "lexicon" else LLMBackend(a.model, a.base_url)
+    model = a.model or os.environ.get("LLM_MODEL") or \
+        ("opencode-go/muse-ember-1.1-free" if a.backend == "opencode" else "llama3.2")
+    backend = LexiconBackend() if a.backend == "lexicon" else \
+        (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url))
+    if hasattr(backend, "mode"):
+        backend.mode = a.intervention or ("replace" if a.backend == "opencode" else "append")
     records = load_jsonl(a.data) if a.source == "file" else \
-        (fetch_rss(a.ticker, a.limit) if a.source == "rss" else fetch_newsapi(a.query, a.limit))
-    methods, rows, curve = evaluate_methods(backend, records)
+        (fetch_rss(a.ticker, a.limit) if a.source == "rss" else
+         fetch_google(a.query, a.limit) if a.source == "google" else
+         fetch_named(a.source, a.limit) if a.source in NAMED_FEEDS else
+         fetch_newsapi(a.query, a.limit))
+    if a.ids:
+        by_id = {r.get("id"): r for r in records}
+        records = [by_id[int(i)] for i in a.ids.split(",") if int(i) in by_id]
+    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers)
     result = {"backend": backend.name, "source": a.source, "n": len(records),
+              "intervention": getattr(backend, "mode", "append"),
               "methods": methods, "fidelity_by_trajectory_step": curve,
               "examples": rows}
     if a.optimise_prompt:
-        result["trigger_prompt_optimisation"] = optimise_trigger_prompt(backend, records)
+        result["trigger_prompt_optimisation"] = optimise_trigger_prompt(backend, records, workers=a.workers)
     outp = Path(a.out); outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(result, indent=2))
     write_svg_curve(curve, str(outp.with_suffix(".svg")))

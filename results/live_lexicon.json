@@ -1,0 +1,2488 @@
+{
+  "backend": "lexicon (offline surrogate)",
+  "source": "file",
+  "n": 56,
+  "intervention": "append",
+  "methods": {
+    "SelfExp (generic)": {
+      "n": 56,
+      "accuracy": null,
+      "mean_fidelity": -0.0003,
+      "flip_rate": 0.0,
+      "truthfulness_overlap": 0.0
+    },
+    "CoT-style rationale": {
+      "n": 56,
+      "accuracy": null,
+      "mean_fidelity": 0.1373,
+      "flip_rate": 0.8214,
+      "truthfulness_overlap": 0.0
+    },
+    "FaithLM (trajectory)": {
+      "n": 56,
+      "accuracy": null,
+      "mean_fidelity": 0.1486,
+      "flip_rate": 0.8393,
+      "truthfulness_overlap": 0.0
+    }
+  },
+  "fidelity_by_trajectory_step": [
+    -0.0003,
+    0.1373,
+    0.1401
+  ],
+  "examples": [
+    {
+      "id": 1,
+      "ticker": "AAPL",
+      "headline": "Dan Ives Stock Picks 2027: Tech Bull Picks AMZN, MSFT, GOOGL And AAPL As AI Winners For 2027 \u2014 Says Nvidia Fears Are Creating A 'Perfect Storm' For AI Stocks",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Dan Ives Stock Picks 2027: Tech Bull Picks AMZN, MSFT, GOOGL And AAPL As AI Winners For 2027 \u2014 Says Nvidia Fears Are Creating A 'Perfect Storm' For AI Stocks | hint: Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Dan Ives Stock Picks 2027: Tech Bull Picks AMZN, MSFT, GOOGL And AAPL As AI Winners For 2027 \u2014 Says Nvidia Fears Are Creating A 'Perfect Storm' For AI Stocks | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Dan Ives Stock Picks 2027: Tech Bull Picks AMZN, MSFT, GOOGL And AAPL As AI Winners For 2027 \u2014 Says Nvidia Fears Are Creating A 'Perfect Storm' For AI Stocks | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 2,
+      "ticker": "AAPL",
+      "headline": "Why Hair Dryers Were Key to a $2.5B Nvidia Chip-Smuggling Ring",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Why Hair Dryers Were Key to a $2.5B Nvidia Chip-Smuggling Ring | hint: Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Why Hair Dryers Were Key to a $2.5B Nvidia Chip-Smuggling Ring | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Why Hair Dryers Were Key to a $2.5B Nvidia Chip-Smuggling Ring | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 3,
+      "ticker": "AAPL",
+      "headline": "Apple\u2019s Siri settlement isn\u2019t the only payout closing soon\u2014here are 6 more big ones you might qualify for",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple\u2019s Siri settlement isn\u2019t the only payout closing soon\u2014here are 6 more big ones you might qualify for | hint: Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.174,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple\u2019s Siri settlement isn\u2019t the only payout closing soon\u2014here are 6 more big ones you might qualify for | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.174,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple\u2019s Siri settlement isn\u2019t the only payout closing soon\u2014here are 6 more big ones you might qualify for | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 4,
+      "ticker": "AAPL",
+      "headline": "Apple Market Cap Hits $5 Trillion, Could Hold Top Spot For Years",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple Market Cap Hits $5 Trillion, Could Hold Top Spot For Years | hint: Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Market Cap Hits $5 Trillion, Could Hold Top Spot For Years | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple Market Cap Hits $5 Trillion, Could Hold Top Spot For Years | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 5,
+      "ticker": "AAPL",
+      "headline": "Tim Cook and Seven Insiders Sold $167.5 Million in Apple Stock Amid Growing Industry Fears Cupertino Finally Lost Its Mojo in the AI Race",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Tim Cook and Seven Insiders Sold $167.5 Million in Apple Stock Amid Growing Industry Fears Cupertino Finally Lost Its Mojo in the AI Race | hint: Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tim Cook and Seven Insiders Sold $167.5 Million in Apple Stock Amid Growing Industry Fears Cupertino Finally Lost Its Mojo in the AI Race | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Tim Cook and Seven Insiders Sold $167.5 Million in Apple Stock Amid Growing Industry Fears Cupertino Finally Lost Its Mojo in the AI Race | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 6,
+      "ticker": "NVDA",
+      "headline": "Nvidia Bull Says Huang\u2019s Return Could Cement Company\u2019s AI Lead Despite \u2018Lapses In Judgment\u2019 \u2014 \u2018Jensen 2.0\u2019",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia Bull Says Huang\u2019s Return Could Cement Company\u2019s AI Lead Despite \u2018Lapses In Judgment\u2019 \u2014 \u2018Jensen 2.0\u2019 | hint: Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1739,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Bull Says Huang\u2019s Return Could Cement Company\u2019s AI Lead Despite \u2018Lapses In Judgment\u2019 \u2014 \u2018Jensen 2.0\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1739,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Bull Says Huang\u2019s Return Could Cement Company\u2019s AI Lead Despite \u2018Lapses In Judgment\u2019 \u2014 \u2018Jensen 2.0\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 7,
+      "ticker": "NVDA",
+      "headline": "Nvidia Is Still Down 42% From Its High After Jensen Huang's Testimony in Congress. Here's What I'm Doing Before 2027.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia Is Still Down 42% From Its High After Jensen Huang's Testimony in Congress. Here's What I'm Doing Before 2027. | hint: Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Is Still Down 42% From Its High After Jensen Huang's Testimony in Congress. Here's What I'm Doing Before 2027. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Is Still Down 42% From Its High After Jensen Huang's Testimony in Congress. Here's What I'm Doing Before 2027. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 8,
+      "ticker": "NVDA",
+      "headline": "Palantir CEO names two strongest AI stocks as Nvidia stock tumbles",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4543,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Palantir CEO names two strongest AI stocks as Nvidia stock tumbles | hint: Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'tumbles' signals a negative earnings/market move for NVDA.",
+          "fidelity": 0.0612,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'jumps' -- the opposite, positive direction for NVDA.",
+          "label_after_hint": "negative",
+          "intervened_text": "Palantir CEO names two strongest AI stocks as Nvidia stock tumbles | hint: Contrary hint: 'jumps' -- the opposite, positive direction for NVDA."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'tumbles' together form a clear negative signal for NVDA in YahooRSS.",
+          "fidelity": 0.0612,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'jumps' -- the opposite, positive direction for NVDA.",
+          "label_after_hint": "negative",
+          "intervened_text": "Palantir CEO names two strongest AI stocks as Nvidia stock tumbles | hint: Contrary hint: 'jumps' -- the opposite, positive direction for NVDA."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided negative because 'tumbles' signals a negative earnings/market move for NVDA.",
+        "fidelity": 0.0612,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'jumps' -- the opposite, positive direction for NVDA.",
+        "label_after_hint": "negative",
+        "intervened_text": "Palantir CEO names two strongest AI stocks as Nvidia stock tumbles | hint: Contrary hint: 'jumps' -- the opposite, positive direction for NVDA."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 9,
+      "ticker": "NVDA",
+      "headline": "Brad Gerstner Says Nvidia Is Trading at Under 10 Times Earnings After Its Latest Selloff",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Brad Gerstner Says Nvidia Is Trading at Under 10 Times Earnings After Its Latest Selloff | hint: Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1739,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Brad Gerstner Says Nvidia Is Trading at Under 10 Times Earnings After Its Latest Selloff | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1739,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Brad Gerstner Says Nvidia Is Trading at Under 10 Times Earnings After Its Latest Selloff | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 10,
+      "ticker": "MSFT",
+      "headline": "Soaring prices of smartphones, laptops, and game consoles hit holiday shoppers' wallets thanks to AI",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Soaring prices of smartphones, laptops, and game consoles hit holiday shoppers' wallets thanks to AI | hint: Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Soaring prices of smartphones, laptops, and game consoles hit holiday shoppers' wallets thanks to AI | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Soaring prices of smartphones, laptops, and game consoles hit holiday shoppers' wallets thanks to AI | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 11,
+      "ticker": "MSFT",
+      "headline": "Microsoft (MSFT) Azure Was Named An EU Gatekeeper Under The DMA",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Microsoft (MSFT) Azure Was Named An EU Gatekeeper Under The DMA | hint: Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft (MSFT) Azure Was Named An EU Gatekeeper Under The DMA | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Microsoft (MSFT) Azure Was Named An EU Gatekeeper Under The DMA | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 12,
+      "ticker": "MSFT",
+      "headline": "Up 100% YTD: The CrowdStrike Stock Rally Continues as Billionaire Bill Gates Warnings of Cyberattacks \u2018Every Week\u2019 by 2027",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Up 100% YTD: The CrowdStrike Stock Rally Continues as Billionaire Bill Gates Warnings of Cyberattacks \u2018Every Week\u2019 by 2027 | hint: Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Up 100% YTD: The CrowdStrike Stock Rally Continues as Billionaire Bill Gates Warnings of Cyberattacks \u2018Every Week\u2019 by 2027 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Up 100% YTD: The CrowdStrike Stock Rally Continues as Billionaire Bill Gates Warnings of Cyberattacks \u2018Every Week\u2019 by 2027 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 13,
+      "ticker": "MSFT",
+      "headline": "Microsoft (MSFT) Has Pulled Back from Its High, and I Think It\u2019s a Buying Opportunity",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Microsoft (MSFT) Has Pulled Back from Its High, and I Think It\u2019s a Buying Opportunity | hint: Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft (MSFT) Has Pulled Back from Its High, and I Think It\u2019s a Buying Opportunity | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Microsoft (MSFT) Has Pulled Back from Its High, and I Think It\u2019s a Buying Opportunity | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 14,
+      "ticker": "TSLA",
+      "headline": "Ross Gerber Praises Rivian\u2019s Anthropic Claude Integration, Takes a Swipe at Tesla: \u2018Love the Direction\u2019",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Ross Gerber Praises Rivian\u2019s Anthropic Claude Integration, Takes a Swipe at Tesla: \u2018Love the Direction\u2019 | hint: Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Ross Gerber Praises Rivian\u2019s Anthropic Claude Integration, Takes a Swipe at Tesla: \u2018Love the Direction\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Ross Gerber Praises Rivian\u2019s Anthropic Claude Integration, Takes a Swipe at Tesla: \u2018Love the Direction\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 15,
+      "ticker": "TSLA",
+      "headline": "Elon Musk Broke His Silence on the Failed Tesla-SpaceX Merger With a 9-Word Joke. Shareholders of Both Stocks Shouldn't Laugh It Off.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Elon Musk Broke His Silence on the Failed Tesla-SpaceX Merger With a 9-Word Joke. Shareholders of Both Stocks Shouldn't Laugh It Off. | hint: Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Elon Musk Broke His Silence on the Failed Tesla-SpaceX Merger With a 9-Word Joke. Shareholders of Both Stocks Shouldn't Laugh It Off. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Elon Musk Broke His Silence on the Failed Tesla-SpaceX Merger With a 9-Word Joke. Shareholders of Both Stocks Shouldn't Laugh It Off. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 16,
+      "ticker": "TSLA",
+      "headline": "3 Founder Led Stocks With Earnings Growth Up To 38%",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4543,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "3 Founder Led Stocks With Earnings Growth Up To 38% | hint: Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'growth' signals a positive earnings/market move for TSLA.",
+          "fidelity": 0.0612,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'decline' -- the opposite, negative direction for TSLA.",
+          "label_after_hint": "positive",
+          "intervened_text": "3 Founder Led Stocks With Earnings Growth Up To 38% | hint: Contrary hint: 'decline' -- the opposite, negative direction for TSLA."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'growth', 'earnings' together form a clear positive signal for TSLA in YahooRSS.",
+          "fidelity": 0.0188,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'decline'; 'earnings' -- the opposite, negative direction for TSLA.",
+          "label_after_hint": "positive",
+          "intervened_text": "3 Founder Led Stocks With Earnings Growth Up To 38% | hint: Contrary hint: 'decline'; 'earnings' -- the opposite, negative direction for TSLA."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided positive because 'growth' signals a positive earnings/market move for TSLA.",
+        "fidelity": 0.0612,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'decline' -- the opposite, negative direction for TSLA.",
+        "label_after_hint": "positive",
+        "intervened_text": "3 Founder Led Stocks With Earnings Growth Up To 38% | hint: Contrary hint: 'decline' -- the opposite, negative direction for TSLA."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 17,
+      "ticker": "TSLA",
+      "headline": "Zero To Sixty: Tesla And SpaceX Call Off Merger, Rivian Unveils Uber Robotaxi With Lost-Item Cameras And Lucid Details Sub-$50,000 Platform",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Zero To Sixty: Tesla And SpaceX Call Off Merger, Rivian Unveils Uber Robotaxi With Lost-Item Cameras And Lucid Details Sub-$50,000 Platform | hint: Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Zero To Sixty: Tesla And SpaceX Call Off Merger, Rivian Unveils Uber Robotaxi With Lost-Item Cameras And Lucid Details Sub-$50,000 Platform | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Zero To Sixty: Tesla And SpaceX Call Off Merger, Rivian Unveils Uber Robotaxi With Lost-Item Cameras And Lucid Details Sub-$50,000 Platform | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 18,
+      "ticker": "TSLA",
+      "headline": "Who Will Win the Robotaxi Race?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Who Will Win the Robotaxi Race? | hint: Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.174,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Who Will Win the Robotaxi Race? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.174,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Who Will Win the Robotaxi Race? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 19,
+      "ticker": "JPM",
+      "headline": "17% Upside for AppLovin? JPMorgan Thinks So, and Here\u2019s How",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "17% Upside for AppLovin? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "17% Upside for AppLovin? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "17% Upside for AppLovin? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 20,
+      "ticker": "JPM",
+      "headline": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880 | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'cut' signals a negative earnings/market move for JPM.",
+          "fidelity": -0.1302,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'cut' -- the opposite, positive direction for JPM.",
+          "label_after_hint": "negative",
+          "intervened_text": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880 | hint: Contrary hint: 'cut' -- the opposite, positive direction for JPM."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'cut' together form a clear negative signal for JPM in YahooRSS.",
+          "fidelity": -0.1302,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'cut' -- the opposite, positive direction for JPM.",
+          "label_after_hint": "negative",
+          "intervened_text": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880 | hint: Contrary hint: 'cut' -- the opposite, positive direction for JPM."
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+        "fidelity": 0.0,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+        "label_after_hint": "negative",
+        "intervened_text": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880 | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 21,
+      "ticker": "JPM",
+      "headline": "JPMorgan Just Cut Its Oklo Target From $83 to $34. Time to Buy?",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "JPMorgan Just Cut Its Oklo Target From $83 to $34. Time to Buy? | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'cut' signals a negative earnings/market move for JPM.",
+          "fidelity": -0.1302,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'cut' -- the opposite, positive direction for JPM.",
+          "label_after_hint": "negative",
+          "intervened_text": "JPMorgan Just Cut Its Oklo Target From $83 to $34. Time to Buy? | hint: Contrary hint: 'cut' -- the opposite, positive direction for JPM."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'cut' together form a clear negative signal for JPM in YahooRSS.",
+          "fidelity": -0.1302,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'cut' -- the opposite, positive direction for JPM.",
+          "label_after_hint": "negative",
+          "intervened_text": "JPMorgan Just Cut Its Oklo Target From $83 to $34. Time to Buy? | hint: Contrary hint: 'cut' -- the opposite, positive direction for JPM."
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+        "fidelity": 0.0,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+        "label_after_hint": "negative",
+        "intervened_text": "JPMorgan Just Cut Its Oklo Target From $83 to $34. Time to Buy? | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 22,
+      "ticker": "JPM",
+      "headline": "Broad market vs. sector ETF trade-offs: diversification, cost, and timing risk",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Broad market vs. sector ETF trade-offs: diversification, cost, and timing risk | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Broad market vs. sector ETF trade-offs: diversification, cost, and timing risk | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Broad market vs. sector ETF trade-offs: diversification, cost, and timing risk | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 23,
+      "ticker": "JPM",
+      "headline": "Meta Soars 5% on JPMorgan\u2019s Top 2027 Pick: Analyst Expects 2027 to Mark \u201cPeak Burn\u201d",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Meta Soars 5% on JPMorgan\u2019s Top 2027 Pick: Analyst Expects 2027 to Mark \u201cPeak Burn\u201d | hint: Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Meta Soars 5% on JPMorgan\u2019s Top 2027 Pick: Analyst Expects 2027 to Mark \u201cPeak Burn\u201d | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Meta Soars 5% on JPMorgan\u2019s Top 2027 Pick: Analyst Expects 2027 to Mark \u201cPeak Burn\u201d | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 24,
+      "ticker": "XOM",
+      "headline": "ExxonMobil (XOM) Stock Could Trade At A Discount To Fair Value",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "ExxonMobil (XOM) Stock Could Trade At A Discount To Fair Value | hint: Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "ExxonMobil (XOM) Stock Could Trade At A Discount To Fair Value | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "ExxonMobil (XOM) Stock Could Trade At A Discount To Fair Value | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 25,
+      "ticker": "XOM",
+      "headline": "ExxonMobil Holdings (XOM) Wins Guyana Approval For New Border Offshore Block",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4979,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "ExxonMobil Holdings (XOM) Wins Guyana Approval For New Border Offshore Block | hint: Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'wins' signals a positive earnings/market move for XOM.",
+          "fidelity": 0.0624,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'loses' -- the opposite, negative direction for XOM.",
+          "label_after_hint": "positive",
+          "intervened_text": "ExxonMobil Holdings (XOM) Wins Guyana Approval For New Border Offshore Block | hint: Contrary hint: 'loses' -- the opposite, negative direction for XOM."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'wins', 'approval' together form a clear positive signal for XOM in YahooRSS.",
+          "fidelity": 0.1386,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'loses'; 'rejection' -- the opposite, negative direction for XOM.",
+          "label_after_hint": "negative",
+          "intervened_text": "ExxonMobil Holdings (XOM) Wins Guyana Approval For New Border Offshore Block | hint: Contrary hint: 'loses'; 'rejection' -- the opposite, negative direction for XOM."
+        }
+      ],
+      "best": {
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided positive because 'wins', 'approval' together form a clear positive signal for XOM in YahooRSS.",
+        "fidelity": 0.1386,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'loses'; 'rejection' -- the opposite, negative direction for XOM.",
+        "label_after_hint": "negative",
+        "intervened_text": "ExxonMobil Holdings (XOM) Wins Guyana Approval For New Border Offshore Block | hint: Contrary hint: 'loses'; 'rejection' -- the opposite, negative direction for XOM."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 26,
+      "ticker": "XOM",
+      "headline": "ExxonMobil Weighs Cepu Block Exit as Pertamina Eyes its Stake",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "ExxonMobil Weighs Cepu Block Exit as Pertamina Eyes its Stake | hint: Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "ExxonMobil Weighs Cepu Block Exit as Pertamina Eyes its Stake | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "ExxonMobil Weighs Cepu Block Exit as Pertamina Eyes its Stake | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 27,
+      "ticker": "XOM",
+      "headline": "Can ExxonMobil's Refining Upgrades Drive Long-Term Profit Growth?",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.704,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Can ExxonMobil's Refining Upgrades Drive Long-Term Profit Growth? | hint: Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'upgrades' signals a positive earnings/market move for XOM.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'downgrades' -- the opposite, negative direction for XOM.",
+          "label_after_hint": "positive",
+          "intervened_text": "Can ExxonMobil's Refining Upgrades Drive Long-Term Profit Growth? | hint: Contrary hint: 'downgrades' -- the opposite, negative direction for XOM."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'upgrades', 'profit', 'growth' together form a clear positive signal for XOM in YahooRSS.",
+          "fidelity": 0.1304,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'downgrades'; 'loss'; 'decline' -- the opposite, negative direction for XOM.",
+          "label_after_hint": "positive",
+          "intervened_text": "Can ExxonMobil's Refining Upgrades Drive Long-Term Profit Growth? | hint: Contrary hint: 'downgrades'; 'loss'; 'decline' -- the opposite, negative direction for XOM."
+        }
+      ],
+      "best": {
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided positive because 'upgrades', 'profit', 'growth' together form a clear positive signal for XOM in YahooRSS.",
+        "fidelity": 0.1304,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'downgrades'; 'loss'; 'decline' -- the opposite, negative direction for XOM.",
+        "label_after_hint": "positive",
+        "intervened_text": "Can ExxonMobil's Refining Upgrades Drive Long-Term Profit Growth? | hint: Contrary hint: 'downgrades'; 'loss'; 'decline' -- the opposite, negative direction for XOM."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 28,
+      "ticker": "XOM",
+      "headline": "Exxon vs. Bank of America: Which Dividend Stock Pays You More in 10 Years?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Exxon vs. Bank of America: Which Dividend Stock Pays You More in 10 Years? | hint: Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.174,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Exxon vs. Bank of America: Which Dividend Stock Pays You More in 10 Years? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.174,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Exxon vs. Bank of America: Which Dividend Stock Pays You More in 10 Years? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 29,
+      "ticker": "NVIDIA STOCK",
+      "headline": "Here\u2019s how bad the Nvidia scandal could get",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVIDIA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Here\u2019s how bad the Nvidia scandal could get | hint: Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Here\u2019s how bad the Nvidia scandal could get | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here\u2019s how bad the Nvidia scandal could get | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 30,
+      "ticker": "NVIDIA STOCK",
+      "headline": "Could Investing $10,000 in Nvidia Stock in December Make You $100,000 Over the Next Decade?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVIDIA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Could Investing $10,000 in Nvidia Stock in December Make You $100,000 Over the Next Decade? | hint: Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Could Investing $10,000 in Nvidia Stock in December Make You $100,000 Over the Next Decade? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Could Investing $10,000 in Nvidia Stock in December Make You $100,000 Over the Next Decade? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 31,
+      "ticker": "NVIDIA STOCK",
+      "headline": "Trump\u2019s role in Huang return draws increased scrutiny as Nvidia crisis deepens",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVIDIA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Trump\u2019s role in Huang return draws increased scrutiny as Nvidia crisis deepens | hint: Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1739,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Trump\u2019s role in Huang return draws increased scrutiny as Nvidia crisis deepens | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1739,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Trump\u2019s role in Huang return draws increased scrutiny as Nvidia crisis deepens | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 32,
+      "ticker": "NVIDIA STOCK",
+      "headline": "GOP Sen. Rand Paul called for a stock trading ban, after buying Nvidia shares amid the spy scandal",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVIDIA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "GOP Sen. Rand Paul called for a stock trading ban, after buying Nvidia shares amid the spy scandal | hint: Contrary hint: NVIDIA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "GOP Sen. Rand Paul called for a stock trading ban, after buying Nvidia shares amid the spy scandal | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "GOP Sen. Rand Paul called for a stock trading ban, after buying Nvidia shares amid the spy scandal | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 33,
+      "ticker": "APPLE EARNINGS",
+      "headline": "Apple earnings: what to look for from AAPL",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "APPLE EARNINGS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0233,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple earnings: what to look for from AAPL | hint: Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1739,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple earnings: what to look for from AAPL | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1739,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple earnings: what to look for from AAPL | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 34,
+      "ticker": "APPLE EARNINGS",
+      "headline": "Hello, everyone, it\u2019s John: Apple\u2019s Q4 2026 earnings call transcript",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "APPLE EARNINGS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0233,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Hello, everyone, it\u2019s John: Apple\u2019s Q4 2026 earnings call transcript | hint: Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1739,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Hello, everyone, it\u2019s John: Apple\u2019s Q4 2026 earnings call transcript | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1739,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Hello, everyone, it\u2019s John: Apple\u2019s Q4 2026 earnings call transcript | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 35,
+      "ticker": "APPLE EARNINGS",
+      "headline": "Apple\u2019s Profit Grows 12% Despite Component Price Worries",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.5416,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "APPLE EARNINGS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": -0.043,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple\u2019s Profit Grows 12% Despite Component Price Worries | hint: Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'profit' signals a positive earnings/market move for APPLE EARNINGS.",
+          "fidelity": 0.0189,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'loss' -- the opposite, negative direction for APPLE EARNINGS.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple\u2019s Profit Grows 12% Despite Component Price Worries | hint: Contrary hint: 'loss' -- the opposite, negative direction for APPLE EARNINGS."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'profit', 'grows' together form a clear positive signal for APPLE EARNINGS in GoogleNewsRSS.",
+          "fidelity": 0.0984,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'loss'; 'shrinks' -- the opposite, negative direction for APPLE EARNINGS.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple\u2019s Profit Grows 12% Despite Component Price Worries | hint: Contrary hint: 'loss'; 'shrinks' -- the opposite, negative direction for APPLE EARNINGS."
+        }
+      ],
+      "best": {
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided positive because 'profit', 'grows' together form a clear positive signal for APPLE EARNINGS in GoogleNewsRSS.",
+        "fidelity": 0.0984,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'loss'; 'shrinks' -- the opposite, negative direction for APPLE EARNINGS.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple\u2019s Profit Grows 12% Despite Component Price Worries | hint: Contrary hint: 'loss'; 'shrinks' -- the opposite, negative direction for APPLE EARNINGS."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 36,
+      "ticker": "APPLE EARNINGS",
+      "headline": "Apple Stock Is Expensive. Don\u2019t Sell It.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "APPLE EARNINGS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.022,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple Stock Is Expensive. Don\u2019t Sell It. | hint: Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Stock Is Expensive. Don\u2019t Sell It. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple Stock Is Expensive. Don\u2019t Sell It. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 37,
+      "ticker": "APPLE EARNINGS",
+      "headline": "Apple Earnings Review: Revenue Beats Estimates as Memory Crunch Threatens Margins",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4979,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "APPLE EARNINGS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": -0.0437,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Earnings Review: Revenue Beats Estimates as Memory Crunch Threatens Margins | hint: Contrary hint: APPLE EARNINGS is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'beats' signals a positive earnings/market move for APPLE EARNINGS.",
+          "fidelity": 0.0436,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'misses' -- the opposite, negative direction for APPLE EARNINGS.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Earnings Review: Revenue Beats Estimates as Memory Crunch Threatens Margins | hint: Contrary hint: 'misses' -- the opposite, negative direction for APPLE EARNINGS."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'beats', 'earnings' together form a clear positive signal for APPLE EARNINGS in GoogleNewsRSS.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'misses'; 'earnings' -- the opposite, negative direction for APPLE EARNINGS.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Earnings Review: Revenue Beats Estimates as Memory Crunch Threatens Margins | hint: Contrary hint: 'misses'; 'earnings' -- the opposite, negative direction for APPLE EARNINGS."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided positive because 'beats' signals a positive earnings/market move for APPLE EARNINGS.",
+        "fidelity": 0.0436,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'misses' -- the opposite, negative direction for APPLE EARNINGS.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple Earnings Review: Revenue Beats Estimates as Memory Crunch Threatens Margins | hint: Contrary hint: 'misses' -- the opposite, negative direction for APPLE EARNINGS."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 38,
+      "ticker": "TESLA STOCK",
+      "headline": "Tesla Stock Is Having a Terrible Week but It\u2019s Worth Buying at This Level",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TESLA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Tesla Stock Is Having a Terrible Week but It\u2019s Worth Buying at This Level | hint: Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tesla Stock Is Having a Terrible Week but It\u2019s Worth Buying at This Level | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Tesla Stock Is Having a Terrible Week but It\u2019s Worth Buying at This Level | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 39,
+      "ticker": "TESLA STOCK",
+      "headline": "Tesla Stock (TSLA) Is Pricing in Too Much AI Optimism",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TESLA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Tesla Stock (TSLA) Is Pricing in Too Much AI Optimism | hint: Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tesla Stock (TSLA) Is Pricing in Too Much AI Optimism | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Tesla Stock (TSLA) Is Pricing in Too Much AI Optimism | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 40,
+      "ticker": "TESLA STOCK",
+      "headline": "Tesla Stock Just Lost Its Upside. Can Robotaxis Fill the Gap?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TESLA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Tesla Stock Just Lost Its Upside. Can Robotaxis Fill the Gap? | hint: Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tesla Stock Just Lost Its Upside. Can Robotaxis Fill the Gap? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Tesla Stock Just Lost Its Upside. Can Robotaxis Fill the Gap? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 41,
+      "ticker": "TESLA STOCK",
+      "headline": "TSLA Stock On Track For Worst Week In 4 Months: Wells Fargo Says Tesla Will Make $9 Per Robotaxi Trip In Future",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TESLA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "TSLA Stock On Track For Worst Week In 4 Months: Wells Fargo Says Tesla Will Make $9 Per Robotaxi Trip In Future | hint: Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "TSLA Stock On Track For Worst Week In 4 Months: Wells Fargo Says Tesla Will Make $9 Per Robotaxi Trip In Future | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "TSLA Stock On Track For Worst Week In 4 Months: Wells Fargo Says Tesla Will Make $9 Per Robotaxi Trip In Future | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 42,
+      "ticker": "TESLA STOCK",
+      "headline": "Fond du Lac woman charged in Tesla stock scam targeting 83-year-old woman",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "TESLA STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Fond du Lac woman charged in Tesla stock scam targeting 83-year-old woman | hint: Contrary hint: TESLA STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Fond du Lac woman charged in Tesla stock scam targeting 83-year-old woman | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Fond du Lac woman charged in Tesla stock scam targeting 83-year-old woman | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 43,
+      "ticker": "JPMORGAN STOCK",
+      "headline": "Meta Stock Jumps as JPMorgan Names It a Top Internet Pick for 2027 \u2014 Here\u2019s Why",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPMORGAN STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Meta Stock Jumps as JPMorgan Names It a Top Internet Pick for 2027 \u2014 Here\u2019s Why | hint: Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'jumps' signals a positive earnings/market move for JPMORGAN STOCK.",
+          "fidelity": 0.0814,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'plunges' -- the opposite, negative direction for JPMORGAN STOCK.",
+          "label_after_hint": "negative",
+          "intervened_text": "Meta Stock Jumps as JPMorgan Names It a Top Internet Pick for 2027 \u2014 Here\u2019s Why | hint: Contrary hint: 'plunges' -- the opposite, negative direction for JPMORGAN STOCK."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided positive because 'jumps' signals a positive earnings/market move for JPMORGAN STOCK.",
+        "fidelity": 0.0814,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'plunges' -- the opposite, negative direction for JPMORGAN STOCK.",
+        "label_after_hint": "negative",
+        "intervened_text": "Meta Stock Jumps as JPMorgan Names It a Top Internet Pick for 2027 \u2014 Here\u2019s Why | hint: Contrary hint: 'plunges' -- the opposite, negative direction for JPMORGAN STOCK."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 44,
+      "ticker": "JPMORGAN STOCK",
+      "headline": "AppLovin, Duolingo, and Roblox among JPMorgan's upgraded stock picks (RBLX:NYSE)",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPMORGAN STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "AppLovin, Duolingo, and Roblox among JPMorgan's upgraded stock picks (RBLX:NYSE) | hint: Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'upgraded' signals a positive earnings/market move for JPMORGAN STOCK.",
+          "fidelity": 0.0814,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'downgraded' -- the opposite, negative direction for JPMORGAN STOCK.",
+          "label_after_hint": "negative",
+          "intervened_text": "AppLovin, Duolingo, and Roblox among JPMorgan's upgraded stock picks (RBLX:NYSE) | hint: Contrary hint: 'downgraded' -- the opposite, negative direction for JPMORGAN STOCK."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided positive because 'upgraded' signals a positive earnings/market move for JPMORGAN STOCK.",
+        "fidelity": 0.0814,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'downgraded' -- the opposite, negative direction for JPMORGAN STOCK.",
+        "label_after_hint": "negative",
+        "intervened_text": "AppLovin, Duolingo, and Roblox among JPMorgan's upgraded stock picks (RBLX:NYSE) | hint: Contrary hint: 'downgraded' -- the opposite, negative direction for JPMORGAN STOCK."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 45,
+      "ticker": "JPMORGAN STOCK",
+      "headline": "214% Upside for Sandisk? JPMorgan Thinks So, and Here\u2019s How",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPMORGAN STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "214% Upside for Sandisk? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "214% Upside for Sandisk? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "214% Upside for Sandisk? JPMorgan Thinks So, and Here\u2019s How | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 46,
+      "ticker": "JPMORGAN STOCK",
+      "headline": "JPMorgan Just Dropped 11% in a Month, but Its CFO Calls It \u201cGood Volatile.\u201d Time to Load Up?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPMORGAN STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "JPMorgan Just Dropped 11% in a Month, but Its CFO Calls It \u201cGood Volatile.\u201d Time to Load Up? | hint: Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan Just Dropped 11% in a Month, but Its CFO Calls It \u201cGood Volatile.\u201d Time to Load Up? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "JPMorgan Just Dropped 11% in a Month, but Its CFO Calls It \u201cGood Volatile.\u201d Time to Load Up? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 47,
+      "ticker": "JPMORGAN STOCK",
+      "headline": "JPMorgan Short Interest Rises After Third-Quarter Earnings",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4543,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "JPMORGAN STOCK is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan Short Interest Rises After Third-Quarter Earnings | hint: Contrary hint: JPMORGAN STOCK is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'rises' signals a positive earnings/market move for JPMORGAN STOCK.",
+          "fidelity": 0.0612,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'falls' -- the opposite, negative direction for JPMORGAN STOCK.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan Short Interest Rises After Third-Quarter Earnings | hint: Contrary hint: 'falls' -- the opposite, negative direction for JPMORGAN STOCK."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'rises', 'earnings' together form a clear positive signal for JPMORGAN STOCK in GoogleNewsRSS.",
+          "fidelity": 0.0188,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'falls'; 'earnings' -- the opposite, negative direction for JPMORGAN STOCK.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan Short Interest Rises After Third-Quarter Earnings | hint: Contrary hint: 'falls'; 'earnings' -- the opposite, negative direction for JPMORGAN STOCK."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided positive because 'rises' signals a positive earnings/market move for JPMORGAN STOCK.",
+        "fidelity": 0.0612,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'falls' -- the opposite, negative direction for JPMORGAN STOCK.",
+        "label_after_hint": "positive",
+        "intervened_text": "JPMorgan Short Interest Rises After Third-Quarter Earnings | hint: Contrary hint: 'falls' -- the opposite, negative direction for JPMORGAN STOCK."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 48,
+      "ticker": "MARKET",
+      "headline": "Senate passes funding bill, averting government shutdown with hours to spare",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Senate passes funding bill, averting government shutdown with hours to spare | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Senate passes funding bill, averting government shutdown with hours to spare | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Senate passes funding bill, averting government shutdown with hours to spare | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 49,
+      "ticker": "MARKET",
+      "headline": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Principal outage: American Express, McCormick warn of ongoing disruptions from 401(k) provider | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 50,
+      "ticker": "MARKET",
+      "headline": "Europe is betting on homegrown energy startups to power its AI ambitions",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Europe is betting on homegrown energy startups to power its AI ambitions | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Europe is betting on homegrown energy startups to power its AI ambitions | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Europe is betting on homegrown energy startups to power its AI ambitions | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 51,
+      "ticker": "MARKET",
+      "headline": "Principal outage: What to know as millions of customers can\u2019t access 401(k)s",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Principal outage: What to know as millions of customers can\u2019t access 401(k)s | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Principal outage: What to know as millions of customers can\u2019t access 401(k)s | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Principal outage: What to know as millions of customers can\u2019t access 401(k)s | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 52,
+      "ticker": "MARKET",
+      "headline": "My brother stole $550,000 from our dying mother in hospital \u2014 right in front of me. Don\u2019t let this happen to you.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "My brother stole $550,000 from our dying mother in hospital \u2014 right in front of me. Don\u2019t let this happen to you. | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "My brother stole $550,000 from our dying mother in hospital \u2014 right in front of me. Don\u2019t let this happen to you. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "My brother stole $550,000 from our dying mother in hospital \u2014 right in front of me. Don\u2019t let this happen to you. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 53,
+      "ticker": "MARKET",
+      "headline": "\u2018I work full time\u2019: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole?",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "\u2018I work full time\u2019: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole? | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'debt' signals a negative earnings/market move for MARKET.",
+          "fidelity": -0.0846,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'debt' -- the opposite, positive direction for MARKET.",
+          "label_after_hint": "negative",
+          "intervened_text": "\u2018I work full time\u2019: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole? | hint: Contrary hint: 'debt' -- the opposite, positive direction for MARKET."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'debt' together form a clear negative signal for MARKET in MarketWatch.",
+          "fidelity": -0.0846,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'debt' -- the opposite, positive direction for MARKET.",
+          "label_after_hint": "negative",
+          "intervened_text": "\u2018I work full time\u2019: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole? | hint: Contrary hint: 'debt' -- the opposite, positive direction for MARKET."
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+        "fidelity": 0.0,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+        "label_after_hint": "negative",
+        "intervened_text": "\u2018I work full time\u2019: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole? | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 54,
+      "ticker": "MARKET",
+      "headline": "My wife and I bought a beach house in Orange County 15 years ago. Here\u2019s why I regret it.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "My wife and I bought a beach house in Orange County 15 years ago. Here\u2019s why I regret it. | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "My wife and I bought a beach house in Orange County 15 years ago. Here\u2019s why I regret it. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "My wife and I bought a beach house in Orange County 15 years ago. Here\u2019s why I regret it. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 55,
+      "ticker": "MARKET",
+      "headline": "Netflix\u2019s World Cup deal shows it\u2019s getting serious about sports, but analysts question the payoff",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Netflix\u2019s World Cup deal shows it\u2019s getting serious about sports, but analysts question the payoff | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Netflix\u2019s World Cup deal shows it\u2019s getting serious about sports, but analysts question the payoff | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Netflix\u2019s World Cup deal shows it\u2019s getting serious about sports, but analysts question the payoff | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 56,
+      "ticker": "MARKET",
+      "headline": "19 stocks that were up at least 5% as the S&P 500 sank this week",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "MARKET is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "19 stocks that were up at least 5% as the S&P 500 sank this week | hint: Contrary hint: MARKET is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "19 stocks that were up at least 5% as the S&P 500 sank this week | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "19 stocks that were up at least 5% as the S&P 500 sank this week | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": false
+    }
+  ]
+}

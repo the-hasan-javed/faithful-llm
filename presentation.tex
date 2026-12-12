@@ -1,14 +1,21 @@
+% !TEX program = pdflatex
 % FinFaithLM -- FaithLM (arXiv:2402.04678) for financial news.
 % Blackboard (chalkboard) Beamer theme, dark on every pass.
-% Build: pdflatex presentation.tex  (single pass is enough; run twice if editing
-% frame numbers/labels). Background canvas colour guarantees the dark board.
+% Build locally:  pdflatex presentation.tex            (single pass is enough)
+%                 latexmk -pdf presentation.tex        (also works)
+% Overleaf: upload presentation.tex + assets/air-university-logo.png, set
+% compiler = pdfLaTeX, main document = presentation.tex. Only stock packages
+% (beamer/Madrid, xcolor, booktabs, tikz arrows.meta, graphicx) and ASCII text.
+% NOTE: no \usebackgroundtemplate -- it would override the background-canvas
+% colour and can render white on a single-pass build. The board colour below
+% (\setbeamercolor{background canvas}) guarantees a dark slide on every pass.
 \documentclass[aspectratio=169]{beamer}
 \usetheme{Madrid}
 \usepackage{xcolor,booktabs,tikz}
-\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usetikzlibrary{arrows.meta}
 \definecolor{board}{HTML}{22392E}
 \definecolor{panel}{HTML}{2C4A3A}
-\definecolor{chalk}{HTML}{F5F1E6}
+\definecolor{chalk}{HTML}{FFFFFF}
 \definecolor{cyellow}{HTML}{FFD966}
 \definecolor{cpink}{HTML}{FF8FA3}
 \definecolor{cblue}{HTML}{7FD1E8}
@@ -37,116 +44,207 @@
   \color{chalk!60}\tikz\draw[dashed,line width=0.8pt] (0,0)--(\textwidth,0);\end{beamercolorbox}}
 \setbeamertemplate{itemize item}{\color{cyellow}$\bullet$}
 \setbeamertemplate{itemize subitem}{\color{cblue}$\circ$}
-% NOTE: no \usebackgroundtemplate TikZ here -- setting one overrides the
-% background-canvas colour and made single-pass builds render white.
-% The dark board comes solely from \setbeamercolor{background canvas} above.
 \newcommand{\E}{\mathcal{E}_{NL}}
 \newcommand{\nE}{\neg\E}
 % ---------- slides ----------
 \begin{document}
+
+% --- 1. Title ------------------------------------------------------------
 \begin{frame}
-\vspace{2.2em}
+\vspace{0.2em}
 \begin{center}
-{\color{cyellow}\small GENAI TERM PROJECT $\cdot$ SEMESTER III}\\[1.2em]
-{\Huge\bfseries FaithLM in Finance}\\[0.8em]
-{\Large Can an LLM's explanation for a stock call be trusted?}\\[2em]
-{\color{cblue}\large Contrary-hint fidelity for financial-news sentiment}\\[2.5em]
+{\fboxsep=6pt\fcolorbox{chalk}{white}{\includegraphics[height=1.55cm]{assets/air-university-logo.png}}}\\[0.9em]
+{\color{cyellow}\small GENAI TERM PROJECT $\cdot$ SEMESTER III $\cdot$ AIR UNIVERSITY}\\[1.0em]
+{\Huge\bfseries FaithLM in Finance}\\[0.7em]
+{\Large Can an LLM's explanation for a stock call be trusted?}\\[1.3em]
+{\color{cblue}\large Contrary-hint fidelity for financial-news sentiment}\\[1.5em]
 {\small Implementing: Chuang et al., \textit{FaithLM: Towards Faithful Explanations for Large Language Models}, arXiv:2402.04678}\\[0.5em]
 {\small Code, data \& results: this repository \texttt{(src/finfaith.py,\ data/,\ results/)}}
 \end{center}
 \end{frame}
 
-\begin{frame}{The problem: plausible $\neq$ faithful}
+% --- 2. Framework utilized (diagram) --------------------------------------
+\begin{frame}{Framework we use: FinFaithLM at a glance}
+\begin{center}\begin{tikzpicture}[>=Stealth,thick,font=\scriptsize,
+  stage/.style={draw=chalk,fill=panel,rounded corners,inner sep=4pt,text width=2.3cm,align=center,minimum height=0.95cm},
+  ystage/.style={draw=cyellow,fill=panel,rounded corners,inner sep=4pt,text width=2.3cm,align=center,minimum height=0.95cm},
+  pstage/.style={draw=cpink,fill=panel,rounded corners,inner sep=4pt,text width=2.3cm,align=center,minimum height=0.95cm},
+  badge/.style={circle,fill=cyellow,draw=cyellow,text=black,inner sep=1.5pt,font=\bfseries\scriptsize}]
+% data strip
+\node[draw=cblue,fill=panel,rounded corners,inner sep=5pt,text width=11.6cm,align=center] (data) at (0,3.6)
+  {\textbf{\color{cblue}DATA SOURCES} --- 30 labelled headlines (bundled, gold evidence) $\cdot$ 56 live headlines (Yahoo $\cdot$ Google News $\cdot$ CNBC $\cdot$ MarketWatch RSS, no key) $\cdot$ NewsAPI optional};
+% main row
+\node[stage] (x)  at (-5.0,1.95) {Headline $X$\\ ``NVDA jumps\dots''};
+\node[ystage] (f) at (-2.5,1.95) {\textbf{1 Predict} ($f$)\\ sentiment $Y$};
+\node[ystage] (y) at (0,1.95) {Prediction $Y$\\ $p(Y\mid X)$};
+\node[stage] (g) at (2.5,1.95) {\textbf{2 Explain} ($g$)\\ $\E=g(X,Y)$};
+\node[stage] (e) at (5.0,1.95) {Explanation $\E$\\ why this call?};
+\draw[->,cblue] (data.south) -- ++(0,-0.25) -| (x.north);
+\draw[->,chalk] (x) -- (f); \draw[->,chalk] (f) -- (y);
+\draw[->,chalk] (y) -- (g); \draw[->,chalk] (g) -- (e);
+% second row (right to left)
+\node[pstage] (n) at (5.0,0.25) {\textbf{3 Negate}\\ contrary $\nE$};
+\node[pstage] (i) at (2.5,0.25) {\textbf{4 Intervene}\\ append $|$ replace};
+\node[ystage] (x2) at (0,0.25) {Intervened $X'$\\ $f$ again $\to Y'$};
+\node[ystage] (s) at (-2.5,0.25) {\textbf{5 Measure}\\ $S_{\E}$ fidelity};
+\node[stage]  (ok) at (-5.0,0.25) {Faithful?\\ $S_{\E}$ large, flip};
+\draw[->,cpink] (e) -- (n); \draw[->,cpink] (n) -- (i);
+\draw[->,cpink] (i) -- (x2); \draw[->,cpink] (x2) -- (s); \draw[->,cyellow] (s) -- (ok);
+% refine loop: around the outside (bottom -> right margin -> top) back to explainer
+\draw[->,cgreen,dashed,line width=1.2pt] (ok.south) -- ++(0,-0.65) -- (6.35,-1.0) -- (6.35,2.85) -- (g.north);
+\node[fill=board,inner sep=2pt,text=cgreen] at (0.6,-1.0) {\textbf{6 Refine} --- trajectory $(\E,S_{\E})$ improves $\E$ (Alg.~1/2)};
+% numbered badges
+\foreach \n/\p in {1/f,2/g,3/n,4/i,5/s} \node[badge] at (\p.north west) {\n};
+% models strip
+\node[draw=cgreen,fill=panel,rounded corners,inner sep=5pt,text width=11.6cm,align=center] at (0,-1.75)
+  {\textbf{\color{cgreen}MODELS TESTED} --- lexicon surrogate (offline, default) $\cdot$ Muse Ember 1.1 Free via local OpenCode (real LLM) $\cdot$ OpenAI-compatible API (optional)};
+\end{tikzpicture}\end{center}
+\end{frame}
+
+% --- 3. Roadmap ------------------------------------------------------------
+\begin{frame}{Roadmap}
+\begin{enumerate}
+\item \textbf{Problem} --- a fluent explanation is not necessarily a truthful one.
+\item \textbf{Source paper} --- FaithLM's contrary-hint test for explanation faithfulness.
+\item \textbf{Our system} --- the framework above, applied to financial-news sentiment.
+\item \textbf{Data and models} --- 30 labelled + 56 live headlines; lexicon surrogate and Muse Ember 1.1 Free.
+\item \textbf{Results} --- offline, live, and real-LLM evidence, with a worked NVDA case.
+\item \textbf{Assessment} --- limitations stated plainly, and concrete next steps.
+\end{enumerate}
+\end{frame}
+
+% --- 4. Problem -------------------------------------------------------------
+\begin{frame}{Problem: a plausible explanation is not necessarily faithful}
 \begin{itemize}
-\item An LLM reads a headline and says \textbf{positive} for NVDA --- with a fluent explanation.
-\item But did it \emph{use} the cited evidence, or would it say the same thing whatever the explanation claimed?
-\item In finance this matters: explanations feed trader/analyst trust, compliance, and audit trails.
-\item Chain-of-thought text is \textbf{not} an explanation: it was never tested for whether it caused the answer.
+\item An LLM can label an NVDA headline \textbf{positive} and produce a fluent justification.
+\item Fluency proves nothing: the cited evidence may not be what drove the prediction.
+\item In finance, explanations shape trader trust, analyst review, and audit trails --- so the distinction matters.
+\item Chain-of-thought is not a remedy: it is generated \emph{before} the answer and is never tested for causal influence on it.
 \end{itemize}
-\begin{alertblock}{Question we test}
-If we contradict the explanation, does the prediction move? If not, the explanation is decoration.
+\begin{alertblock}{Testable question}
+Contradict the explanation. If the prediction does not move, the explanation was decoration, not evidence.
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{The paper in 60 seconds: FaithLM}
+% --- 5. Paper ---------------------------------------------------------------
+\begin{frame}{The source paper: FaithLM in one slide}
 \begin{itemize}
-\item Target model $f$ answers; explainer $g$ explains \emph{afterwards} (post-hoc, model-agnostic, API-friendly).
-\item Build a \textbf{contrary hint} $\nE$: the explanation with its meaning reversed.
-\item Fidelity is prediction sensitivity to that intervention:
+\item A target model $f$ predicts; a separate explainer $g$ justifies the prediction \emph{afterwards} (post-hoc, model-agnostic, works through APIs).
+\item For explanation $\E$, construct its \textbf{contrary hint} $\nE$: the same claim with the opposite meaning.
+\item \textbf{Fidelity} is the prediction shift caused by that contradiction:
 \end{itemize}
-\vspace{0.6em}
-\begin{center}{\Large $\displaystyle S_{\E} \;=\; f(X)\;-\;f(X \mid \nE)$}\end{center}
+\vspace{0.5em}
+\begin{center}{\Large $\displaystyle S_{\E} \;=\; p(Y\mid X)\;-\;p\bigl(Y\mid X,\nE\bigr)$}\end{center}
 \vspace{0.4em}
 \begin{itemize}
-\item $S_{\E}\approx 0$ $\Rightarrow$ explanation not used $\Rightarrow$ \textbf{unfaithful}.
-\item Large drop / label flip $\Rightarrow$ the cited content really drives the decision.
-\item Paper's theorem: under a latent-context intervention, $S_{\E}>0 \iff$ faithful.
+\item $S_{\E}\approx 0$: the explanation played no role $\Rightarrow$ \textbf{unfaithful}.
+\item Large $S_{\E}$, ideally a label flip: the cited content genuinely drives the decision $\Rightarrow$ \textbf{faithful}.
+\item The paper proves this score is a sound faithfulness test under a latent-context intervention.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Our adaptation: FinFaithLM pipeline}
-\begin{center}\begin{tikzpicture}[>=Stealth,thick,font=\small,
-  box/.style={draw=chalk,fill=panel,rounded corners,inner sep=5pt,text width=3.1cm,align=center},
-  ybox/.style={draw=cyellow,fill=panel,rounded corners,inner sep=5pt,text width=2.8cm,align=center},
-  pbox/.style={draw=cpink,fill=panel,rounded corners,inner sep=5pt,text width=3.1cm,align=center}]
-\node[box] (f) at (0,1.7) {Target $f$\\ headline $X \to Y$ (sentiment)};
-\node[ybox] (y) at (4.7,1.7) {$Y$ + confidence\\ $p(Y\mid X)$};
-\node[box] (g) at (0,0) {Explainer $g$\\ $E=g(X,Y)$};
-\node[pbox] (n) at (4.7,0) {Contrary hint $\nE$\\ flip the evidence};
-\draw[->,chalk] (f) -- (y);
-\draw[->,chalk] (f) -- (g);
-\draw[->,cpink] (g) -- node[below]{negate} (n);
-\draw[->,cpink] (n) -- ++(0,0.9) -| (y.south);
-\node[chalk] at (2.35,-1.05) {Fidelity $S_{\E}=p(Y\mid X)-p(Y\mid X,\nE)$ \quad flip?};
-\end{tikzpicture}\end{center}
-\vspace{0.2em}{\small Refinement loop (Alg.~1) feeds $(E,S_{\E})$ history back into $g$; prompt search (Alg.~2) picks the best trigger prompt.}
-\end{frame}
-
-\begin{frame}{Data \& task}
-\begin{block}{Task: 3-class sentiment {\color{cyellow}(negative / neutral / positive)}}
-Why sentiment, not sector / buy-sell / earnings QA? Quotable gold evidence, a clean discrete decision, no price look-ahead --- succinct, and the same loop transfers to the others.
+% --- 6. Data & task ----------------------------------------------------------
+\begin{frame}{Task and labelled data}
+\begin{block}{Task: three-class sentiment {\color{cyellow}(negative / neutral / positive)}}
+Sentiment was chosen over sector labelling, buy/sell advice, and earnings QA because its decision is discrete, its evidence is quotable, and it needs no price data. The fidelity loop itself transfers to those tasks unchanged.
 \end{block}
 \begin{itemize}
-\item \textbf{Bundled labelled set:} 30 headlines (10/10/10), tickers AAPL$\dots$TSLA, with gold evidence phrases.
-\item \textbf{Live open news, no key:} Yahoo Finance RSS per ticker (``--source rss'').
-\item \textbf{Optional:} NewsAPI when \texttt{NEWSAPI\_KEY} is set (``--source newsapi'').
-\item RSS items are unlabelled $\Rightarrow$ we report fidelity/flip there, never accuracy.
+\item \textbf{Labelled set (30):} 10 positive / 10 negative / 10 neutral headlines across 20 tickers, each with a gold evidence phrase for truthfulness scoring.
+\item \textbf{Live set (56):} unlabelled headlines fetched from free RSS sources (next slide) --- fidelity and flip rate only, never accuracy.
+\item \textbf{Optional:} NewsAPI when \texttt{NEWSAPI\_KEY} is set.
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Two backends (same fidelity loop)}
+% --- 7. Sources ---------------------------------------------------------------
+\begin{frame}{Data sources: free live news, no API key}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Source & Access & Headlines fetched\\
+\midrule
+Yahoo Finance RSS & per-ticker feed & 28 (AAPL, NVDA, MSFT, TSLA, JPM, XOM)\\
+Google News RSS & search feed & 19 (4 queries)\\
+CNBC top stories RSS & fixed feed & 4\\
+MarketWatch top stories RSS & fixed feed & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.7em}
+\begin{itemize}
+\item Reproducible in one command: \texttt{scripts/fetch\_live\_news.py} $\to$ \texttt{data/live\_news.jsonl}, deduplicated by headline.
+\item Nasdaq's public endpoints returned HTTP 404 at fetch time and were excluded.
+\item On live data the lexicon surrogate predicts \emph{neutral} for 44/56 headlines (real headlines rarely contain lexicon tokens) --- one reason the real-LLM test matters.
+\end{itemize}
+\end{frame}
+
+% --- 8. Models tested ---------------------------------------------------------
+\begin{frame}{Models tested: paper vs.\ this project}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Role & FaithLM paper & This project (tested here)\\
+\midrule
+Target $f$ & Vicuna-7B, Phi-2 & Lexicon classifier (offline) $\cdot$ \textbf{Muse Ember 1.1 Free}\\
+Explainer $g$ & GPT-3.5-Turbo, Claude-2 & Lexicon-cue template $\cdot$ \textbf{Muse Ember 1.1 Free}\\
+Contrary $\nE$ & explainer LLM & Antonym rules $\cdot$ \textbf{Muse Ember 1.1 Free}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.7em}
+\begin{itemize}
+\item \textbf{Tested here:} (i) offline lexicon surrogate (deterministic, no key); (ii) Muse Ember 1.1 Free via local OpenCode --- temperature-0 JSON prompts on 12 labelled + 12 live headlines.
+\item The OpenAI-compatible API backend is implemented and unit-tested (mocked), but the reported LLM numbers come from OpenCode.
+\item Paper datasets (ECQA, TriviaQA-Long, COPA) are replaced here by financial headlines --- the method, not the models, is what transfers.
+\end{itemize}
+\end{frame}
+
+% --- 9. Alg. 1 -----------------------------------------------------------------
+\begin{frame}{Alg.~1: refining the explanation until it earns its score}
+\begin{enumerate}
+\item \textbf{Step 0 --- generic:} ``market-moving headline\dots'' --- nothing cited, so $S_{\E}=0$ in replace mode.
+\item \textbf{Step 1 --- one cue:} name the single strongest phrase behind the call.
+\item \textbf{Step 2 --- cues + direction + magnitude:} name the top cues together, with their direction and combined strength.
+\item Every $(E,S_{\E})$ pair is recorded in a trajectory; stop early once the label flips; keep the best-scoring explanation.
+\end{enumerate}
+\begin{alertblock}{Baselines (from the paper)}
+SelfExp = one-shot generic explanation. CoT-style = prediction-time rationale reused as the explanation. Neither is fidelity-checked --- Alg.~1 is precisely that check, applied iteratively.
+\end{alertblock}
+\end{frame}
+
+% --- 10. Intervention ------------------------------------------------------------
+\begin{frame}{Step 4 detail: append or replace the evidence?}
 \begin{columns}[T]
 \column{0.48\textwidth}
-\begin{exampleblock}{Offline surrogate --- default}
-Lexicon probabilistic classifier = target $f$; explainer cites the cues $f$ actually used.\\
-\textbf{Stdlib only, no API key, fully reproducible.}
-\end{exampleblock}
+\begin{block}{Append --- the paper's literal form}
+$X' = X + \nE$: the model sees the headline \emph{plus} its contradiction.
+\begin{itemize}\small
+\item Lexicon surrogate: flipped words cancel evidence scores --- works.
+\item Real LLM: correctly classifies the actual headline and discounts the hint --- $S_{\E}\approx 0$ (measured, next results).
+\end{itemize}
+\end{block}
 \column{0.48\textwidth}
-\begin{alertblock}{Real LLM --- optional}
-OpenAI-compatible API (local Ollama \texttt{llama3.2}, OpenAI, Groq$\dots$): $f$ and $g$ are LLMs, $\nE$ generated by an LLM.\\
-Removes the surrogate (explainer $\neq$ classifier features).
+\begin{alertblock}{Replace --- used for LLMs here}
+$X'$ = headline with the \emph{cited} evidence flipped in place.
+\begin{itemize}\small
+\item Generic $E$ cites nothing $\Rightarrow X'=X \Rightarrow S_{\E}=0$.
+\item Specific $E$ $\Rightarrow$ counterfactual headline; the prediction must follow its evidence.
+\end{itemize}
 \end{alertblock}
 \end{columns}
-\vspace{0.8em}
-\begin{itemize}
-\item Fidelity, trajectory, and prompt search are backend-independent --- swap $f,g$ by a flag.
-\item Honest caveat: with the surrogate, accuracy on toy headlines is \emph{not} a claim; the fidelity contrast is the point.
-\end{itemize}
+\vspace{0.5em}
+\begin{center}\begin{tikzpicture}[>=Stealth,thick,font=\scriptsize,
+  b/.style={draw=chalk,fill=panel,rounded corners,inner sep=4pt,text width=3.9cm,align=center}]
+\node[b] (x) at (-4.3,0) {$X$: ``NVDA \textbf{jumps} on \textbf{robust} demand, \textbf{upgraded} outlook''};
+\node[b] (a) at (0,0.75) {append: $X+\nE$ --- model still reads $X$};
+\node[b] (r) at (0,-0.75) {replace $X'$: ``NVDA \textbf{falls}\dots \textbf{downgraded} outlook''};
+\node[b,draw=cgreen] (y) at (4.5,0) {faithful $\E$ $\Rightarrow$ flip\\ decoration $\Rightarrow$ no change};
+\draw[->,chalk] (x) -- (a); \draw[->,chalk] (x) -- (r); \draw[->,cgreen] (a) -- (y); \draw[->,cgreen] (r) -- (y);
+\end{tikzpicture}\end{center}
+\vspace{0.2em}Both modes are implemented and reported; choosing between them is a modelling decision, stated openly rather than hidden.
 \end{frame}
 
-\begin{frame}{Alg.~1: fidelity-enhanced explanation (trajectory)}
-\begin{enumerate}
-\item \textbf{Step 0 --- generic:} ``NVDA is mentioned in a market-moving headline\dots'' $\Rightarrow S_{\E}=0$.
-\item \textbf{Step 1 --- one cue:} cite the single strongest driving phrase.
-\item \textbf{Step 2 --- evidence + direction + magnitude:} cite top cues together.
-\item Record $(E,S_{\E})$ in a trajectory; stop early once the decision flips; keep the best.
-\end{enumerate}
-\begin{alertblock}{Baselines from the paper}
-SelfExp = single-pass generic explanation. CoT-style = prediction-time rationale reused as explanation. Neither is fidelity-checked --- that is exactly what Alg.~1 adds.
-\end{alertblock}
-\end{frame}
-
-\begin{frame}{Results on the bundled 30 headlines}
+% --- 11. Lexicon results ---------------------------------------------------------
+\begin{frame}{Results I: offline surrogate on the 30 labelled headlines}
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
@@ -158,49 +256,79 @@ CoT-style rationale & 0.097 & 33\% & 57\%\\
 \bottomrule
 \end{tabular}
 \end{center}
-\vspace{0.6em}
-\begin{center}\begin{tikzpicture}[x=4.2cm,y=7cm,>=Stealth,thick]
+\vspace{0.4em}
+\begin{center}\begin{tikzpicture}[x=4.2cm,y=6.2cm,>=Stealth,thick]
 \draw[chalk,->] (0,0)--(2.35,0) node[right]{trajectory step};
-\draw[chalk,->] (0,0)--(0,0.22) node[above]{$S_{\E}$};
+\draw[chalk,->] (0,0)--(0,0.20) node[above]{mean $S_{\E}$};
 \draw[cgreen,line width=2pt] (0,0)--(1,0.097)--(2,0.167);
 \foreach \x/\y/\l in {0/0/0.000,1/0.097/0.097,2/0.167/0.167}
   {\fill[cyellow] (\x,\y) circle (2.2pt); \node[above right,chalk] at (\x,\y) {\l};}
 \draw[dashed,chalk!60] (0,0.167)--(2,0.167);
-\node[chalk,below] at (1,-0.015) {generic $\to$ 1 cue $\to$ cues + direction + magnitude};
+\node[chalk,below] at (1,-0.015) {generic $\to$ one cue $\to$ cues + direction + magnitude};
 \end{tikzpicture}\end{center}
+\vspace{0.2em}{\small Reading: fidelity grows monotonically as explanations cite more of the evidence actually used --- and generic explanations score exactly zero.}
 \end{frame}
 
-\begin{frame}{Alg.~2 + case study}
-\begin{block}{Trigger-prompt search: mean $S_{\E}$ per prompt}
-P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.097} \quad$<$ \quad P2 \textbf{+ direction + magnitude 0.167} $\;\Rightarrow\;$ keep P2.
+% --- 12. Real LLM results ---------------------------------------------------------
+\begin{frame}{Results II: real LLM (Muse Ember 1.1 Free via OpenCode, 12 labelled headlines)}
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+Intervention & Method & $S_{\E}$ & Flip & Accuracy\\
+\midrule
+replace & SelfExp (generic) & 0.000 & 0\% & 12/12\\
+replace & CoT-style rationale & 0.643 & 67\% & 12/12\\
+replace & \textbf{FaithLM (ours)} & \textbf{0.785} & \textbf{83\%} & 12/12\\
+append & FaithLM (ours) & $\approx$0.000 & 0\% & 12/12\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{0.5em}
+\begin{itemize}
+\item \textbf{Accuracy is not the story} ($p\approx0.95$): under \emph{replace}, fidelity separates decoration (0.000) from evidence-citing explanations (0.785).
+\item \textbf{Under \emph{append}, all $\approx$0:} the model ignores the appended contradiction and answers about the real headline --- intervention must match the task.
+\item Exceptions reported: neutral ids 28, 30 did not flip under replace ($S_{\E}\approx0.15$--$0.18$).
+\item \textbf{Live (12, replace):} FaithLM \textbf{0.666} (92\% flips) $\approx$ CoT 0.705 (100\%), both $\gg$ generic 0.000.
+\end{itemize}
+\end{frame}
+
+% --- 13. Alg. 2 + case ------------------------------------------------------------
+\begin{frame}{Alg.~2 (prompt search) and a worked case}
+\begin{block}{Trigger-prompt search on the surrogate: mean $S_{\E}$ by prompt}
+P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.097} \quad$<$ \quad P2 \textbf{+ direction + magnitude 0.167} $\Rightarrow$ keep P2 for generation.
 \end{block}
-\begin{exampleblock}{Case: ``Nvidia stock jumps on robust demand and upgraded outlook'' ($p=0.67$, positive)}
+\begin{exampleblock}{Worked case (real LLM): ``Nvidia stock jumps on robust demand and upgraded outlook'' --- predicted positive, $p=0.95$}
 \begin{itemize}\small
-\item Step 0: generic $E$ $\to$ $\nE$ harmless: $S_{\E}=0.000$, no flip.
-\item Step 1: $E$ cites `\emph{upgraded outlook}'; $\nE$=`\emph{downgraded outlook}': $S_{\E}=0.082$.
-\item Step 2: $E$ cites `\emph{upgraded outlook, jumps, robust}'; $\nE$=`\emph{downgraded outlook; plunges; fragile}': $S_{\E}=0.298$, \textbf{flips to negative}.
+\item Step 0 (generic): nothing cited to replace $\Rightarrow S_{\E}=0.000$, stays positive.
+\item Step 1 (cites \emph{jumps, robust demand, upgraded outlook}): replace $\to$ ``\emph{falls} on \emph{weak} demand, \emph{downgraded} outlook'' $\Rightarrow S_{\E}=0.925$, \textbf{flips to negative}.
+\item Interpretation: the step-1 explanation named the evidence the prediction actually depended on --- that is what \emph{faithful} means here.
 \end{itemize}
 \end{exampleblock}
 \end{frame}
 
-\begin{frame}{Limitations \& risks}
+% --- 14. Limitations ---------------------------------------------------------------
+\begin{frame}{Limitations, stated plainly}
 \begin{itemize}
-\item \textbf{Surrogate circularity (offline):} explainer cites lexicon cues the classifier uses by construction $\Rightarrow$ use the LLM backend for the real test.
-\item \textbf{Contrary strength confound:} longer $\nE$ pushes harder; we cap cited cues at 3 and report flip rate alongside $S_{\E}$.
-\item \textbf{Small toy labelled set} (30 headlines, clean cues): fidelity ordering is the finding, not accuracy.
-\item \textbf{No trading claim:} sentiment $\neq$ advice; live RSS is unlabelled demo data.
+\item \textbf{Surrogate circularity:} offline, the explainer cites lexicon cues by construction; offline accuracy (100\% on clean toy headlines) is not a claim. The LLM run is the substantive test.
+\item \textbf{Intervention dependence:} append vs replace changes the conclusion for LLMs. We report both; neither is ``the'' FaithLM score in isolation.
+\item \textbf{Contrary-strength confound:} more flipped cues push harder. We cap citations at three and always report flip rate beside $S_{\E}$.
+\item \textbf{Scale:} 30 labelled + 56 live headlines; the LLM subset is 12 + 12. Method ordering, not accuracy, is the finding. Live headlines are unlabelled.
+\item \textbf{No trading claim:} sentiment is not advice.
 \end{itemize}
 \end{frame}
 
+% --- 15. Conclusion ------------------------------------------------------------------
 \begin{frame}{Conclusion}
 \begin{itemize}
-\item FaithLM turns ``does this explanation matter?'' into a measurable intervention --- no token masking, no task heuristics.
-\item On financial headlines: generic explanations score fidelity \textbf{0.000}; trajectory refinement + best trigger prompt reach \textbf{0.171} with \textbf{43\%} flips.
-\item Works offline (stdlib surrogate) or with a real LLM (Ollama/OpenAI-compatible); live Yahoo RSS needs no key.
+\item FaithLM converts ``does this explanation matter?'' into a measurable intervention --- no token masking, no task-specific heuristics.
+\item \textbf{Offline:} generic explanations score $S_{\E}=0.000$; trajectory refinement reaches \textbf{0.171} with 43\% flips (63\% gold-evidence overlap).
+\item \textbf{Real LLM:} under replace-intervention, FaithLM reaches \textbf{0.785} with 83\% flips vs.\ 0.000 for generic; under append-intervention everything scores $\approx$0 --- the test must be adapted to the model and task.
+\item \textbf{Free data works:} 56 live headlines from Yahoo/Google/CNBC/MarketWatch RSS, no API key anywhere; LLM fidelity on 12 live headlines: \textbf{0.666} (92\% flips) vs.\ 0.000 generic.
 \end{itemize}
-\begin{block}{Future work}
-Financial PhraseBank (larger labelled set) $\cdot$ FinBERT target $\cdot$ human-rated truthfulness $\cdot$ sector / earnings-QA transfer $\cdot$ guard $\nE$ length confound.
+\begin{block}{Next steps}
+Financial PhraseBank + FinBERT target $\cdot$ human truthfulness study $\cdot$ transfer to sector and earnings-QA $\cdot$ a faithfulness check on the counterfactual rewrite itself.
 \end{block}
-\vspace{0.3em}{\tiny References: Chuang et al., FaithLM, arXiv:2402.04678 $\cdot$ Madsen et al., SelfExp $\cdot$ Loughran--McDonald style finance lexicon.}
+{\tiny References: Chuang et al., FaithLM, arXiv:2402.04678 $\cdot$ Madsen et al. (SelfExp) $\cdot$ Wang et al. (self-consistency).}
 \end{frame}
+
 \end{document}

@@ -1,0 +1,12 @@
+# NOTE: presentation.pdf is intentionally tracked (ready-to-present deck).
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+__pycache__/
+*.pyc
