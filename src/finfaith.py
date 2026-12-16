@@ -20,8 +20,9 @@ Usage
   python3 src/finfaith.py --backend opencode --ids 1,3,11 --out results/llm.json
   # (local OpenCode CLI; default model opencode-go/muse-ember-1.1-free)
 """
-import argparse, json, math, os, re, subprocess, sys, urllib.request, urllib.parse
+import argparse, json, math, os, re, subprocess, sys, time, urllib.error, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -47,7 +48,7 @@ NEG_WORDS = {
     "fine": 1.5, "probe": 1.5, "faces": 0.5, "debt": 1.0, "layoffs": 1.5, "recall": 1.5,
     "recalls": 1.5, "lower": 1.0, "trouble": 1.0, "drag": 1.0, "delays": 1.0,
     "missing": 1.5, "underperforms": 2.0, "unprofitable": 1.5, "poor": 1.5, "fragile": 1.5,
-    "loses": 1.5, "contracts": 1.5, "shrinks": 1.5, "rejection": 1.5, "fall": 1.0,
+    "loses": 1.5, "contracts": 1.5, "shrinks": 1.5, "rejection": 1.5,
     "pessimistic": 1.5, "issuance": 1.5, "withdraws": 1.5, "drags": 1.0, "dragging": 1.0,
     "eliminates": 1.5, "avoiding": 1.0,
 }
@@ -91,7 +92,7 @@ ANTONYMS = {  # for rule-based contrary hints (offline negate)
     "expectations": "expectations", "outlook": "outlook", "forecast": "forecast",
     "estimates": "estimates", "subscriber": "subscriber", "targets": "targets",
     "earnings": "earnings", "job": "job", "growing": "shrinking", "shrinking": "growing",
-    "warns": "boosts", "faces": "wins", "recall": "launches", "recalls": "launches",
+    "warns": "boosts", "faces": "wins", "recall": "launches",
     "drag": "boosts", "disappoint": "encouraging", "including": "excluding", "buyback": "issuance",
     "share": "share", "payout": "cut", "customers": "customers", "sharp": "weak",
     "widens": "narrows", "mounting": "falling", "trouble": "growth", "delays": "launches",
@@ -107,6 +108,58 @@ def prompt_level(prompt: str) -> int:
     if "magnitude" in prompt: return 2
     if "exact words" in prompt: return 1
     return 0
+
+_AGENT_META_RE = re.compile(
+    r"(^\s*(?:"
+    r"I['’]ll\b|I\s+will\b|I['’]m\b|I\s+am\b|I\s+found\b|I\s+checked\b|I\s+inspected\b|"
+    r"Let\s+me\b|Now\s+I\b|Found\b|Checking\b|Looking\b|Searching\b|Reading\b|"
+    r"Inspecting\b|Opening\b|Rewriting\b|Flipping\b|Crafting\b|Citing\b|"
+    r"One-sentence\b|Explanation\s*:|Your\s+(?:prior|neutral|headline|negative|positive|rationale)\b|"
+    r"That\s+live\s+LLM\b|This\s+is\s+the\s+`?negate\b"
+    r"))"
+    r"|\b(?:I['’]ll|I\s+will|Let\s+me|Now\s+I\b|Now\s+checking\b|first\s+checking\b)\b"
+    r"|\b(?:repo|project\s+files?|checker|fidelity\s+rubric)\b",
+    re.I,
+)
+
+def clean_agent_reply(text: str) -> str:
+    """Drop OpenCode agent tool-use narration / code fences, keeping the answer."""
+    lines = []
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line or re.fullmatch(r"```[\w-]*", line) or _AGENT_META_RE.search(line):
+            continue
+        lines.append(line)
+    if not lines:
+        fallback = [l.strip() for l in (text or "").splitlines() if l.strip()]
+        lines = fallback[-1:]
+    return " ".join(lines).strip()
+
+def parse_prediction_reply(reply: str):
+    """Extract (label, probability) from an LLM reply, tolerating prose and fences."""
+    text = reply or ""
+    obj = None
+    decoder = json.JSONDecoder()
+    for m in re.finditer(r"\{", text):
+        try:
+            candidate, _ = decoder.raw_decode(text[m.start():])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(candidate, dict) and ("label" in candidate or "confidence" in candidate):
+            obj = candidate
+            break
+    if obj is None:
+        m = re.search(r"\b(negative|neutral|positive)\b", text, re.I)
+        return (m.group(1).lower() if m else "neutral"), 0.5
+    lab = str(obj.get("label", "neutral")).strip().lower()
+    lab = lab if lab in LABELS else "neutral"
+    try:
+        conf = float(str(obj.get("confidence", 60)).strip().rstrip("%"))
+    except (TypeError, ValueError):
+        conf = 60.0
+    if 0 < conf <= 1:
+        conf *= 100.0  # accept fractional confidence (0-1) as well as 0-100
+    return lab, max(0.34, min(0.98, conf / 100.0))
 
 def tokenize(text): return re.findall(r"[a-z]+", text.lower())
 
@@ -133,6 +186,7 @@ def softmax(xs):
 class LexiconBackend:
     """Offline surrogate target f + explainer g (stdlib only)."""
     name = "lexicon (offline surrogate)"
+    mode = "append"
     def predict(self, text, hint=None):
         full = text if hint is None else text + " " + hint
         pos, neg = lexicon_scores(full)
@@ -146,7 +200,7 @@ class LexiconBackend:
             if want and pol != want: continue
             if tok not in seen: seen.add(tok); out.append(tok)
         return out
-    def explain(self, rec, label, level, trajectory=None):
+    def explain(self, rec, label, level, trajectory=None, prompt=None):
         ev = self.evidence(rec["headline"], label); t = rec.get("ticker", "the company")
         if level == 0 or not ev and label != "neutral":
             return f"{t} is mentioned in a market-moving headline; the decision reflects the overall tone of the news."
@@ -175,6 +229,7 @@ class LexiconBackend:
 
 class LLMBackend:
     """Real FaithLM with an OpenAI-compatible chat API (Ollama / OpenAI / Groq...)."""
+    retries = 3
     def __init__(self, model, base_url, api_key=None):
         self.model, self.base_url = model, base_url.rstrip("/")
         self.key = api_key or os.environ.get("OPENAI_API_KEY", "")
@@ -184,22 +239,29 @@ class LLMBackend:
     def _chat(self, prompt):
         body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}],
                            "temperature": 0}).encode()
-        req = urllib.request.Request(f"{self.base_url}/chat/completions", data=body,
-                                     headers={"Content-Type": "application/json",
-                                              **({"Authorization": f"Bearer {self.key}"} if self.key else {})})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            return json.load(r)["choices"][0]["message"]["content"]
+        headers = {"Content-Type": "application/json",
+                   **({"Authorization": f"Bearer {self.key}"} if self.key else {})}
+        last = None
+        for attempt in range(self.retries):
+            try:
+                req = urllib.request.Request(f"{self.base_url}/chat/completions", data=body, headers=headers)
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    return json.load(r)["choices"][0]["message"]["content"]
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError,
+                    KeyError, IndexError, TypeError) as e:
+                last = e
+                if attempt + 1 < self.retries:
+                    time.sleep(0.5 * (2 ** attempt))
+        raise RuntimeError(f"llm request failed after {self.retries} attempts: {last}")
     def predict(self, text, hint=None):
-        if (text, hint) in self._pcache: return self._pcache[(text, hint)]
+        key = (text, hint)
+        if key in self._pcache: return self._pcache[key]
         p = ("Classify the sentiment of this financial headline as negative, neutral or positive. "
              "Reply ONLY JSON {\"label\": ..., \"confidence\": 0-100}.\n"
              + (f"Additional context to consider: {hint}\n" if hint else "") + f"Headline: {text}")
-        m = re.search(r"\{[^{}]*\}", self._chat(p)); d = json.loads(m.group(0)) if m else {"label": "neutral", "confidence": 50}
-        lab = str(d.get("label", "neutral")).lower()
-        lab = lab if lab in LABELS else "neutral"
-        c = max(0.34, min(0.98, float(d.get("confidence", 60)) / 100))
+        lab, c = parse_prediction_reply(self._chat(p))
         dist = {l: (1 - c) / 2 for l in LABELS}; dist[lab] = c
-        self._pcache[(text, hint)] = (lab, dist)
+        self._pcache[key] = (lab, dist)
         return lab, dist
     def explain(self, rec, label, level, trajectory=None, prompt=None):
         fmt = lambda t: (t["explanation"], t["fidelity"]) if isinstance(t, dict) else t
@@ -233,6 +295,8 @@ class OpenCodeBackend(LLMBackend):
         super().__init__(model, "")
         self.name = f"opencode-cli:{model}"
     def _chat(self, prompt):
+        prompt = ("Act as a plain text-completion function only. Do not use tools, read or search files, "
+                  "or explain your process. Reply with only the requested output.\n\n" + prompt)
         cmd = ["opencode", "run", "--model", self.model, prompt]
         r = None
         for _ in range(3):
@@ -242,7 +306,9 @@ class OpenCodeBackend(LLMBackend):
                 continue  # hung call (observed once on live data): retry with a fresh process
             out = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout or "")
             out = "\n".join(l for l in out.splitlines() if not l.strip().startswith(">")).strip()
-            if out: return out
+            if out:
+                cleaned = clean_agent_reply(out)
+                return cleaned or out
         raise RuntimeError(f"opencode run failed (rc={r.returncode if r else '?'}): {(r.stderr or '')[-400:]}")
 
 # ---------------- FaithLM core (paper Alg.1 / Alg.2) ----------------
@@ -266,12 +332,10 @@ def fidelity(backend, rec, label, prob, explanation, level):
 def run_trajectory(backend, rec, max_steps=3, prompt=None):
     """Alg.1: iteratively refine E, keeping [(E, S_E)]; stop early once flipped."""
     label, dist = backend.predict(rec["headline"]); prob = dist[label]
-    neg = (lambda e, lv=None: backend.negate(e, rec, label, lv))
     traj, level = [], prompt_level(prompt) if prompt else 0
     for step in range(max_steps):
         lv = min(2, level + step) if prompt is None else min(2, level)
-        expl = backend.explain(rec, label, lv, trajectory=traj, prompt=prompt or LEVEL_PROMPTS[lv]) \
-            if isinstance(backend, LLMBackend) else backend.explain(rec, label, lv)
+        expl = backend.explain(rec, label, lv, trajectory=traj, prompt=prompt or LEVEL_PROMPTS[lv])
         s, flipped, hint, lab2, text2 = fidelity(backend, rec, label, prob, expl, lv)
         traj.append({"step": step, "level": lv, "explanation": expl, "fidelity": round(s, 4),
                      "flipped": flipped, "contrary_hint": hint, "label_after_hint": lab2,
@@ -290,17 +354,19 @@ def _map_records(fn, records, workers):
         with ThreadPoolExecutor(max_workers=workers) as ex: return list(ex.map(fn, records))
     return [fn(r) for r in records]
 
-def evaluate_methods(backend, records, workers=1):
+def evaluate_methods(backend, records, workers=1, max_steps=3):
     """Baselines from the paper: SelfExp (single-pass generic) & CoT-style rationale vs FaithLM."""
+    if not records: raise ValueError("no records to evaluate")
+    if max_steps < 1: raise ValueError("max_steps must be >= 1")
     methods = {}
     for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
                          ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
         rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
         methods[name] = summarise(rows, fixed_step=0)
-    rows = _map_records(lambda r: run_trajectory(backend, r), records, workers)  # FaithLM Alg.1
+    rows = _map_records(lambda r: run_trajectory(backend, r, max_steps=max_steps), records, workers)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
     step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"] for r in rows) / len(rows), 4)
-                  for i in range(3)]
+                  for i in range(max_steps)]
     return methods, rows, step_curve
 
 def summarise(rows, fixed_step):
@@ -313,6 +379,7 @@ def summarise(rows, fixed_step):
 
 def optimise_trigger_prompt(backend, records, workers=1):
     """Alg.2 (simplified): score each candidate trigger prompt by mean fidelity, pick the best."""
+    if not records: raise ValueError("no records to optimise prompt on")
     scores = {}
     for name, prompt in TRIGGER_PROMPTS.items():
         rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
@@ -374,12 +441,14 @@ def write_svg_curve(points, path, title="Mean fidelity by FaithLM trajectory ste
            for i, v in enumerate(points)]
     poly = " ".join(f"{x:.0f},{y:.0f}" for x, y in pts)
     dots = "".join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="5" fill="#1b5e20"/><text x="{x-8:.0f}" y="{y-12:.0f}">{v}</text>' for (x, y), v in zip(pts, points))
+    right_label = (f'<text x="{W-170}" y="{H-10}">step {len(points)-1} (refined)</text>'
+                   if len(points) > 1 else "")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">
 <rect width="100%" height="100%" fill="white"/><text x="20" y="30" font-size="16">{title}</text>
 <line x1="{pad}" y1="{H-pad}" x2="{W-pad}" y2="{H-pad}" stroke="black"/><line x1="{pad}" y1="{pad}" x2="{pad}" y2="{H-pad}" stroke="black"/>
 <polyline points="{poly}" fill="none" stroke="#1b5e20" stroke-width="3"/>{dots}
-<text x="{pad}" y="{H-10}">step 0 (generic)</text><text x="{W-170}" y="{H-10}">step 2 (refined)</text></svg>""")
+<text x="{pad}" y="{H-10}">step 0 (generic)</text>{right_label}</svg>""")
 
 # ---------------- CLI ----------------
 def main(argv=None):
@@ -395,15 +464,20 @@ def main(argv=None):
     ap.add_argument("--intervention", choices=["append", "replace"], default=None,
                     help="contrary intervention (default: append; opencode backend: replace)")
     ap.add_argument("--workers", type=int, default=1, help="parallel headline workers (LLM backends)")
+    ap.add_argument("--max-steps", type=int, default=3, help="max FaithLM refinement steps (default 3)")
     ap.add_argument("--out", default="results/results.json")
     ap.add_argument("--optimise-prompt", action="store_true", help="also run Alg.2 trigger-prompt search")
     a = ap.parse_args(argv)
+    started = time.perf_counter()
     model = a.model or os.environ.get("LLM_MODEL") or \
         ("opencode-go/muse-ember-1.1-free" if a.backend == "opencode" else "llama3.2")
     backend = LexiconBackend() if a.backend == "lexicon" else \
         (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url))
-    if hasattr(backend, "mode"):
-        backend.mode = a.intervention or ("replace" if a.backend == "opencode" else "append")
+    if a.intervention == "replace" and not hasattr(backend, "counterfactual"):
+        ap.error("--intervention replace requires --backend llm or --backend opencode")
+    if a.max_steps < 1:
+        ap.error("--max-steps must be >= 1")
+    backend.mode = a.intervention or ("replace" if a.backend == "opencode" else "append")
     records = load_jsonl(a.data) if a.source == "file" else \
         (fetch_rss(a.ticker, a.limit) if a.source == "rss" else
          fetch_google(a.query, a.limit) if a.source == "google" else
@@ -412,13 +486,19 @@ def main(argv=None):
     if a.ids:
         by_id = {r.get("id"): r for r in records}
         records = [by_id[int(i)] for i in a.ids.split(",") if int(i) in by_id]
-    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers)
+    if not records:
+        ap.error("no records loaded — check --data/--source/--ids")
+    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers, max_steps=a.max_steps)
     result = {"backend": backend.name, "source": a.source, "n": len(records),
               "intervention": getattr(backend, "mode", "append"),
+              "data": a.data if a.source == "file" else None,
+              "max_steps": a.max_steps,
+              "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
               "methods": methods, "fidelity_by_trajectory_step": curve,
               "examples": rows}
     if a.optimise_prompt:
         result["trigger_prompt_optimisation"] = optimise_trigger_prompt(backend, records, workers=a.workers)
+    result["elapsed_seconds"] = round(time.perf_counter() - started, 2)
     outp = Path(a.out); outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(result, indent=2))
     write_svg_curve(curve, str(outp.with_suffix(".svg")))

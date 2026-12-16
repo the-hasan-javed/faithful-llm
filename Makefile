@@ -1,4 +1,4 @@
-.PHONY: demo test slides live clean
+.PHONY: demo test slides live report clean
 
 demo: ## offline lexicon run on the 30 labelled headlines (+ Alg.2 search)
 	python3 src/finfaith.py --optimise-prompt
@@ -8,6 +8,9 @@ test: ## unit tests (stdlib unittest, mocked LLM backend)
 
 live: ## fetch the 56-headline live corpus (no API key) into data/live_news.jsonl
 	python3 scripts/fetch_live_news.py
+
+report: ## summarise the newest results/*.json run (use --all for every run)
+	python3 scripts/summarise_results.py
 
 slides: ## build the blackboard deck locally (single file, pdfLaTeX)
 	pdflatex -interaction=nonstopmode -halt-on-error presentation.tex

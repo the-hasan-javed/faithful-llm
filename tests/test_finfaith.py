@@ -1,4 +1,4 @@
-import sys, unittest
+import contextlib, io, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -71,6 +71,99 @@ class TestFinFaithLM(unittest.TestCase):
         xml = "<rss><channel><item><title>Apple beats expectations</title></item></channel></rss>"
         titles = [i.findtext("title") for i in ET.fromstring(xml).iter("item")]
         self.assertEqual(titles, ["Apple beats expectations"])
+
+    def test_lexicon_backend_uniform_interface(self):
+        self.assertEqual(self.backend.mode, "append")
+        out = self.backend.explain(self.records[0], "positive", 1,
+                                   trajectory=[{"explanation": "old", "fidelity": 0.0}],
+                                   prompt=F.LEVEL_PROMPTS[1])
+        self.assertIn("beats expectations", out)
+
+    def test_cli_rejects_replace_for_lexicon(self):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                F.main(["--backend", "lexicon", "--intervention", "replace",
+                        "--out", str(Path(td) / "r.json")])
+            self.assertEqual(cm.exception.code, 2)
+
+    def test_llm_predict_parses_fenced_json_and_fractional_confidence(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        b._chat = lambda p: 'Here you go:\n```json\n{"label": "Positive", "confidence": 0.9}\n```'
+        lab, dist = b.predict("headline")
+        self.assertEqual(lab, "positive")
+        self.assertAlmostEqual(dist["positive"], 0.9)
+
+    def test_llm_predict_label_fallback_without_json(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        b._chat = lambda p: "The tone of this news is clearly negative."
+        lab, _ = b.predict("headline")
+        self.assertEqual(lab, "negative")
+
+    def test_llm_chat_retries_transient_error(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        payload = io.BytesIO(b'{"choices": [{"message": {"content": "ok"}}]}')
+        with mock.patch.object(F.urllib.request, "urlopen",
+                               side_effect=[F.urllib.error.URLError("temp"), payload]) as op, \
+             mock.patch.object(F.time, "sleep", return_value=None):
+            self.assertEqual(b._chat("hi"), "ok")
+            self.assertEqual(op.call_count, 2)
+
+    def test_llm_chat_gives_up_after_retries(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        b.retries = 2
+        with mock.patch.object(F.urllib.request, "urlopen",
+                               side_effect=F.urllib.error.URLError("down")) as op, \
+             mock.patch.object(F.time, "sleep", return_value=None):
+            with self.assertRaises(RuntimeError):
+                b._chat("hi")
+            self.assertEqual(op.call_count, 2)
+
+    def test_clean_agent_reply_strips_tool_narration(self):
+        raw = ("Your prior rationale scored 0 — I'll inspect the repo to find what drove the positive call.\n"
+               "I found the exact-word mechanism in `src/finfaith.py`. Now I'll check the recorded runs.\n"
+               'The headline is positive because "up at least 5%" signals strong gains.')
+        self.assertEqual(F.clean_agent_reply(raw),
+                         'The headline is positive because "up at least 5%" signals strong gains.')
+
+    def test_opencode_chat_sanitises_and_warns_against_tools(self):
+        b = F.OpenCodeBackend()
+        fake = mock.Mock(stdout=("I'll check the project files for the checker.\n"
+                                 'The headline is negative because "falls".\n'),
+                         stderr="", returncode=0)
+        with mock.patch.object(F.subprocess, "run", return_value=fake) as run:
+            out = b._chat("Rewrite")
+            self.assertEqual(out, 'The headline is negative because "falls".')
+            prompt = run.call_args[0][0][-1]
+            self.assertIn("Do not use tools", prompt)
+
+    def test_evaluate_methods_respects_max_steps_and_guards_empty(self):
+        _, rows, curve = F.evaluate_methods(self.backend, self.records[:2], max_steps=2)
+        self.assertEqual(len(curve), 2)
+        self.assertTrue(all(len(r["trajectory"]) <= 2 for r in rows))
+        with self.assertRaises(ValueError):
+            F.evaluate_methods(self.backend, [], max_steps=2)
+        with self.assertRaises(ValueError):
+            F.optimise_trigger_prompt(self.backend, [])
+
+    def test_write_svg_curve_dynamic_last_step_label(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "curve.svg"
+            F.write_svg_curve([0.0, 0.5], str(out))
+            svg = out.read_text()
+            self.assertIn("step 1 (refined)", svg)
+            self.assertIn("0.5", svg)
+
+    def test_cli_writes_metadata_and_svg(self):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
+            outp = Path(td) / "run.json"
+            res = F.main(["--ids", "1", "--max-steps", "2", "--out", str(outp)])
+            self.assertEqual(res["intervention"], "append")
+            self.assertEqual(res["max_steps"], 2)
+            self.assertIn("generated_at", res)
+            self.assertIn("elapsed_seconds", res)
+            self.assertEqual(len(res["fidelity_by_trajectory_step"]), 2)
+            self.assertTrue(outp.exists())
+            self.assertTrue(outp.with_suffix(".svg").exists())
 
 if __name__ == "__main__":
     unittest.main()

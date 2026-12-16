@@ -65,7 +65,7 @@ headline X ──f──► Y (sentiment + confidence p(Y|X))
         S_E = p(Y|X) − p(Y|X intervened)     flip? Y′ ≠ Y
 ```
 
-- **Alg. 1 (trajectory):** level 0 generic → level 1 cite strongest cue → level 2 cite top cues + direction + magnitude; stop early once flipped; report the best-fidelity explanation and mean fidelity per step.
+- **Alg. 1 (trajectory):** level 0 generic → level 1 cite strongest cue → level 2 cite top cues + direction + magnitude; stop early once flipped; report the best-fidelity explanation and mean fidelity per step (max steps configurable via `--max-steps`, default 3).
 - **Alg. 2 (trigger prompts):** P0 generic / P1 exact-words / P2 exact-words+direction+magnitude scored by mean fidelity on the evaluation set.
 - **Metrics:** accuracy vs gold labels (labelled set only), mean fidelity `S_E`, flip rate, and truthfulness proxy = gold-evidence phrase appearing in `E`.
 
@@ -151,7 +151,9 @@ OPENAI_API_KEY=... python3 src/finfaith.py --backend llm --model gpt-4o-mini \
 ```
 
 Outputs per run: `results/<name>.json` (per-headline trajectories: explanation, contrary hint,
-intervened text, fidelity, flip) + `results/<name>.svg` (mean fidelity by trajectory step).
+intervened text, fidelity, flip, plus `generated_at` / `max_steps` metadata) +
+`results/<name>.svg` (mean fidelity by trajectory step). Summarise the newest saved run with
+`python3 scripts/summarise_results.py` (`make report`; add `--all` to cover every result file).
 Nothing to install for the core pipeline — see `requirements.txt` (stdlib only).
 
 ## Results
@@ -220,7 +222,7 @@ qualitative ladder on this headline: 0.000 → 0.082 → 0.298.)
 ```
 faithful-llm/
 ├── README.md                  # this file
-├── Makefile                   # demo / test / live / slides / clean
+├── Makefile                   # demo / test / live / report / slides / clean
 ├── requirements.txt           # stdlib-only note (+ optional backend requirements)
 ├── .gitignore                 # LaTeX intermediates ignored; presentation.pdf tracked on purpose
 ├── presentation.tex           # blackboard Beamer deck (single file, pdfLaTeX)
@@ -233,10 +235,11 @@ faithful-llm/
 │   ├── sample_news.jsonl      # 30 labelled headlines (gold label + evidence)
 │   └── live_news.jsonl        # 56 live headlines (unlabelled) — regenerate via scripts/
 ├── scripts/
-│   └── fetch_live_news.py     # Yahoo + Google News + CNBC + MarketWatch (no key)
+│   ├── fetch_live_news.py     # Yahoo + Google News + CNBC + MarketWatch (no key)
+│   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
 └── tests/
-    └── test_finfaith.py       # 8 tests (incl. mocked OpenCode backend + prediction cache)
+    └── test_finfaith.py       # 20 tests (mocked LLM/OpenCode backends, retries, sanitising, CLI guards)
 ```
 
 ## Presentation (local + Overleaf)
@@ -272,6 +275,7 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 - Tests need no network/key (LLM backend mocked): `make test`.
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
+- The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.
 
 ## Limitations
 
