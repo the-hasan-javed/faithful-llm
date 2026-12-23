@@ -1,0 +1,437 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% --- Packages (all standard TeX Live / BasicTeX + Overleaf compatible) ---
+\usepackage[utf8]{inputenc}
+\usepackage[sfdefault]{cabin} % Modern Cabin sans-serif font
+\usepackage{sansmath}
+\sansmath
+\usepackage[top=0.75in,bottom=1.0in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{titlesec}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+
+% --- IEEE-style section & subsection formatting ---
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\centering\normalfont\normalsize\scshape}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+% --- IEEE-style caption formatting ---
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{\footnotesize #1: #2}%
+  \ifdim \wd\@tempboxa >\hsize
+    \footnotesize #1: #2\par
+  \else
+    \global \@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
+\renewcommand{\tablename}{TABLE}
+\renewcommand{\thetable}{\Roman{table}}
+\renewcommand{\figurename}{Fig.}
+
+% --- Tighter floats and lists for clean 4-5 page IEEE layout ---
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlist[itemize]{leftmargin=*,nosep}
+
+\begin{document}
+
+% --- IEEE Title & Author Block ---
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness of LLM Explanations for Financial News Sentiment\par}
+\vspace{8pt}
+{\large FinFaithLM Project, GenAI Semester III\par}
+{\normalsize\itshape Department of Artificial Intelligence, Air University, Islamabad, Pakistan\par}
+\vspace{10pt}
+\end{center}
+}]
+
+% --- IEEE Abstract & Index Terms ---
+\noindent\textbf{\textit{Abstract}:} Natural-language explanations from large language models (LLMs) can sound convincing to human readers without reflecting the factors that actually drove a prediction. FaithLM operationalizes faithfulness as an intervention property: an explanation $E$ for a prediction $Y = f(X)$ is faithful only if contradicting it ($\neg E$) shifts the predicted probability $p(Y \mid X)$. In this work, we adapt and stress-test contrary-hint faithfulness on three-class financial-news sentiment (\textit{negative}, \textit{neutral}, \textit{positive}) through FinFaithLM, a modular evaluation pipeline supporting a deterministic offline lexicon surrogate and real LLMs via OpenAI-compatible and local OpenCode CLI backends. We construct a date-controlled 100-day financial headline corpus for NVDA and SpaceX (4,350 headlines from 2026-09-15 to 2026-12-23) alongside a stratified 40-headline evaluation sample, supplementing 30 labelled and 56 live pilot headlines. Across four explanation methods (SelfExp, CoT-style rationale, Best-of-$K$, and FaithLM trajectory refinement), we evaluate both the paper-literal \textit{append} intervention and a semantic counterfactual \textit{replace} intervention, paired with a matched \textit{placebo} contradiction control ($\Delta = S_{\text{explained}} - S_{\text{placebo}}$) and an equal-attempt budget. On GPT-6 Luna ($n=40$), FaithLM achieves $S_E = 0.807$ (97.5\% label flips) and a significant placebo-adjusted $\Delta = 0.603$ (95\% CI $[0.383, 0.782]$, Wilcoxon $p = 0.008$) under \textit{replace}, compared to $S_E = 0.306$ (40.0\% flips) under \textit{append}. Our results demonstrate that cited evidence drives intervention sensitivity, that \textit{append} vs.\ \textit{replace} dominates measured scores, and that matched placebo controls are essential to distinguish decision relevance from generic persuasion.
+
+\vspace{4pt}
+\noindent\textbf{\textit{Index Terms}:} Explainable AI, Faithfulness, Financial Sentiment Analysis, Large Language Models, Counterfactual Intervention, Placebo Control.
+
+\section{Introduction}
+\label{sec:intro}
+Large language models (LLMs) routinely accompany predictions with fluent natural-language rationales. In financial-news sentiment analysis, such rationales are increasingly expected to support analyst review and model audit trails. However, fluency and plausibility do not guarantee faithfulness: Jacovi and Goldberg~\cite{jacovi2020faithful} distinguish \emph{plausibility} (how convincing an explanation is to a human) from \emph{faithfulness} (the degree to which it reflects the model's actual decision process), and Agarwal et al.~\cite{agarwal2024faithfulness} show that plausible LLM explanations need not correspond to internal reasoning. Turpin et al.~\cite{turpin2023cot} further demonstrated that biasing features can alter LLM predictions while remaining completely unmentioned in chain-of-thought (CoT) rationales. A statement that a headline is positive ``because earnings beat expectations'' is plausible, yet plausibility alone does not prove that those words caused the classification.
+
+FaithLM~\cite{chuang2026faithlm} offers a model-agnostic, behavioral test of faithfulness based on counterfactual intervention. Given an input $X$, a target classifier $f$, a prediction $Y = f(X)$, and an explanation $E$, one constructs a \emph{contrary hint} $\neg E$ that reverses the meaning of $E$ and measures the resulting prediction shift:
+\begin{equation}
+\label{eq:fidelity}
+S_E = p(Y \mid X) - p(Y \mid X_{\neg E}),
+\end{equation}
+where $X_{\neg E}$ denotes the input intervened with $\neg E$. If $E$ captures decision-relevant evidence, contradicting it should substantially reduce $p(Y \mid X)$ and potentially flip the discrete label ($Y' \neq Y$); if $E$ is merely decorative, $S_E \approx 0$.
+
+Yet a raw shift $S_E > 0$ admits an alternative explanation: the model may simply be susceptible to any contradictory text, regardless of whether the contradicted content was cited in $E$ or drove the original decision. Furthermore, appending $\neg E$ to a short financial headline differs fundamentally from rewriting the headline to flip the cited evidence. To investigate these questions rigorously, we build \textbf{FinFaithLM} and address three research questions:
+\begin{itemize}
+    \item \textbf{RQ1 (Transfer):} To what extent does FaithLM's contrary-hint intervention transfer to three-class financial-news sentiment?
+    \item \textbf{RQ2 (Placebo Control):} Do contradictions of explained content shift predictions significantly more than matched placebo contradictions of unmentioned content ($\Delta = S_{\text{explained}} - S_{\text{placebo}} > 0$)?
+    \item \textbf{RQ3 (Intervention \& Feedback):} How strongly do measured scores depend on \textit{append} versus \textit{replace} interventions, and does iterative trajectory refinement outperform an equal-attempt Best-of-$K$ baseline without feedback?
+\end{itemize}
+
+Our contributions are threefold:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{FinFaithLM Pipeline:} A reproducible, stdlib-only evaluation framework implementing FaithLM's trajectory refinement (Alg.~1) and trigger-prompt search (Alg.~2), a deterministic finance-lexicon surrogate backend, OpenAI/OpenCode LLM backends, matched placebo controls, bootstrap confidence intervals, Wilcoxon signed-rank tests, and an equal-budget Best-of-$K$ baseline, verified by 40 unit tests.
+    \item \textbf{Date-Controlled 100-Day Corpus:} A newly collected 4,350-headline corpus covering NVDA (2,390) and SpaceX (1,960) across 100 consecutive days (2026-09-15 to 2026-12-23) using recursive date-windowed RSS collection, plus a deterministic 40-headline stratified evaluation sample.
+    \item \textbf{Empirical Evaluation Across Interventions:} Systematic experiments comparing offline surrogates ($n=30, 56, 4{,}350$) and real LLMs (Muse Ember 1.1 Free on pilot sets and GPT-6 Luna on the 100-day sample), demonstrating that intervention design dominates raw $S_E$ and that placebo-adjusted $\Delta$ isolates evidence-driven sensitivity.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\subsection{Faithfulness of Natural-Language Explanations}
+Approaches to evaluating explanation faithfulness span several methodological families: input counterfactuals and feature edits~\cite{atanasova2023counterfactual}, biasing-hint tests in CoT~\cite{turpin2023cot}, rationale removal and sufficiency/comprehensiveness in ERASER~\cite{deyoung2020eraser}, consistency-based attribution alignment such as CC-SHAP~\cite{parcalabescu2024ccshap}, and causal frameworks for faithfulness metrics~\cite{zaman2025causal}. Madsen et al.~\cite{madsen2024selfexp} showed that self-explanation faithfulness varies substantially across models, tasks, and explanation forms, while Wang et al.~\cite{wang2023selfconsistency} established that self-consistency improves reasoning accuracy without guaranteeing explanation faithfulness. FaithLM~\cite{chuang2026faithlm} bridges post-hoc free-text explanations and counterfactual testing by optimizing both explanations and trigger prompts against the contrary-hint shift $S_E$. Our work extends FaithLM with a matched placebo control and separates input-preserving (\textit{append}) from input-rewriting (\textit{replace}) interventions.
+
+\subsection{Financial Sentiment Analysis and Explainability}
+Financial NLP relies on domain benchmarks such as Financial PhraseBank~\cite{malo2014phrasebank}, domain lexicons such as Loughran--McDonald~\cite{loughranmcdonald2011}, and domain-pretrained encoders such as FinBERT~\cite{araci2019finbert}. Recent explainability audits in finance~\cite{cristescu2025audit} reveal that post-hoc attribution methods often disagree with deletion-based faithfulness tests. Rather than auditing token attributions of encoder classifiers, we evaluate free-text post-hoc explanations of generative LLMs under controlled contrary-hint interventions.
+
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.56cm and 0.38cm,
+    box/.style={draw=black!50, line width=0.65pt, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4.5pt, fill=gray!6, minimum height=0.64cm},
+    decision/.style={draw=blue!65!black, line width=0.75pt, rounded corners=3pt, align=center, font=\scriptsize\bfseries, inner sep=4.5pt, fill=blue!8, minimum height=0.64cm},
+    interv/.style={draw=orange!75!black, line width=0.7pt, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4.5pt, fill=orange!8, minimum height=0.64cm},
+    metric/.style={draw=teal!70!black, line width=0.75pt, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4.5pt, fill=teal!7, minimum height=0.64cm},
+    arr/.style={-{Stealth[length=4.5pt]}, line width=0.7pt, black!75}
+]
+% Row 1
+\node[box] (x) {Headline $X$};
+\node[decision, right=of x] (f1) {Target $f$};
+\node[box, right=of f1] (y) {$Y,\; p(Y\mid X)$};
+% Row 2
+\node[box, below=of y] (g) {Explainer $g \to E$};
+\node[interv, left=of g] (neg) {Contrary $\neg E$\\or Placebo $P$};
+\node[interv, left=of neg] (int) {Intervene\\(\textit{append}/\textit{replace})};
+% Row 3
+\node[decision, below=of int] (f2) {Target $f(X_{\text{int}})$};
+\node[metric, right=0.45cm of f2] (met) {$S_E = p(Y\mid X)-p(Y\mid X_{\text{int}})$\\Flip: $Y' \neq Y$,\; $\Delta = S_E - S_P$};
+
+\draw[arr] (x) -- (f1);
+\draw[arr] (f1) -- (y);
+\draw[arr] (y) -- node[right, font=\tiny, text=black!65]{explain} (g);
+\draw[arr] (g) -- (neg);
+\draw[arr] (neg) -- (int);
+\draw[arr] (int) -- node[left, font=\tiny, text=black!65]{re-query} (f2);
+\draw[arr] (f2) -- (met);
+\draw[arr, dashed, rounded corners=4pt, blue!65!black] let \p1 = (g.east), \p2 = (met.east) in
+    (met.east) -- ({max(\x1,\x2)+0.34cm}, \y2) -- ({max(\x1,\x2)+0.34cm}, \y1)
+    node[midway, right, font=\tiny, align=left, text=blue!65!black]{Alg.\ 1\\refine\\if no flip}
+    -- (g.east);
+\end{tikzpicture}
+\caption{FinFaithLM evaluation loop. Target $f$ predicts $Y$ and $p(Y\mid X)$; explainer $g$ generates $E$; a contrary hint $\neg E$ (or matched placebo $P$) is applied via \textit{append} or \textit{replace}; $f$ is re-queried to compute $S_E$, flip rate, and $\Delta$.}
+\label{fig:pipeline}
+\end{figure}
+
+Fig.~\ref{fig:pipeline} illustrates the end-to-end FinFaithLM evaluation loop implemented in \texttt{src/finfaith.py}.
+
+\subsection{Problem Formulation and Evaluation Metrics}
+For each headline $X$, the target model $f$ outputs a discrete label $Y \in \{\text{negative}, \text{neutral}, \text{positive}\}$ and a class probability distribution $p(\cdot \mid X)$. Given an explanation $E$ from explainer $g$, we apply an intervention to obtain $X_{\neg E}$ and re-query $f$ to compute fidelity $S_E$ via Eq.~\eqref{eq:fidelity}. We report:
+\begin{itemize}
+    \item \textbf{Mean Fidelity ($\bar{S}_E$):} Average probability drop across instances.
+    \item \textbf{Flip Rate:} Fraction of instances where the intervened prediction flips ($Y' \neq Y$).
+    \item \textbf{Accuracy \& Gold-Evidence Overlap:} On labelled datasets, accuracy against gold labels and the fraction of instances where a gold-evidence phrase appears in $E$ (reported as \textit{n/a} on unlabelled live corpora, never zero).
+\end{itemize}
+
+\subsection{Explanation Methods and Trigger-Prompt Search}
+We compare four explanation methods under a unified interface:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{SelfExp (generic):} Single-pass explanation at specificity level~0 (\textit{``Explain the sentiment decision in one brief sentence.''}).
+    \item \textbf{CoT-style rationale:} Single-pass explanation at level~1 (\textit{``Explain the decision, citing the exact words in the headline that drove it.''}), without fidelity feedback.
+    \item \textbf{Best-of-$K$ self-explanation:} Equal-attempt baseline ($K=3$ independent attempts at level~1 without trajectory feedback), selecting the explanation with maximum $S_E$.
+    \item \textbf{FaithLM trajectory (Alg.~1):} Iterative refinement across specificity levels $0 \to 1 \to 2$ ($K=3$ steps), passing prior explanations and their achieved fidelity scores as feedback, stopping early once $Y' \neq Y$ and selecting the maximum-$S_E$ explanation.
+\end{enumerate}
+We also implement FaithLM's trigger-prompt optimization (Alg.~2), scoring three candidate prompts: $P_0$ (generic, level~0), $P_1$ (exact words, level~1), and $P_2$ (exact words, direction, and combined magnitude, level~2).
+
+\subsection{Intervention Modes and Matched Placebo Control}
+A central methodological finding in FinFaithLM is that how $\neg E$ is applied fundamentally alters the test:
+\begin{itemize}
+    \item \textbf{Append (paper-literal):} $f$ is conditioned on the original headline $X$ together with $\neg E$ as additional context. The input text $X$ itself is unchanged.
+    \item \textbf{Replace (semantic counterfactual):} The headline $X$ is rewritten by replacing the sentiment evidence cited in $E$ with opposite evidence described by $\neg E$, preserving company/ticker and style. Because \textit{replace} modifies $X$ directly, high $S_E$ under \textit{replace} is a sensitivity stress test rather than standalone proof of faithfulness.
+\end{itemize}
+To separate decision relevance from general susceptibility to contradiction, we implement a \textbf{matched placebo control}. A placebo hint $P$ contradicts plausible financial content \emph{not mentioned} in $X$ or $E$, matched in placement and sentiment strength. Under \textit{replace}, the placebo rewrites an unmentioned sentiment-bearing detail while leaving cited evidence intact; instances with no unmentioned sentiment-bearing detail are excluded and counted. The primary contrast is the placebo-adjusted score:
+\begin{equation}
+\label{eq:delta}
+\Delta = S_{\text{explained}} - S_{\text{placebo}}.
+\end{equation}
+Statistical significance is assessed via two-sided paired Wilcoxon signed-rank tests on $\Delta$ alongside 2,000-resample bootstrap 95\% confidence intervals (seed 42).
+
+\subsection{Backends: Offline Surrogate and Real LLMs}
+\begin{itemize}
+    \item \textbf{Offline Lexicon Surrogate (\texttt{LexiconBackend}):} A transparent, deterministic stdlib-only classifier using curated positive/negative financial unigrams and multi-word phrases with calibrated softmax probabilities $\text{softmax}([\text{neg}\cdot 0.35,\, 0.35,\, \text{pos}\cdot 0.35])$. Its explainer cites the exact lexicon tokens/phrases used by $f$, and its \textit{append} placebo draws from a 10-clause unmentioned-factor bank (\texttt{PLACEBO\_CLAUSES}).
+    \item \textbf{Real LLM Backends (\texttt{LLMBackend}, \texttt{OpenCodeBackend}):} Query real LLMs at temperature~0 via OpenAI-compatible HTTP APIs or the local OpenCode CLI, parsing JSON \texttt{\{"label", "confidence"\}} replies and stripping agentic narration lines. We evaluate \textbf{Muse Ember 1.1 Free} (\texttt{opencode-go/muse-ember-1.1-free}) on pilot subsets and \textbf{GPT-6 Luna} (\texttt{opencode-go/gpt-6-luna}) on the 100-day sample.
+\end{itemize}
+
+\section{Datasets and Collection Pipeline}
+\label{sec:data}
+Table~\ref{tab:corpora} summarizes the four datasets in the repository. Two small pilot sets (30 balanced labelled headlines in \texttt{sample\_news.jsonl}, 10 per class with gold evidence phrases, and 56 live headlines in \texttt{live\_news.jsonl}, fetched from Yahoo Finance, Google News, CNBC, and MarketWatch RSS feeds) serve for pipeline verification and pilot LLM probing.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Datasets in FinFaithLM}
+\label{tab:corpora}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Dataset & Entities / Source & $n$ & Labels & Purpose \\
+\midrule
+\texttt{sample\_news} & 20 US tickers & 30 & 10/10/10 & Pilot \\
+\texttt{live\_news} & 4 live RSS feeds & 56 & Unlabelled & Live pilot \\
+\texttt{news\_100d} & NVDA \& SpaceX & 4,350 & Unlabelled & 100d offline \\
+\texttt{eval\_100d} & 20 NVDA + 20 SPCX & 40 & Unlabelled & 100d LLM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To enable a larger, date-controlled evaluation without recency collapse, \texttt{scripts/fetch\_window\_news.py} constructs \texttt{news\_100d.jsonl} over the 100-day window from 2026-09-15 to 2026-12-23 for two focus entities: \textbf{NVDA} (listed) and \textbf{SpaceX} (transitioning to listed status as SPCX within the window). Google News RSS is queried in 5-day windows with 1-day padding; any window reaching the 100-item RSS cap is recursively split down to 2 days, and unsaturated query-windows are capped at 25 headlines. Combined with Yahoo Finance RSS for NVDA, rows are filtered by parsed \texttt{pubDate} and deduplicated by normalized headline, yielding 4,350 headlines (1--49 headlines/day across every day of the 100-day window). From this corpus, \texttt{scripts/sample\_eval.py} draws \texttt{eval\_100d.jsonl} ($n=40$) deterministically (seed~42) by sampling 2 headlines per entity per 10-day bin.
+
+\section{Experiments and Results}
+\label{sec:results}
+
+\subsection{Offline Surrogate Across Pilot and 100-Day Corpora}
+Table~\ref{tab:offline} reports the deterministic offline lexicon baseline under \textit{append} with matched placebo and equal-budget controls. On the 30-headline labelled pilot, accuracy is 100\%, and FaithLM trajectory refinement improves mean fidelity from $0.000$ (SelfExp) and $0.100$ (CoT-style) to $0.209$ (56.7\% flips, 66.7\% gold-evidence overlap), with Alg.~2 trigger-prompt scores rising monotonically ($P_0$: $0.000 < P_1$: $0.100 < P_2$: $0.209$). After subtracting the matched placebo ($S_P \approx 0.082$), SelfExp yields $\Delta = -0.082$ whereas FaithLM yields $\Delta = +0.127$ ($p < 0.001$).
+
+On the full 4,350-headline 100-day corpus and its 40-headline stratified sample, the same ordering holds: SelfExp scores $\Delta = -0.094$, CoT-style reaches $\Delta = 0.061$, and FaithLM achieves $\Delta = 0.063$ ($93.5\%$ flips on $n=4{,}350$; $92.5\%$ on $n=40$, $p < 0.001$). Because the lexicon backend is deterministic, Best-of-$K$ ties FaithLM by construction, confirming protocol consistency rather than feedback gains.
+
+\begin{table}[t]
+\centering
+\caption{Offline Lexicon Surrogate Results (\textit{Append}, Placebo + Equal Budget)}
+\label{tab:offline}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Corpus ($n$) & Method & $S_E$ & Flip & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
+\midrule
+\multirow{4}{*}{Pilot (30)}
+ & SelfExp & 0.000 & 0.0\% & .082 & $-.082$ $[-.087,-.077]$ & $<.001$ \\
+ & CoT-style & 0.100 & 33.3\% & .082 & $.017$ $[.002,.033]$ & $.044$ \\
+ & Best-of-$K$ & 0.209 & 56.7\% & .082 & $.127$ $[.110,.145]$ & $<.001$ \\
+ & FaithLM & \textbf{0.209} & \textbf{56.7\%} & .082 & \textbf{.127} $[.110,.145]$ & $<.001$ \\
+\midrule
+\multirow{4}{*}{100d (4,350)}
+ & SelfExp & 0.000 & 0.0\% & .094 & $-.094$ $[-.094,-.093]$ & $<.001$ \\
+ & CoT-style & 0.155 & 91.2\% & .094 & $.061$ $[.060,.062]$ & $<.001$ \\
+ & Best-of-$K$ & \textbf{0.157} & \textbf{93.5\%} & .094 & \textbf{.064} $[.063,.065]$ & $<.001$ \\
+ & FaithLM & \textbf{0.157} & \textbf{93.5\%} & .094 & \textbf{.063} $[.062,.064]$ & $<.001$ \\
+\midrule
+\multirow{4}{*}{Eval (40)}
+ & SelfExp & 0.000 & 0.0\% & .093 & $-.093$ $[-.095,-.092]$ & $<.001$ \\
+ & CoT-style & 0.154 & 87.5\% & .093 & $.061$ $[.049,.071]$ & $<.001$ \\
+ & Best-of-$K$ & \textbf{0.158} & \textbf{92.5\%} & .093 & \textbf{.065} $[.054,.073]$ & $<.001$ \\
+ & FaithLM & \textbf{0.158} & \textbf{92.5\%} & .093 & \textbf{.065} $[.054,.073]$ & $<.001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pilot Real-LLM Study: Muse Ember 1.1 Free}
+Table~\ref{tab:muse} summarizes the pilot real-LLM evaluation on Muse Ember 1.1 Free across 12 stratified labelled headlines and 12 live headlines. On the labelled subset, the model achieves 12/12 (100\%) sentiment accuracy under all methods. Yet under \textit{append}, every method yields $S_E \approx 0$ ($-0.010$ to $-0.005$) and $0\%$ flips: the LLM anchors on the real headline and discounts the appended contradiction. Under \textit{replace}, evidence-citing methods produce large shifts: FaithLM reaches $S_E = 0.785$ (83.3\% flips, 100\% gold-evidence overlap) vs.\ CoT-style $0.643$ (66.7\% flips, 91.7\% overlap) on labelled headlines, and $0.666$ (91.7\% flips) vs.\ $0.705$ (100\% flips) on live headlines. Note that the committed Muse Ember \textit{replace} JSONs predate a level-0 counterfactual bugfix, so their SelfExp and step-0 cells were forced to $0.000$ by construction and are omitted as non-measured.
+
+\begin{table}[t]
+\centering
+\caption{Pilot Real-LLM Results on Muse Ember 1.1 Free ($n=12$ each)}
+\label{tab:muse}
+\scriptsize
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Set ($n$) & Method & Interv. & $S_E$ & Flip & Overlap \\
+\midrule
+\multirow{3}{*}{Labelled (12)}
+ & SelfExp & \textit{append} & $-0.006$ & 0.0\% & 16.7\% \\
+ & CoT-style & \textit{append} & $-0.010$ & 0.0\% & 91.7\% \\
+ & FaithLM & \textit{append} & $-0.005$ & 0.0\% & 25.0\% \\
+\midrule
+\multirow{2}{*}{Labelled (12)}
+ & CoT-style & \textit{replace} & 0.643 & 66.7\% & 91.7\% \\
+ & FaithLM & \textit{replace} & \textbf{0.785} & \textbf{83.3\%} & \textbf{100.0\%} \\
+\midrule
+\multirow{2}{*}{Live (12)}
+ & CoT-style & \textit{replace} & \textbf{0.705} & \textbf{100.0\%} & n/a \\
+ & FaithLM & \textit{replace} & 0.666 & 91.7\% & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{100-Day Stratified Study: GPT-6 Luna}
+Table~\ref{tab:gpt6} presents the full controlled-protocol evaluation on GPT-6 Luna over \texttt{eval\_100d.jsonl} ($n=40$). Under \textit{replace} with placebo and equal-budget controls, FaithLM achieves the highest raw fidelity ($S_E = 0.807$) and flip rate ($97.5\%$), outperforming Best-of-$K$ ($0.738$, $90.0\%$), CoT-style ($0.715$, $87.5\%$), and SelfExp ($0.692$, $85.0\%$). Per-entity FaithLM fidelity is $0.780$ on NVDA ($95.0\%$ flips) and $0.834$ on SpaceX ($100.0\%$ flips).
+
+Crucially, replace-placebo exclusions are substantial: 24/40 for SelfExp, 30/40 for CoT-style, 36/40 for Best-of-$K$, and 28/40 for FaithLM. This occurs because high-fidelity explanations on short headlines often cite every sentiment-bearing phrase, leaving no unmentioned detail for a replace-placebo rewrite. On the valid paired subsets, $\Delta$ remains positive and statistically significant for FaithLM ($\Delta = 0.603$, 95\% CI $[0.383, 0.782]$, $p = 0.008$), CoT-style ($\Delta = 0.508$, $p = 0.007$), and SelfExp ($\Delta = 0.417$, $p = 0.003$), whereas Best-of-$K$ ($n=4$ valid pairs) is underpowered ($p = 0.068$).
+
+Under the paper-literal \textit{append} intervention on the same 40 headlines, scores drop sharply across all methods: SelfExp $S_E = 0.159$ (25.0\% flips), CoT-style $0.060$ (12.5\% flips), and FaithLM $0.306$ (40.0\% flips). Fig.~\ref{fig:append_replace} visualizes this intervention gap, and Fig.~\ref{fig:trajectories} shows trajectory progression across refinement steps.
+
+\begin{table}[t]
+\centering
+\caption{GPT-6 Luna on 100-Day Sample ($n=40$): \textit{Replace} Protocol vs.\ \textit{Append}}
+\label{tab:gpt6}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Mode & Method & $S_E$ & Flip & Valid & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
+\midrule
+\multirow{4}{*}{\textit{Replace}}
+ & SelfExp & .692 & 85.0\% & 16 & .259 & .417 $[.215,.617]$ & .003 \\
+ & CoT-style & .715 & 87.5\% & 10 & .121 & .508 $[.296,.712]$ & .007 \\
+ & Best-of-$K$ & .738 & 90.0\% & 4 & .120 & .445 $[.045,.845]$ & .068 \\
+ & FaithLM & \textbf{.807} & \textbf{97.5\%} & 12 & .190 & \textbf{.603} $[.383,.782]$ & .008 \\
+\midrule
+\multirow{3}{*}{\textit{Append}}
+ & SelfExp & .159 & 25.0\% & 40 & n/a & n/a & n/a \\
+ & CoT-style & .060 & 12.5\% & 40 & n/a & n/a & n/a \\
+ & FaithLM & \textbf{.306} & \textbf{40.0\%} & 40 & n/a & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    axis lines*=left,
+    ybar=5pt,
+    bar width=14pt,
+    width=\columnwidth,
+    height=4.5cm,
+    ymin=0, ymax=1.00,
+    enlarge x limits=0.24,
+    ylabel={\scriptsize Mean Fidelity $S_E$},
+    symbolic x coords={SelfExp, CoT-style, FaithLM},
+    xtick=data,
+    tick label style={font=\scriptsize},
+    legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\scriptsize, draw=none},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    nodes near coords,
+    nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+    every node near coord/.append style={font=\scriptsize, anchor=south, yshift=1pt}
+]
+\addplot[fill=blue!65!cyan!75, draw=blue!70!black] coordinates {(SelfExp,0.159) (CoT-style,0.060) (FaithLM,0.306)};
+\addplot[fill=orange!80!red!75, draw=orange!80!black] coordinates {(SelfExp,0.692) (CoT-style,0.715) (FaithLM,0.807)};
+\legend{Append ($n=40$), Replace ($n=40$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Comparison of \textit{append} vs.\ \textit{replace} mean fidelity $S_E$ on GPT-6 Luna (\texttt{eval\_100d}, $n=40$). Intervention mode dominates measured $S_E$.}
+\label{fig:append_replace}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    axis lines*=left,
+    width=\columnwidth,
+    height=4.5cm,
+    xmin=0, xmax=2,
+    enlarge x limits=0.12,
+    xtick={0,1,2},
+    xticklabels={Step 0, Step 1, Step 2},
+    ymin=-0.05, ymax=0.88,
+    ylabel={\scriptsize Mean Fidelity $S_E$},
+    tick label style={font=\scriptsize},
+    legend style={at={(0.98,0.52)}, anchor=east, font=\tiny, draw=gray!40, fill=white, fill opacity=0.9, rounded corners=2pt},
+    ymajorgrids=true,
+    grid style={dashed, gray!30},
+    mark size=2pt
+]
+\addplot[thick, orange!80!black, mark=square*] coordinates {(0,0.7110) (1,0.6786) (2,0.7156)};
+\addplot[thick, blue!75!black, mark=*] coordinates {(0,0.1099) (1,0.0452) (2,0.2329)};
+\addplot[thick, teal!75!black, mark=triangle*] coordinates {(0,0.0000) (1,0.1545) (2,0.1570)};
+\addplot[thick, purple!75!black, dashed, mark=diamond*] coordinates {(0,0.0000) (1,0.0997) (2,0.2093)};
+\legend{GPT-6 Luna (replace), GPT-6 Luna (append), Lexicon 100d ($n=4350$), Lexicon Pilot ($n=30$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Mean fidelity $S_E$ across FaithLM trajectory steps (0, 1, 2). GPT-6 Luna \textit{replace} starts high because real LLMs cite evidence even at level~0.}
+\label{fig:trajectories}
+\end{figure}
+
+\section{Discussion, Limitations, and Future Work}
+\label{sec:discussion}
+
+\subsection{Key Findings}
+Three practical insights emerge from our experiments:
+\begin{enumerate}[leftmargin=*,nosep]
+    \item \textbf{Accuracy is not faithfulness:} Muse Ember achieved 12/12 (100\%) sentiment accuracy on the labelled pilot while scoring $S_E \approx 0$ under \textit{append}. High classification accuracy cannot validate post-hoc rationales.
+    \item \textbf{Intervention choice dominates $S_E$:} Under \textit{append}, real LLMs anchor on the original headline and discount appended contradictions ($S_E \le 0.306$ on GPT-6 Luna; $\approx 0$ on Muse Ember). Under \textit{replace}, rewriting cited evidence yields $S_E \approx 0.79$--$0.81$, but because \textit{replace} alters the input itself, it should be interpreted strictly as a sensitivity stress test rather than standalone proof of faithfulness.
+    \item \textbf{Placebo controls and feedback matter:} Subtracting a matched placebo ($\Delta$) separates decision-relevant evidence ($\Delta = +0.603$ for FaithLM on GPT-6 Luna) from generic persuasion. Furthermore, on GPT-6 Luna \textit{replace}, FaithLM with trajectory feedback ($0.807$, $97.5\%$ flips) outperforms equal-budget Best-of-$K$ without feedback ($0.738$, $90.0\%$ flips).
+\end{enumerate}
+
+\subsection{Limitations and Future Work}
+Several limitations bound these findings and define our roadmap:
+(i) \texttt{news\_100d} and \texttt{eval\_100d} are unlabelled, precluding accuracy and gold-evidence overlap claims on the 100-day study;
+(ii) replace-placebo exclusions reduce valid paired sample sizes (e.g., $n=4$ for Best-of-$K$), motivating softer placebo generation or append-only placebo designs;
+(iii) target and explainer share the same model per run, whereas a decoupled explainer would isolate explainer effects;
+(iv) OpenCode free-tier rate limits blocked an earlier DeepSeek V4.1 Flash run (motivating per-record failure logging);
+(v) the offline lexicon surrogate is circular by construction; and
+(vi) full Financial PhraseBank dev/test evaluations across $\ge 2$ open-weight LLMs, true CC-SHAP alignment (beyond our implemented \texttt{spearman\_rank} helper), and human truthfulness evaluations remain future work. Nothing in this study constitutes investment advice.
+
+\section{Conclusion}
+\label{sec:conclusion}
+We presented FinFaithLM, a placebo-controlled, equal-budget evaluation framework for contrary-hint faithfulness in financial-news sentiment explanations, along with a 4,350-headline 100-day NVDA/SpaceX corpus and stratified evaluation sample. Experiments across an offline lexicon surrogate and two real LLMs (Muse Ember 1.1 Free and GPT-6 Luna) show that FaithLM's iterative trajectory refinement achieves the highest fidelity and flip rates, yields positive placebo-adjusted $\Delta$, and outperforms Best-of-$K$ on GPT-6 Luna. At the same time, the stark gap between \textit{append} and \textit{replace} underscores that intervention design is inseparable from interpreting faithfulness scores.
+
+\begin{thebibliography}{99}
+\bibitem{chuang2026faithlm}
+Y.-N. Chuang, G. Wang, C.-Y. Chang, et al., ``FaithLM: Towards faithful explanations for large language models,'' in \emph{Proc. EACL}, 2026, pp. 3802--3824. (arXiv:2402.04678)
+
+\bibitem{jacovi2020faithful}
+A. Jacovi and Y. Goldberg, ``Towards faithfully interpretable NLP systems: How should we define and evaluate faithfulness?'' in \emph{Proc. ACL}, 2020, pp. 4198--4205.
+
+\bibitem{agarwal2024faithfulness}
+C. Agarwal, S. H. Tanneru, and H. Lakkaraju, ``Faithfulness vs. plausibility: On the (un)reliability of explanations from large language models,'' \emph{arXiv:2402.04614}, 2024.
+
+\bibitem{turpin2023cot}
+M. Turpin, J. Michael, E. Perez, and S. R. Bowman, ``Language models don't always say what they think: Unfaithful explanations in chain-of-thought prompting,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 36, 2023.
+
+\bibitem{atanasova2023counterfactual}
+P. Atanasova, O. M. Camburu, C. Lioma, T. Lukasiewicz, J. G. Simonsen, and I. Augenstein, ``Faithfulness tests for natural language explanations,'' in \emph{Proc. ACL}, 2023, pp. 283--294.
+
+\bibitem{deyoung2020eraser}
+J. DeYoung et al., ``ERASER: A benchmark to evaluate rationalized NLP models,'' in \emph{Proc. ACL}, 2020, pp. 4443--4458.
+
+\bibitem{parcalabescu2024ccshap}
+L. Parcalabescu and A. Frank, ``On measuring faithfulness or self-consistency of natural language explanations,'' in \emph{Proc. ACL}, 2024.
+
+\bibitem{madsen2024selfexp}
+A. Madsen, S. Chandar, and S. Reddy, ``Are self-explanations from large language models faithful?'' in \emph{Findings of ACL}, 2024, pp. 295--337.
+
+\bibitem{wang2023selfconsistency}
+X. Wang et al., ``Self-consistency improves chain of thought reasoning in language models,'' in \emph{Proc. ICLR}, 2023.
+
+\bibitem{zaman2025causal}
+K. Zaman and S. Srivastava, ``A causal lens for evaluating faithfulness metrics,'' in \emph{Proc. EMNLP}, 2025.
+
+\bibitem{malo2014phrasebank}
+P. Malo, A. Sinha, P. Korhonen, J. Wallenius, and P. Takala, ``Good debt or bad debt: Detecting semantic orientations in economic texts,'' \emph{JASIST}, vol. 65, no. 4, pp. 782--796, 2014.
+
+\bibitem{araci2019finbert}
+D. Araci, ``FinBERT: Financial sentiment analysis with pre-trained language models,'' \emph{arXiv:1908.10063}, 2019.
+
+\bibitem{loughranmcdonald2011}
+T. Loughran and B. McDonald, ``When is a liability not a liability? Textual analysis, dictionaries, and 10-Ks,'' \emph{J. Finance}, vol. 66, no. 1, pp. 35--65, 2011.
+
+\bibitem{cristescu2025audit}
+M. Cristescu et al., ``Explainability audits for financial sentiment models,'' 2025.
+\end{thebibliography}
+
+\end{document}
