@@ -11,7 +11,7 @@
 \PassOptionsToPackage{table}{xcolor}
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{Madrid}
-\usepackage{lmodern}
+\usepackage[sfdefault]{cabin}
 \usepackage{microtype}
 \usepackage{xcolor,booktabs,array,graphicx,tikz}
 \usepackage[skins]{tcolorbox}
@@ -21,25 +21,25 @@
 \tolerance=1500
 \emergencystretch=1.5em
 
-% ---------- palette ----------
-\definecolor{board}{HTML}{1F362C}
-\definecolor{panel}{HTML}{2A4A3D}
-\definecolor{panelhi}{HTML}{355B4A}
-\definecolor{chalk}{HTML}{F7F3E8}
-\definecolor{muted}{HTML}{AFC8BA}
-\definecolor{line}{HTML}{557B69}
-\definecolor{cyellow}{HTML}{FFD966}
-\definecolor{cpink}{HTML}{FF8FA3}
-\definecolor{cblue}{HTML}{7FD1E8}
-\definecolor{cgreen}{HTML}{9FE8A9}
+% ---------- modern emerald palette ----------
+\definecolor{board}{HTML}{0B1914}    % Deep forest obsidian background
+\definecolor{panel}{HTML}{122820}    % Elevated card surface
+\definecolor{panelhi}{HTML}{19382D}  % Highlighted surface
+\definecolor{chalk}{HTML}{F1F5F3}    % Crisp off-white text
+\definecolor{muted}{HTML}{94B2A5}    % Muted sage secondary text
+\definecolor{line}{HTML}{264F40}     % Subtle hairline border
+\definecolor{cyellow}{HTML}{FBBF24}  % Warm amber accent
+\definecolor{cpink}{HTML}{FB7185}    % Soft coral contrast
+\definecolor{cblue}{HTML}{38BDF8}    % Clean sky-teal accent
+\definecolor{cgreen}{HTML}{34D399}   % Modern emerald primary accent
 
 % ---------- beamer chrome ----------
 \setbeamercolor{background canvas}{bg=board}
 \setbeamercolor{normal text}{fg=chalk,bg=board}
-\setbeamercolor{structure}{fg=cblue}
+\setbeamercolor{structure}{fg=cgreen}
 \setbeamercolor{frametitle}{fg=chalk,bg=board}
 \setbeamercolor{title}{fg=chalk,bg=board}
-\setbeamercolor{subtitle}{fg=cblue,bg=board}
+\setbeamercolor{subtitle}{fg=cgreen,bg=board}
 \setbeamercolor{block title}{fg=chalk,bg=panel}
 \setbeamercolor{block body}{fg=chalk,bg=board}
 \setbeamercolor{block title alerted}{fg=board,bg=cyellow}
@@ -48,53 +48,52 @@
 \setbeamercolor{block body example}{fg=chalk,bg=panel}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{headline}{}
-\setbeamertemplate{itemize item}{\color{cyellow}\scriptsize$\bullet$}
+\setbeamertemplate{itemize item}{\color{cgreen}\scriptsize$\blacktriangleright$}
 \setbeamertemplate{itemize subitem}{\color{cblue}\scriptsize$\circ$}
-\setlength{\columnsep}{4mm}
+\setlength{\columnsep}{4.5mm}
 
 \setbeamertemplate{frametitle}{%
-  \vspace{0.35em}%
+  \vspace{0.55em}%
   \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}
-    \hspace{0.55em}{\color{cyellow}\rule[-0.10em]{3.2pt}{1.02em}}\hspace{0.55em}%
+    \hspace{0.7em}{\color{cgreen}\rule[-0.14em]{3.5pt}{1.15em}}\hspace{0.6em}%
     {\large\bfseries\color{chalk}\insertframetitle}\hfill
-    {\scriptsize\color{cblue}\insertframesubtitle}\hspace{0.55em}\par
-    \vspace{0.38em}
-    \hspace{0.55em}{\color{line}\rule{\dimexpr\textwidth-1.1em\relax}{0.55pt}}
+    {\scriptsize\color{muted}\insertframesubtitle}\hspace{0.7em}\par
+    \vspace{0.25em}
   \end{beamercolorbox}%
-  \vspace{-0.45em}%
+  \vspace{-0.35em}%
 }
 
 \setbeamertemplate{footline}{%
   \leavevmode%
   \hbox{%
-    \begin{beamercolorbox}[wd=.5\paperwidth,ht=1.9ex,dp=0.9ex,left,leftskip=1.1em]{footline}%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.0ex,dp=1.0ex,left,leftskip=1.2em]{footline}%
       {\color{muted}\tiny FaithLM in Finance \,\textbar\, GenAI Term Project}%
     \end{beamercolorbox}%
-    \begin{beamercolorbox}[wd=.5\paperwidth,ht=1.9ex,dp=0.9ex,right,rightskip=1.1em]{footline}%
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.0ex,dp=1.0ex,right,rightskip=1.2em]{footline}%
       {\color{muted}\tiny \insertframenumber\,/\,\inserttotalframenumber}%
     \end{beamercolorbox}%
   }%
   \vspace{0.15ex}%
   \begin{tikzpicture}[remember picture,overlay]
-    \draw[color=line,line width=0.7pt] (current page.south west) -- (current page.south east);
+    \draw[color=line,line width=0.5pt] (current page.south west) -- (current page.south east);
     \pgfmathsetlengthmacro{\progress}{\paperwidth*\insertframenumber/\inserttotalframenumber}
-    \fill[cyellow] (current page.south west) rectangle ++(\progress,1.4pt);
+    \fill[cgreen] (current page.south west) rectangle ++(\progress,1.6pt);
   \end{tikzpicture}%
 }
 
-% ---------- card system ----------
+% ---------- modern card system ----------
 \tcbset{
   cardbase/.style={
-    enhanced, arc=1.7mm, boxrule=0.55pt, colback=panel, colframe=line,
-    left=3.4mm, right=3.4mm, top=2.4mm, bottom=2.4mm,
+    enhanced, arc=2.4mm, boxrule=0.5pt, colback=panel, colframe=line,
+    left=3.6mm, right=3.6mm, top=2.6mm, bottom=2.6mm,
     before skip=0pt, after skip=0pt, boxsep=0pt,
     colupper=chalk, fontupper=\small
   },
   card/.style={cardbase, halign=flush left},
-  cardy/.style={card, borderline west={2pt}{0pt}{cyellow}, colframe=line},
-  cardb/.style={card, borderline west={2pt}{0pt}{cblue}, colframe=line},
-  cardp/.style={card, borderline west={2pt}{0pt}{cpink}, colframe=line},
-  cardg/.style={card, borderline west={2pt}{0pt}{cgreen}, colframe=line},
+  cardy/.style={card, borderline west={2.4pt}{0pt}{cyellow}, colframe=line},
+  cardb/.style={card, borderline west={2.4pt}{0pt}{cblue}, colframe=line},
+  cardp/.style={card, borderline west={2.4pt}{0pt}{cpink}, colframe=line},
+  cardg/.style={card, borderline west={2.4pt}{0pt}{cgreen}, colframe=line},
   stat/.style={cardbase, halign=center, valign=center},
   ctitle/.style={fontupper=\small}
 }
@@ -115,7 +114,11 @@
       ([yshift=\y cm]current page.south east);
   }
   % faint market-line motif
-  \draw[cgreen!18!board,line width=5pt,line join=round,line cap=round]
+  \draw[cgreen!22!board,line width=4.5pt,line join=round,line cap=round]
+    ([xshift=-0.2cm,yshift=1.0cm]current page.south west) -- ++(2.0,0.45) -- ++(1.2,-0.40) --
+    ++(1.5,0.72) -- ++(1.0,-0.42) -- ++(1.7,0.82) -- ++(1.4,-0.55) -- ++(1.6,1.00) -- ++(1.5,-0.50) --
+    ++(1.8,0.66) -- ++(1.0,-0.34) -- ++(1.2,0.42);
+  \draw[cgreen!55!board,line width=1pt,line join=round,line cap=round]
     ([xshift=-0.2cm,yshift=1.0cm]current page.south west) -- ++(2.0,0.45) -- ++(1.2,-0.40) --
     ++(1.5,0.72) -- ++(1.0,-0.42) -- ++(1.7,0.82) -- ++(1.4,-0.55) -- ++(1.6,1.00) -- ++(1.5,-0.50) --
     ++(1.8,0.66) -- ++(1.0,-0.34) -- ++(1.2,0.42);
@@ -123,13 +126,13 @@
 \vspace{-0.2em}
 \begin{center}
   {\color{muted}\scriptsize\bfseries GENAI TERM PROJECT \;\textperiodcentered\; SEMESTER III \;\textperiodcentered\; AIR UNIVERSITY}\\[0.65em]
-  \tikz\node[fill=white, rounded corners=2.2mm, inner sep=4pt, draw=chalk, line width=0.5pt]
+  \tikz\node[fill=white, rounded corners=2.4mm, inner sep=4.5pt, draw=line, line width=0.6pt]
     {\includegraphics[height=1.28cm]{assets/air-university-logo.png}};\\[0.55em]
   {\fontsize{32}{36}\selectfont\bfseries FaithLM in Finance}\\[0.30em]
   {\large\color{chalk} Faithful or merely persuasive?}\\[0.62em]
-  {\color{cyellow}\rule{1.5cm}{1.3pt}}\\[0.62em]
+  {\color{cgreen}\rule{1.8cm}{1.8pt}}\\[0.62em]
   {\normalsize\color{cblue} Evaluating contrary-hint faithfulness in explanations of financial-news sentiment}\\[0.85em]
-  \begin{tcolorbox}[card, colframe=line, width=14.1cm, halign=center, fontupper=\scriptsize]
+  \begin{tcolorbox}[cardg, width=14.1cm, halign=center, fontupper=\scriptsize]
     {\color{muted}Protocol aligned with Chuang et al., \textit{FaithLM: Towards Faithful Explanations for Large Language Models} (EACL 2026; arXiv:2402.04678)}\\[1.2mm]
     Implemented in the \textbf{FinFaithLM} module \;\textperiodcentered\; code, data \& results included in this repository
   \end{tcolorbox}
@@ -146,9 +149,9 @@
   pt/.style={circle,fill=cyellow,text=board,inner sep=1.6pt,font=\bfseries\scriptsize}]
   % row 1 (left to right)
   \node[stage] (p1) at (-5.0,1.18)
-    {\textbf{\color{cblue}Predict ($f$)}\\[0.8mm]headline $X$ $\rightarrow$ sentiment $Y$, $p(Y\mid X)$};
+    {\textbf{\color{cblue}Predict ($f$)}\\[0.8mm]\mbox{headline $X \rightarrow$ sentiment $Y,\; p(Y\mid X)$}};
   \node[stage] (p2) at (0,1.18)
-    {\textbf{\color{cblue}Explain ($g$)}\\[0.8mm]explanation $\E=g(X,Y)$ --- why this call?};
+    {\textbf{\color{cblue}Explain ($g$)}\\[0.8mm]\mbox{explanation $\E = g(X,Y)$: why?}};
   \node[stage] (p3) at (5.0,1.18)
     {\textbf{\color{cpink}Negate}\\[0.8mm]contrary hint $\nE$: same claim, opposite meaning};
   % row 2 (right to left)
