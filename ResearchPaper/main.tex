@@ -382,7 +382,7 @@ Several limitations bound these findings and define our roadmap:
 (i) \texttt{news\_100d} and \texttt{eval\_100d} are unlabelled, precluding accuracy and gold-evidence overlap claims on the 100-day study;
 (ii) replace-placebo exclusions reduce valid paired sample sizes (e.g., $n=4$ for Best-of-$K$), motivating softer placebo generation or append-only placebo designs;
 (iii) target and explainer share the same model per run, whereas a decoupled explainer would isolate explainer effects;
-(iv) OpenCode free-tier rate limits blocked an earlier DeepSeek V4.1 Flash run (motivating per-record failure logging);
+(iv) real-LLM experiments cover two models (Muse Ember 1.1 Free and GPT-6 Luna), leaving broader open-weight model coverage to future work;
 (v) the offline lexicon surrogate is circular by construction; and
 (vi) full Financial PhraseBank dev/test evaluations across $\ge 2$ open-weight LLMs, true CC-SHAP alignment (beyond our implemented \texttt{spearman\_rank} helper), and human truthfulness evaluations remain future work. Nothing in this study constitutes investment advice.
 
