@@ -1,7 +1,10 @@
-.PHONY: demo test slides live report clean
+.PHONY: demo test slides live report protocol clean
 
 demo: ## offline lexicon run on the 30 labelled headlines (+ Alg.2 search)
 	python3 src/finfaith.py --optimise-prompt
+
+protocol: ## offline protocol probe: placebo Δ + equal-budget best-of-K baseline
+	python3 src/finfaith.py --placebo --equal-budget --out results/protocol_lexicon.json
 
 test: ## unit tests (stdlib unittest, mocked LLM backend)
 	python3 -m unittest discover -s tests -v

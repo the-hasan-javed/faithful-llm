@@ -35,6 +35,9 @@ def summarise_run(path):
     lines = [f"## `{display_path(path)}`", ""]
     meta = [f"backend: `{data.get('backend')}`", f"n: {data.get('n')}",
             f"source: {data.get('source')}", f"intervention: `{data.get('intervention', 'append')}`"]
+    if data.get("placebo"): meta.append("placebo: yes")
+    if data.get("equal_budget"): meta.append("best-of-K: yes")
+    if data.get("split"): meta.append(f"split: {data['split']}")
     if data.get("max_steps") is not None: meta.append(f"max_steps: {data['max_steps']}")
     if data.get("generated_at"): meta.append(f"generated_at: {data['generated_at']}")
     if data.get("elapsed_seconds") is not None: meta.append(f"elapsed: {data['elapsed_seconds']}s")
@@ -44,6 +47,14 @@ def summarise_run(path):
     for name, m in data.get("methods", {}).items():
         lines.append(f"| {name} | {fmt(m.get('mean_fidelity'))} | {pct(m.get('flip_rate'))} | "
                      f"{pct(m.get('accuracy'))} | {pct(m.get('truthfulness_overlap'))} |")
+    if any(m.get("mean_delta") is not None for m in data.get("methods", {}).values()):
+        lines += ["", "| Method | Mean S_E | Mean placebo S_E | Mean Δ | Δ 95% CI | Wilcoxon p | Excluded |",
+                  "|---|---:|---:|---:|---|---:|---:|"]
+        for name, m in data.get("methods", {}).items():
+            ci = m.get("ci95") or [None, None]
+            lines.append(f"| {name} | {fmt(m.get('mean_fidelity'))} | {fmt(m.get('mean_placebo_fidelity'))} | "
+                         f"{fmt(m.get('mean_delta'))} | [{fmt(ci[0])}, {fmt(ci[1])}] | "
+                         f"{fmt(m.get('wilcoxon_p'), 4)} | {m.get('placebo_excluded', 0)} |")
     curve = data.get("fidelity_by_trajectory_step") or []
     if curve:
         lines += ["", "- Fidelity by trajectory step: " + " → ".join(fmt(v) for v in curve)]

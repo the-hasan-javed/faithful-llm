@@ -1,9 +1,11 @@
 # FinFaithLM — FaithLM (arXiv:2402.04678) for Financial News
 
 **One-line idea:** an LLM's explanation for a stock-news sentiment call is only
-trustworthy if *contradicting* the explanation changes the call. We test that with
-FaithLM's contrary-hint intervention and iteratively refine the explanation until it does.
+trustworthy if *contradicting* it changes the call — and does so more than a matched
+placebo contradiction. We test that with FaithLM's contrary-hint intervention, a placebo
+control and iteratively refined explanations.
 
+- **Protocol:** aligns with *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* — placebo-controlled and equal-budget evaluation built on the FaithLM base method.
 - **Paper:** Chuang et al., *FaithLM: Towards Faithful Explanations for Large Language Models* — https://arxiv.org/abs/2402.04678
 - **Task:** 3-class sentiment (negative / neutral / positive) of financial headlines, with a faithful natural-language explanation for every prediction.
 - **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — tested with `opencode-go/muse-ember-1.1-free` — Ollama, or any OpenAI-compatible API).
@@ -17,17 +19,18 @@ FaithLM's contrary-hint intervention and iteratively refine the explanation unti
 2. [The paper in brief](#the-paper-in-brief)
 3. [Method](#method)
 4. [Backends](#backends)
-5. [Intervention modes: append vs replace](#intervention-modes-append-vs-replace)
-6. [Data](#data)
-7. [Quickstart](#quickstart)
-8. [Results and Discussion](#results-and-discussion)
-9. [Worked example](#worked-example)
-10. [Project structure](#project-structure)
-11. [Presentation (local + Overleaf)](#presentation-local--overleaf)
-12. [Reproducibility](#reproducibility)
-13. [Limitations](#limitations)
-14. [Future work](#future-work)
-15. [References](#references)
+5. [Intervention modes: append, replace, placebo](#intervention-modes-append-replace-placebo)
+6. [Controlled-protocol alignment](#controlled-protocol-alignment)
+7. [Data](#data)
+8. [Quickstart](#quickstart)
+9. [Results and Discussion](#results-and-discussion)
+10. [Worked example](#worked-example)
+11. [Project structure](#project-structure)
+12. [Presentation (local + Overleaf)](#presentation-local--overleaf)
+13. [Reproducibility](#reproducibility)
+14. [Limitations](#limitations)
+15. [Future work](#future-work)
+16. [References](#references)
 
 ---
 
@@ -79,26 +82,77 @@ headline X ──f──► Y (sentiment + confidence p(Y|X))
 
 The fidelity loop is backend-independent: swap `f`/`g` by flag. The lexicon backend demonstrates the mechanism reproducibly; the LLM backends remove the surrogate (explainer ≠ classifier features) and are the real FaithLM test.
 
-## Intervention modes: append vs replace
+## Intervention modes: append, replace, placebo
 
 FaithLM's paper-literal intervention **appends** `¬E` to the input. That works for the
 bag-of-words surrogate (appended antonyms directly cancel evidence scores), but with a real
 LLM on sentiment it scores **≈ 0.000**: the model correctly classifies the actual headline
 text and discounts the appended contradiction. Our **`replace`** mode instead rewrites the
-headline with the evidence *cited in E* flipped (a semantic-level counterfactual — the
-sentiment analogue of token-masking fidelity), which cleanly separates generic from
-evidence-citing explanations. Both modes are implemented (`--intervention append|replace`;
-default `append`, `replace` for `--backend opencode`) and reported side by side.
+headline with the evidence *cited in E* flipped (a semantic-level counterfactual), which
+separates generic from evidence-citing explanations — but because it rewrites the input
+itself, a high `S_E` under replace is **not evidence of faithfulness** on its own. Both
+modes are implemented (`--intervention append|replace`; default `append`, `replace` for
+`--backend opencode`) and reported separately.
+
+The **`placebo`** control contradicts content that `E` does **not** mention, matched to the
+contrary condition in length, placement and sentiment strength where possible. It is
+computed for both append and replace; replace cases with no suitable unmentioned content
+are excluded and counted. The placebo-adjusted score is
+
+`Δ = S_explained − S_placebo`
+
+Only `Δ` reliably above zero supports decision relevance over general susceptibility to
+contradiction. `--placebo` computes `S_placebo`, `Δ`, bootstrap 95% CIs and paired Wilcoxon
+signed-rank tests. The offline placebo is an approximate matched clause bank (protocol
+scaffold); LLM-generated placebos prompt for unmentioned content and still need validation.
+
+## Controlled-protocol alignment
+
+The project follows the design in *Faithful or Merely Persuasive? Evaluating
+Contrary-Hint Faithfulness in Explanations of Financial News Sentiment*:
+
+- **RQ1 — transfer:** does the contrary-hint intervention transfer to three-class financial
+  sentiment? The 30 labelled + 56 live headlines are **piloting/debugging only**; the main
+  evaluation uses **Financial PhraseBank** with a stratified development/test split
+  (`--source phrasebank --split dev|test`; prompts, attempts and thresholds fixed on dev).
+- **RQ2 — placebo control:** append, replace and matched placebo conditions; paired
+  within-instance design; `Δ` as the primary contrast; paired Wilcoxon signed-rank tests,
+  bootstrap 95% CIs and multiple-comparison corrections.
+- **RQ3 — convergent measure:** Spearman rank correlation between `S_E` and **CC-SHAP**
+  (consistency-based measure). A `spearman_rank` helper is implemented; the full CC-SHAP
+  pipeline remains to be implemented.
+- **Equal budget:** `--equal-budget` adds a **Best-of-K self-explanation** baseline with
+  no feedback; the last two methods use the same K attempts and selection score. The
+  offline surrogate is deterministic, so Best-of-K and FaithLM tie there by construction;
+  stochastic LLM runs are needed to isolate the value of feedback.
+- **Safeguards:** semantic-opposition and comparable-length checks, exclusion counts for
+  replace-placebo, and at least two open-weight target LLMs plus a separate explainer in
+  the full study.
+
+**Implemented and tested now:** append/replace/placebo scaffolds, placebo `Δ` with
+bootstrap CI + Wilcoxon test, Best-of-K equal-attempt baseline, Financial PhraseBank
+loader + stratified split, Spearman helper, and the existing trajectory / trigger-prompt
+search. **Still to run for the full study:** Financial PhraseBank dev/test runs on ≥2
+open-weight LLMs, validated LLM placebos, true CC-SHAP, CoT-style self-consistency sampling
+with controlled temperature, final multiple-comparison-corrected tests and the human
+truthfulness study. The pilot numbers below are not the controlled study.
 
 ## Data
 
-### Labelled bundled set — `data/sample_news.jsonl` (30 headlines)
+### Main evaluation corpus — Financial PhraseBank
+
+Load with `--source phrasebank --phrasebank path/to/file --split all|dev|test`
+(`--dev-frac`, `--seed`). CSV/TSV files with `sentence`/`headline` + `label` columns, and
+`sentence@label` text files, are accepted. The 30 labelled and 56 live bundled sets below
+are pilot data only.
+
+### Pilot labelled bundled set — `data/sample_news.jsonl` (30 headlines)
 
 10 positive / 10 negative / 10 neutral, tickers AAPL, MSFT, NVDA, JPM, HD, XOM, AMZN, PFE,
 UNH, TSLA, INTC, BA, NKE, META, WFC, CVX, DIS, UBER, F, LLY; each with a gold label and a
 gold evidence phrase (used for the truthfulness proxy).
 
-### Live corpus — `data/live_news.jsonl` (56 headlines, unlabelled)
+### Pilot live corpus — `data/live_news.jsonl` (56 headlines, unlabelled)
 
 Free, no-key sources verified live at fetch time:
 
@@ -125,6 +179,10 @@ python3 src/finfaith.py --help
 python3 src/finfaith.py --optimise-prompt
 #    equivalently:  make demo
 
+# 1b) Protocol probe on the pilot set: placebo control + equal-attempt baseline
+python3 src/finfaith.py --placebo --equal-budget --out results/protocol_lexicon.json
+#    equivalently:  make protocol
+
 # 2) Tests (stdlib unittest; LLM backend is mocked — no network, no key)
 python3 -m unittest discover -s tests -v
 #    equivalently:  make test
@@ -149,6 +207,10 @@ python3 src/finfaith.py --backend opencode --workers 4 --data data/live_news.jso
 python3 src/finfaith.py --backend llm --model llama3.2 --base-url http://localhost:11434/v1
 OPENAI_API_KEY=... python3 src/finfaith.py --backend llm --model gpt-4o-mini \
     --base-url https://api.openai.com/v1
+
+# 6) Full protocol options (placebo Δ, equal-budget baseline; Financial PhraseBank split)
+python3 src/finfaith.py --placebo --equal-budget --backend llm --model <open-weight-llm>
+python3 src/finfaith.py --source phrasebank --phrasebank <file> --split dev --placebo --equal-budget
 ```
 
 Outputs per run: `results/<name>.json` (per-headline trajectories: explanation, contrary hint,
@@ -172,6 +234,24 @@ Nothing to install for the core pipeline — see `requirements.txt` (stdlib only
 Fidelity by trajectory step: 0.000 → 0.100 → 0.209.
 Trigger-prompt search (Alg. 2): P0 generic 0.000 < P1 exact-words 0.100 < **P2 exact-words+direction+magnitude 0.209**.
 
+### Protocol probe on the pilot set — placebo + equal budget (`results/protocol_lexicon.json`)
+
+Offline lexicon surrogate, `--placebo --equal-budget`, n = 30, append intervention, 0 exclusions:
+
+| Method | Mean S_E | Mean placebo S_E | Mean Δ | Δ 95% CI | Wilcoxon p |
+|---|---:|---:|---:|---|---:|
+| SelfExp (generic) | 0.000 | 0.082 | −0.082 | [−0.087, −0.077] | <0.001 |
+| CoT-style rationale | 0.100 | 0.082 | 0.017 | [0.002, 0.033] | 0.044 |
+| Best-of-K self-explanation | 0.209 | 0.082 | 0.127 | [0.110, 0.145] | <0.001 |
+| **FaithLM trajectory** | **0.209** | 0.082 | **0.127** | [0.110, 0.145] | <0.001 |
+
+Evidence-citing methods have positive `Δ` after subtracting a matched placebo; generic
+SelfExp cites nothing, so `S_E = 0` while the placebo still moves the model (`Δ < 0`). This
+is a **protocol-feasibility probe only**: the offline surrogate is deterministic and
+circular, Best-of-K ties FaithLM by construction, and placebo matching is approximate.
+It is not evidence for the controlled study's hypotheses; that study needs Financial
+PhraseBank dev/test runs with at least two open-weight LLMs.
+
 ### Offline surrogate — live 56 (`results/live_lexicon.json`)
 
 | Method | Mean fidelity S_E | Flip rate |
@@ -193,12 +273,14 @@ LLM run below addresses.
 | replace | **FaithLM trajectory** | **0.785** | **83%** | 12/12 |
 | append | FaithLM trajectory | ≈0.000 (−0.005) | 0% | 12/12 |
 
-Accuracy is not the story (the model is confident, p ≈ 0.95): under `replace`, fidelity
+Accuracy is not the story (the model is confident, p ≈ 0.95): under `replace`, sensitivity
 separates decoration (0.000 on the generic surrogate) from evidence-citing explanations
 (CoT 0.643; FaithLM 0.785, 83% flips; legacy trajectory steps 1→2: 0.667 → 0.766).
 Under `append` every method scores ≈0 — the model answers about the real headline and
 ignores the appended contradiction. Two neutral headlines (ids 28, 30) did not flip even
-under `replace` (S_E ≈ 0.15–0.18).
+under `replace` (S_E ≈ 0.15–0.18). **Caution:** because `replace` rewrites the headline
+itself, these high scores are a stress test of sensitivity, **not evidence of
+faithfulness**; `append ≈ 0` may reflect anchoring on the real headline as well.
 
 > **Validity note on the committed replace JSONs:** they predate the level-0
 > counterfactual fix. The old `counterfactual` returned the original headline whenever
@@ -220,33 +302,31 @@ its counterfactual mixed "weakest" with "surges", S_E=0.050). Full trajectories:
 
 ### Discussion
 
-- **Fidelity separates decoration from evidence.** Generic self-explanations score
+- **Pilot signal: cited evidence matters.** Generic self-explanations score
   `S_E = 0.000`; citing the cues actually used by the classifier raises mean fidelity to
-  `0.209` (57% flips) offline and `0.785` (83% flips) for the real LLM. The method ordering
-  is stable across both datasets, which is the project's main empirical claim.
-- **Refinement helps, but does not guarantee a win.** The offline trajectory improves
-  monotonically (`0.000 → 0.100 → 0.209`), and the labelled LLM trajectory rises from
-  `0.667 → 0.766`. Yet on the 12 live LLM headlines CoT-style (`0.705`) slightly edges
-  FaithLM (`0.666`): once a model already cites concrete evidence, a strong one-shot
-  rationale can be competitive, and a 1-headline gap on `n = 12` is not meaningful.
-- **Intervention choice is part of the result.** The paper-literal `append` mode gives
-  `≈0` for the real LLM because it answers the real headline and discounts the appended
-  contradiction; `replace` isolates dependence on the *cited* evidence. A fidelity score
-  is therefore a property of the (model, task, intervention) triple and should always be
-  reported with the intervention named.
+  `0.209` (57% flips) offline and `0.785` (83% flips) for the real LLM. The ordering is
+  stable across the pilot datasets, but these samples are debugging/piloting only.
+- **A shift can be persuasion.** The protocol probe gives FaithLM `Δ = 0.127`
+  (CI `[0.110, 0.145]`, `p < 0.001`) while generic SelfExp has `Δ = −0.082`: subtracting a
+  matched placebo separates decision relevance from general susceptibility to
+  contradiction. `Δ` is the evidence criterion in the controlled protocol, not raw `S_E`.
+- **Replace is a stress test, not proof.** Rewriting the input itself can manufacture high
+  scores, and a generic explanation that cites nothing leaves `X` unchanged by design.
+  Append gives `≈0` for the real LLM because it anchors on the real headline and discounts
+  the hint. Report append and replace separately; never call replace alone faithfulness.
+- **Equal budget changes the interpretation.** The offline deterministic surrogate ties
+  Best-of-K and FaithLM at `0.209`, so the value of trajectory feedback is untested here;
+  stochastic LLM runs under equal attempts are needed.
 - **Accuracy is not faithfulness.** The LLM gets 12/12 labels right under both methods
   (`p ≈ 0.95`), so the task is saturated on this subset. Correct predictions can still
-  carry rationales that do not drive them — exactly the failure mode FaithLM is designed
-  to expose.
+  carry rationales that do not drive them.
 - **Implication for financial review.** A fluent explanation should not enter an analyst
-  review or audit trail until it passes a contradiction test. The test is cheap and
-  model-agnostic (it needs only API access), and the generic-explanation baseline shows
-  what fails: polished text with zero fidelity.
-- **Interpretation caveats.** The offline surrogate is circular by construction (its
-  explainer cites the classifier's own lexicon cues), the samples are small (30 labelled
-  + 56 live; LLM 12 + 12), neutral headlines resist flipping (ids 28 and 30), and the live
-  set is unlabelled. The conclusion is about the ordering of methods under a specified
-  intervention, not about universal accuracy or trading performance.
+  review or audit trail until it passes a contradiction test with a placebo control. The
+  test is cheap and model-agnostic (it needs only API access).
+- **Interpretation caveats.** The offline surrogate is circular by construction, the
+  samples are small (30 labelled + 56 live; LLM 12 + 12), neutral headlines resist flipping
+  (ids 28 and 30), and the live set is unlabelled. The controlled Financial PhraseBank
+  dev/test study, CC-SHAP comparison and human study remain future work.
 
 ## Worked example
 
@@ -281,17 +361,19 @@ faithful-llm/
 │   ├── fetch_live_news.py     # Yahoo + Google News + CNBC + MarketWatch (no key)
 │   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
+│                              # includes protocol_lexicon.json (placebo Δ + equal budget)
 └── tests/
-    └── test_finfaith.py       # 24 tests (mocked LLM/OpenCode backends, retries, sanitising, CLI guards)
+    └── test_finfaith.py       # 31 tests (mocked backends, retries, protocol helpers, CLI guards)
 ```
 
 ## Presentation (local + Overleaf)
 
-The deck is a single self-contained file: stock packages only
-(Beamer/Madrid, `xcolor`, `booktabs`, `tikz` with `arrows.meta`; `graphicx` is
-loaded by Beamer itself), ASCII text, no shell-escape, no external
-fonts or `.bib` files. The dark board comes from Beamer's `background canvas`
-color, so slides are dark even on a **single** compile pass.
+The deck is a single self-contained file: standard TeX Live packages only
+(Beamer/Madrid, `lmodern`, `microtype`, `xcolor`, `booktabs`, `array`,
+`graphicx`, `tikz` with `arrows.meta`/`positioning`/`calc`, and `tcolorbox`
+with `skins`), ASCII text, no shell-escape, no external fonts or `.bib` files.
+The dark board comes from Beamer's `background canvas` color, so slides are
+dark even on a **single** compile pass.
 
 **Locally**
 
@@ -307,7 +389,7 @@ pdflatex presentation.tex                      # pass 2: frame numbers settle
 2. Upload `presentation.tex` **and** `assets/air-university-logo.png` (keep the `assets/` path).
 3. Set **Compiler: pdfLaTeX** and **Main document: presentation.tex**
    (the file also carries a `% !TEX program = pdflatex` magic comment).
-4. Recompile — 16 slides, dark board guaranteed by the canvas color.
+4. Recompile — 23 slides, dark board guaranteed by the canvas color.
 
 A prebuilt `presentation.pdf` is committed for instant presenting without any TeX install;
 rebuild it after editing the `.tex` and commit the updated PDF.
@@ -315,7 +397,9 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 ## Reproducibility
 
 - Offline backend: fully deterministic (lexicon weights in `src/finfaith.py`); `python3 src/finfaith.py --optimise-prompt` reproduces the labelled tables exactly.
-- Tests need no network/key (LLM backend mocked): `make test`.
+- Protocol probe: `python3 src/finfaith.py --placebo --equal-budget --out results/protocol_lexicon.json` reproduces the placebo-Δ / equal-budget pilot table; `python3 scripts/summarise_results.py results/protocol_lexicon.json` prints it.
+- Financial PhraseBank runs require the user-supplied data file (`--source phrasebank --phrasebank <file> --split dev|test`); no corpus is bundled. Prompts/thresholds are to be fixed on dev before touching test.
+- Tests need no network/key (LLM backend mocked): `make test` (31 tests, including placebo, bootstrap/Wilcoxon, equal-budget, phrasebank loader/split and Spearman helpers).
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
 - The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.
@@ -323,25 +407,56 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 
 ## Limitations
 
-- **Surrogate circularity (offline):** the lexicon explainer cites cues the lexicon classifier uses by construction, so offline accuracy (100% on toy, lexicon-aligned headlines) is *not* a claim — the fidelity contrast is the point. The LLM backend is the real test.
-- **Intervention dependence:** sentiment fidelity is 0 under `append` for real LLMs; `replace` measures sensitivity to the *cited* evidence. Which notion matches a deployment's audit needs is a modelling choice — both modes are reported.
-- **Contrary-strength confound:** longer/more numerous flipped cues push harder; we cap cited cues at 3 and report flip rate alongside `S_E`. Human-rated truthfulness is future work.
-- **Small labelled set** (30 clean headlines) and **unlabelled live set**: ordering of methods is the finding, not accuracy.
-- Nothing here is investment advice.
+- **Pilot scale / surrogate circularity (offline):** the 30 labelled + 56 live headlines
+  are debugging/piloting only; the main study uses Financial PhraseBank dev/test. The
+  lexicon explainer cites cues the lexicon classifier uses by construction, so offline
+  accuracy (100% on toy, lexicon-aligned headlines) is *not* a claim.
+- **Replace and append confounds:** `replace` rewrites the input itself, so high scores
+  are not evidence of faithfulness; `append ≈ 0` for real LLMs may reflect anchoring on
+  the real headline. Both modes are reported separately and never conflated.
+- **Placebo matching is approximate:** matched placebo content must be unmentioned and
+  comparable in length, placement and sentiment strength. The offline placebo is a
+  deterministic clause-bank scaffold; LLM-generated placebos still need semantic-opposition,
+  length and unmentioned-content validation. Replace-placebo exclusions are reported.
+- **Optimised score / equal budget:** FaithLM optimises against the same score it reports;
+  baselines receive no comparable search. Offline deterministic Best-of-K ties FaithLM at
+  0.209, so the value of feedback is untested until stochastic LLM runs exist.
+- **Main study still pending:** Financial PhraseBank dev/test runs with ≥2 open-weight
+  LLMs, true CC-SHAP implementation and Spearman comparison, CoT-style self-consistency
+  sampling, multiple-comparison corrections and human truthfulness study remain to be run.
+- **Legacy LLM artifact:** committed `replace` LLM result JSONs predate the level-0
+  counterfactual fix (SelfExp/step-0 zeros were no-ops); steps 1–2 are unaffected.
+- **No trading claim / no internal access:** behavioural scores cannot establish which
+  internal computations produced a prediction. Nothing here is investment advice.
 
 ## Future work
 
-- Financial PhraseBank (larger labelled set) and a FinBERT target model.
-- Human study of explanation truthfulness/trust.
-- Transfer the loop to sector classification and earnings-QA; guard the `replace` rewrite with a faithfulness check on the counterfactual itself.
+- Run the controlled protocol on Financial PhraseBank dev/test with at least two
+  open-weight LLM targets and a separate explainer; fix prompts/thresholds on dev only.
+- Validate LLM-generated placebos (semantic opposition, length, unmentioned content) and
+  implement true CC-SHAP + Spearman correlation against `S_E`.
+- Add CoT-style self-consistency sampling with temperature control and a fair equal-attempt
+  comparison; apply multiple-comparison corrections.
+- Human study of explanation truthfulness/trust; transfer the loop to sector
+  classification and earnings-QA; guard the `replace` rewrite with a faithfulness check
+  on the counterfactual itself.
 - Cached/live dashboards over the RSS fetchers.
 
 ## References
 
-- Chuang, Wang, Chang, Tang, Zhong, Yang, Du, Cai, Braverman & Hu. *FaithLM: Towards Faithful Explanations for Large Language Models.* arXiv:2402.04678 (2024, rev. 2025). Code: https://github.com/ynchuang/xLLM
-- Madsen et al. Self-explanation / simulatable explanations (SelfExp baseline).
-- Wang et al. Self-consistency (CoT-style rationale baseline family).
-- Loughran & McDonald. Sentiment lexicon methodology for financial text (style reference for the offline lexicon).
+- Y.-N. Chuang, G. Wang, C.-Y. Chang, et al. *FaithLM: Towards Faithful Explanations for Large Language Models.* EACL 2026, 3802–3824; arXiv:2402.04678. Code: https://github.com/ynchuang/xLLM
+- *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* (project proposal PDF; placebo-controlled protocol).
+- A. Jacovi & Y. Goldberg. *Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness?* ACL 2020.
+- C. Agarwal, S. H. Tanneru & H. Lakkaraju. *Faithfulness vs. Plausibility: On the (Un)reliability of Explanations from Large Language Models.* arXiv:2402.04614 (2024).
+- M. Turpin et al. *Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting.* NeurIPS 36 (2023).
+- A. Madsen, S. Chandar & S. Reddy. *Are Self-Explanations from Large Language Models Faithful?* Findings of ACL 2024, 295–337.
+- X. Wang et al. *Self-Consistency Improves Chain of Thought Reasoning in Language Models.* ICLR 2023.
+- J. DeYoung et al. *ERASER: A Benchmark to Evaluate Rationalized NLP Models.* ACL 2020, 4443–4458.
+- L. Parcalabescu & A. Frank. *On Measuring Faithfulness or Self-Consistency of Natural Language Explanations.* ACL 2024.
+- P. Malo et al. *Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts.* JASIST 65(4), 782–796 (2014) — Financial PhraseBank.
+- D. Araci. *FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.* arXiv:1908.10063 (2019).
+- T. Loughran & B. McDonald. *When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks.* Journal of Finance 66(1), 35–65 (2011).
+- K. Zaman & S. Srivastava. *A Causal Lens for Evaluating Faithfulness Metrics.* EMNLP 2025; *Is Chain-of-Thought Really Not Explainability?* ACL 2026.
 - Free news feeds: Yahoo Finance RSS, Google News RSS, CNBC RSS, MarketWatch RSS (see Data section).
 
 ---

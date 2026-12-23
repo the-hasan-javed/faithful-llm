@@ -199,5 +199,92 @@ class TestFinFaithLM(unittest.TestCase):
             self.assertTrue(outp.exists())
             self.assertTrue(outp.with_suffix(".svg").exists())
 
+    def test_placebo_delta_recorded_for_trajectory(self):
+        row = F.run_trajectory(self.backend, self.records[0], max_steps=3, with_placebo=True)
+        self.assertIn("placebo_fidelity", row)
+        self.assertIn("delta", row)
+        self.assertFalse(row["placebo_excluded"])
+        self.assertIsNotNone(row["placebo_fidelity"])
+        self.assertAlmostEqual(row["delta"], row["best"]["fidelity"] - row["placebo_fidelity"], places=4)
+        self.assertIn("Placebo contradictory hint", row["placebo"]["contrary_hint"])
+        hint = row["placebo"]["contrary_hint"].lower()
+        self.assertNotIn("apple", hint)
+        self.assertNotIn("beats expectations", hint)
+
+    def test_placebo_replace_excludes_when_no_unmentioned_content(self):
+        b = F.LexiconBackend()
+        b.mode = "replace"
+        label, dist = b.predict(self.records[0]["headline"])
+        pf = F.placebo_fidelity(b, self.records[0], label, dist[label],
+                                "Decided positive because 'beats expectations'.", 2)
+        self.assertTrue(pf["excluded"])
+        self.assertIsNone(pf["fidelity"])
+
+    def test_paired_protocol_stats_and_spearman(self):
+        deltas = [0.10, 0.12, 0.09, 0.15, 0.11, 0.13, 0.08, 0.14]
+        st = F.paired_protocol_stats(deltas)
+        self.assertEqual(st["n"], len(deltas))
+        self.assertAlmostEqual(st["mean_delta"], sum(deltas) / len(deltas), places=4)
+        self.assertLessEqual(st["ci95"][0], st["mean_delta"])
+        self.assertGreaterEqual(st["ci95"][1], st["mean_delta"])
+        self.assertLess(st["wilcoxon_p"], 0.05)
+        self.assertEqual(F.paired_protocol_stats([0.0, 0.0])["wilcoxon_p"], 1.0)
+        self.assertIsNone(F.paired_protocol_stats([])["mean_delta"])
+        self.assertEqual(F.spearman_rank([1, 2, 3], [10, 20, 30]), 1.0)
+        self.assertEqual(F.spearman_rank([1, 2, 3], [30, 20, 10]), -1.0)
+
+    def test_best_of_k_equal_attempt_baseline(self):
+        row = F.run_best_of_k(self.backend, self.records[0], k=3)
+        self.assertEqual(len(row["trajectory"]), 3)
+        self.assertEqual(row["best"]["fidelity"], max(t["fidelity"] for t in row["trajectory"]))
+        methods, _, _ = F.evaluate_methods(self.backend, self.records[:2], max_steps=2,
+                                           include_best_of_k=True)
+        self.assertIn("Best-of-K self-explanation", methods)
+        self.assertEqual(methods["Best-of-K self-explanation"]["n"], 2)
+
+    def test_phrasebank_loader_and_stratified_split(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "phrasebank.txt"
+            p.write_text("Profit surges at Apple@positive\nLoss widens at Intel@negative\n"
+                         "Meeting scheduled for May@neutral\nStrong demand lifts Nvidia@positive\n"
+                         "Weak demand hits Dell@negative\nAnnual meeting announced@neutral\n")
+            rows = F.load_phrasebank(p)
+            self.assertEqual(len(rows), 6)
+            self.assertEqual({r["label"] for r in rows}, set(F.LABELS))
+            dev, test = F.stratified_split(rows, dev_frac=0.5, seed=7)
+            self.assertEqual(len(dev) + len(test), 6)
+            self.assertFalse({r["id"] for r in dev} & {r["id"] for r in test})
+            self.assertTrue(dev and test)
+            dev2, _ = F.stratified_split(rows, dev_frac=0.5, seed=7)
+            self.assertEqual([r["id"] for r in dev], [r["id"] for r in dev2])
+            csvp = Path(td) / "phrasebank.csv"
+            csvp.write_text("sentence,label\n\"Apple beats expectations\",positive\n"
+                            "\"Intel misses estimates\",negative\n")
+            self.assertEqual(len(F.load_phrasebank(csvp)), 2)
+
+    def test_cli_protocol_flags(self):
+        with tempfile.TemporaryDirectory() as td, contextlib.redirect_stdout(io.StringIO()):
+            outp = Path(td) / "protocol.json"
+            res = F.main(["--ids", "1,2", "--max-steps", "2", "--placebo", "--equal-budget",
+                          "--out", str(outp)])
+            self.assertTrue(res["placebo"])
+            self.assertTrue(res["equal_budget"])
+            method = res["methods"]["FaithLM (trajectory)"]
+            self.assertIn("mean_delta", method)
+            self.assertIn("ci95", method)
+            self.assertIn("wilcoxon_p", method)
+            self.assertIn("Best-of-K self-explanation", res["methods"])
+            self.assertTrue(outp.exists())
+
+    def test_llm_placebo_generation_and_exclusion(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        b._chat = lambda p: "a regional supplier network weakens"
+        hint = b.placebo_negate("positive because earnings beat", self.records[0], "positive", 2)
+        self.assertIn("Placebo contradictory hint", hint)
+        b._chat = lambda p: "NONE"
+        self.assertIsNone(b.placebo_counterfactual(self.records[0], "citation", hint, 2))
+        b._chat = lambda p: "Apple misses expectations as weak demand drags results"
+        self.assertIn("misses", b.placebo_counterfactual(self.records[0], "citation", hint, 2))
+
 if __name__ == "__main__":
     unittest.main()

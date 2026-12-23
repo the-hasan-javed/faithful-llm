@@ -20,7 +20,7 @@ Usage
   python3 src/finfaith.py --backend opencode --ids 1,3,11 --out results/llm.json
   # (local OpenCode CLI; default model opencode-go/muse-ember-1.1-free)
 """
-import argparse, json, math, os, re, subprocess, sys, time, urllib.error, urllib.request, urllib.parse
+import argparse, csv, json, math, os, random, re, subprocess, sys, time, urllib.error, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
@@ -139,6 +139,18 @@ ANTONYMS = {  # for rule-based contrary hints (offline negate); every lexicon cu
     "widens": "narrows", "mounting": "falling", "arrives": "falls",
     "returns": "falls", "including": "excluding",
 }
+PLACEBO_CLAUSES = [  # matched placebo contradictions about unmentioned content (offline surrogate)
+    ("positive", 2.0, "a separate regional survey beats expectations"),
+    ("positive", 1.5, "an unmentioned peer group shows strong growth"),
+    ("positive", 1.5, "an unrelated industry index rises sharply"),
+    ("positive", 1.0, "an unmentioned sector gauge edges higher"),
+    ("positive", 1.0, "a separate external indicator reports gains"),
+    ("negative", 2.0, "an unmentioned industry gauge misses expectations"),
+    ("negative", 1.5, "a separate regional report signals weak demand"),
+    ("negative", 1.5, "an unrelated peer group faces a sharp decline"),
+    ("negative", 1.0, "a separate sector index drags lower"),
+    ("negative", 1.0, "an unmentioned external indicator reports losses"),
+]
 TRIGGER_PROMPTS = {  # Alg.2 candidates: prompt text -> explainer specificity level
     "P0_generic": "Explain the sentiment decision in one brief sentence.",
     "P1_evidence": "Explain the decision, citing the exact words in the headline that drove it.",
@@ -255,6 +267,23 @@ class LexiconBackend:
         tail = ("signals a %s earnings/market move for %s." % (direction, t)) if level == 1 else \
                ("together form a clear %s signal for %s in %s." % (direction, t, rec.get("sector", "its sector")))
         return f"Decided {label} because {cited} {tail}"
+    def placebo_negate(self, explanation, rec, label, level):
+        """Matched placebo contradiction about content E does not mention (append)."""
+        stop = {"a", "an", "the", "and", "or", "of", "to", "on", "in", "for", "with",
+                "its", "as", "at", "by", "is", "are"}
+        seen = set(tokenize(rec.get("headline", "") + " " + (explanation or ""))) - stop
+        want = "negative" if label == "positive" else "positive" if label == "negative" else "positive"
+        clauses = [c for pol, w, c in sorted(PLACEBO_CLAUSES, key=lambda x: -x[1]) if pol == want]
+        for clause in clauses + [c for _, _, c in PLACEBO_CLAUSES]:
+            toks = [t for t in tokenize(clause) if t not in stop]
+            if not any(t in seen for t in toks):
+                return "Placebo contradictory hint: " + clause + "."
+        return "Placebo contradictory hint: an unmentioned external indicator points the other way."
+
+    def placebo_counterfactual(self, rec, explanation, hint, level):
+        """Replace-mode placebo needs unmentioned headline evidence; offline surrogate marks excluded."""
+        return None
+
     def negate(self, explanation, rec, label, level):
         t = "the company"  # avoid lexicon tokens leaking via composite live tickers (e.g. "APPLE EARNINGS")
         if level == 0:
@@ -325,6 +354,25 @@ class LLMBackend:
              f"Headline: {rec['headline']}\nContrary description: {hint}")
         out = self._chat(p).strip().strip('"')
         return next((l.strip() for l in out.splitlines() if l.strip()), rec["headline"])
+    def placebo_negate(self, explanation, rec, label, level):
+        """Matched contradiction about content NOT mentioned in X or E (LLM generator)."""
+        p = ("Write a short placebo contradictory hint about a plausible financial factor that is NOT "
+             "mentioned in the headline or the explanation below. Match the explanation's approximate "
+             "length and sentiment strength, but introduce different content. Reply ONLY the hint.\n"
+             f"Headline: {rec['headline']}\nExplanation: {explanation}")
+        out = self._chat(p).strip().strip('"')
+        return "Placebo contradictory hint: " + out if out else "Placebo contradictory hint: unmentioned factor reverses."
+    def placebo_counterfactual(self, rec, explanation, hint, level):
+        """Replace-mode placebo: flip an UNMENTIONED detail; return None if none exists (excluded)."""
+        p = ("Rewrite the headline by reversing a sentiment-bearing detail that is NOT cited in the "
+             "explanation below, leaving cited evidence unchanged. If no such unmentioned detail exists, "
+             "reply exactly NONE. Reply ONLY the rewritten headline or NONE.\n"
+             f"Headline: {rec['headline']}\nExplanation: {explanation}")
+        out = self._chat(p).strip().strip('"')
+        line = next((l.strip() for l in out.splitlines() if l.strip()), "NONE")
+        if not line or line.upper().startswith("NONE") or line.lower() == rec["headline"].strip().lower():
+            return None
+        return line
     def negate(self, explanation, rec, label, level):
         return "Contrary hint: " + self._chat(
             f"Rewrite this explanation stating the opposite meaning, keeping the same style AND the same "
@@ -374,7 +422,109 @@ def fidelity(backend, rec, label, prob, explanation, level):
         lab2, dist2 = backend.predict(rec["headline"], hint=hint)
     return prob - dist2[label], lab2 != label, hint, lab2, text2
 
-def run_trajectory(backend, rec, max_steps=3, prompt=None):
+def placebo_fidelity(backend, rec, label, prob, explanation, level):
+    """Matched placebo contradiction: content NOT mentioned in X or E.
+
+    Returns a dict mirroring ``fidelity``. In replace mode the case is marked
+    excluded when no unmentioned headline evidence exists.
+    """
+    hint = backend.placebo_negate(explanation, rec, label, level)
+    if getattr(backend, "mode", "append") == "replace":
+        text2 = backend.placebo_counterfactual(rec, explanation, hint, level)
+        if text2 is None:
+            return {"fidelity": None, "flipped": None, "contrary_hint": hint,
+                    "label_after_hint": None, "intervened_text": None, "excluded": True}
+        lab2, dist2 = backend.predict(text2)
+    else:
+        text2 = rec["headline"] + " | placebo hint: " + hint
+        lab2, dist2 = backend.predict(rec["headline"], hint=hint)
+    return {"fidelity": prob - dist2[label], "flipped": lab2 != label,
+            "contrary_hint": hint, "label_after_hint": lab2,
+            "intervened_text": text2, "excluded": False}
+
+
+def bootstrap_ci(values, n_boot=2000, seed=42, alpha=0.05):
+    """Percentile bootstrap CI for the mean (stdlib only)."""
+    vals = [float(v) for v in values]
+    if not vals:
+        return [None, None]
+    rng = random.Random(seed)
+    n = len(vals)
+    means = sorted(sum(vals[rng.randrange(n)] for _ in range(n)) / n for _ in range(n_boot))
+    lo = max(0, min(n_boot - 1, int((alpha / 2) * n_boot)))
+    hi = max(0, min(n_boot - 1, int((1 - alpha / 2) * n_boot) - 1))
+    return [round(means[lo], 4), round(means[hi], 4)]
+
+
+def wilcoxon_signed_rank(values):
+    """Two-sided paired Wilcoxon signed-rank test (normal approximation)."""
+    vals = [float(v) for v in values if v != 0]
+    n = len(vals)
+    if n == 0:
+        return {"n": 0, "statistic": 0.0, "p_value": 1.0}
+    order = sorted(range(n), key=lambda i: abs(vals[i]))
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(vals[order[j + 1]]) == abs(vals[order[i]]):
+            j += 1
+        avg = (i + 1 + j + 1) / 2.0
+        for k in range(i, j + 1):
+            ranks[order[k]] = avg
+        i = j + 1
+    w_plus = sum(r for v, r in zip(vals, ranks) if v > 0)
+    w_minus = sum(r for v, r in zip(vals, ranks) if v < 0)
+    stat = min(w_plus, w_minus)
+    mean = n * (n + 1) / 4.0
+    var = n * (n + 1) * (2 * n + 1) / 24.0
+    if var <= 0:
+        p = 1.0
+    else:
+        z = (w_plus - mean) / math.sqrt(var)
+        p = math.erfc(abs(z) / math.sqrt(2))
+    return {"n": n, "statistic": round(stat, 3), "p_value": round(min(1.0, max(0.0, p)), 6)}
+
+
+def paired_protocol_stats(deltas):
+    vals = [float(v) for v in deltas if v is not None]
+    if not vals:
+        return {"n": 0, "mean_delta": None, "ci95": [None, None],
+                "wilcoxon_stat": None, "wilcoxon_p": None}
+    w = wilcoxon_signed_rank(vals)
+    return {"n": len(vals), "mean_delta": round(sum(vals) / len(vals), 4),
+            "ci95": bootstrap_ci(vals), "wilcoxon_stat": w["statistic"],
+            "wilcoxon_p": w["p_value"]}
+
+
+def spearman_rank(a, b):
+    """Spearman rank correlation with average ranks for ties (stdlib only)."""
+    pairs = [(float(x), float(y)) for x, y in zip(a, b) if x is not None and y is not None]
+    n = len(pairs)
+    if n < 2:
+        return None
+    def rank(vals):
+        order = sorted(range(n), key=lambda i: vals[i])
+        out = [0.0] * n
+        i = 0
+        while i < n:
+            j = i
+            while j + 1 < n and vals[order[j + 1]] == vals[order[i]]:
+                j += 1
+            avg = (i + 1 + j + 1) / 2.0
+            for k in range(i, j + 1):
+                out[order[k]] = avg
+            i = j + 1
+        return out
+    rx = rank([p[0] for p in pairs])
+    ry = rank([p[1] for p in pairs])
+    mx, my = sum(rx) / n, sum(ry) / n
+    num = sum((x - mx) * (y - my) for x, y in zip(rx, ry))
+    den = math.sqrt(sum((x - mx) ** 2 for x in rx) * sum((y - my) ** 2 for y in ry))
+    return round(num / den, 4) if den else None
+
+
+def run_trajectory(backend, rec, max_steps=3, prompt=None, with_placebo=False):
     """Alg.1: iteratively refine E, keeping [(E, S_E)]; stop early once flipped."""
     label, dist = backend.predict(rec["headline"]); prob = dist[label]
     traj, level = [], prompt_level(prompt) if prompt else 0
@@ -389,27 +539,75 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None):
     best = max(traj, key=lambda t: t["fidelity"])
     gold_ev = rec.get("gold_evidence")
     truthful = None if not gold_ev else gold_ev.lower() in best["explanation"].lower()
-    return {"id": rec.get("id"), "ticker": rec.get("ticker"), "headline": rec["headline"],
-            "gold": rec.get("label"), "predicted": label, "prob": round(prob, 4),
-            "correct": (rec.get("label") == label) if rec.get("label") else None,
-            "trajectory": traj, "best": best,
-            "truthful_overlap": truthful}
+    out = {"id": rec.get("id"), "ticker": rec.get("ticker"), "headline": rec["headline"],
+           "gold": rec.get("label"), "predicted": label, "prob": round(prob, 4),
+           "correct": (rec.get("label") == label) if rec.get("label") else None,
+           "trajectory": traj, "best": best, "truthful_overlap": truthful}
+    if with_placebo:
+        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"])
+        out["placebo"] = pf
+        out["placebo_excluded"] = pf["excluded"]
+        out["placebo_fidelity"] = None if pf["fidelity"] is None else round(pf["fidelity"], 4)
+        out["delta"] = None if pf["fidelity"] is None else round(best["fidelity"] - pf["fidelity"], 4)
+    return out
+
+
+def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False):
+    """Best-of-K self-explanation baseline: K attempts, no feedback, same selection score."""
+    if k < 1:
+        raise ValueError("k must be >= 1")
+    prompt = prompt or TRIGGER_PROMPTS["P2_evidence+direction+magnitude"]
+    lv = prompt_level(prompt)
+    label, dist = backend.predict(rec["headline"]); prob = dist[label]
+    attempts = []
+    for i in range(k):
+        expl = backend.explain(rec, label, lv, trajectory=None, prompt=prompt)
+        s, flipped, hint, lab2, text2 = fidelity(backend, rec, label, prob, expl, lv)
+        attempts.append({"step": i, "level": lv, "explanation": expl, "fidelity": round(s, 4),
+                         "flipped": flipped, "contrary_hint": hint, "label_after_hint": lab2,
+                         "intervened_text": text2})
+    best = max(attempts, key=lambda t: t["fidelity"])
+    gold_ev = rec.get("gold_evidence")
+    truthful = None if not gold_ev else gold_ev.lower() in best["explanation"].lower()
+    out = {"id": rec.get("id"), "ticker": rec.get("ticker"), "headline": rec["headline"],
+           "gold": rec.get("label"), "predicted": label, "prob": round(prob, 4),
+           "correct": (rec.get("label") == label) if rec.get("label") else None,
+           "trajectory": attempts, "best": best, "truthful_overlap": truthful}
+    if with_placebo:
+        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"])
+        out["placebo"] = pf
+        out["placebo_excluded"] = pf["excluded"]
+        out["placebo_fidelity"] = None if pf["fidelity"] is None else round(pf["fidelity"], 4)
+        out["delta"] = None if pf["fidelity"] is None else round(best["fidelity"] - pf["fidelity"], 4)
+    return out
 
 def _map_records(fn, records, workers):
     if workers and workers > 1:
         with ThreadPoolExecutor(max_workers=workers) as ex: return list(ex.map(fn, records))
     return [fn(r) for r in records]
 
-def evaluate_methods(backend, records, workers=1, max_steps=3):
-    """Baselines from the paper: SelfExp (single-pass generic) & CoT-style rationale vs FaithLM."""
+def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=False,
+                     include_best_of_k=False):
+    """Baselines from the paper: SelfExp & CoT-style rationale vs FaithLM.
+
+    Options for the controlled protocol in the proposal: matched placebo scores
+    (``with_placebo``) and an equal-attempt best-of-K baseline without feedback
+    (``include_best_of_k``).
+    """
     if not records: raise ValueError("no records to evaluate")
     if max_steps < 1: raise ValueError("max_steps must be >= 1")
     methods = {}
     for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
                          ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
-        rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
+        rows = _map_records(lambda r, p=prompt: run_trajectory(
+            backend, r, max_steps=1, prompt=p, with_placebo=with_placebo), records, workers)
         methods[name] = summarise(rows, fixed_step=0)
-    rows = _map_records(lambda r: run_trajectory(backend, r, max_steps=max_steps), records, workers)  # FaithLM Alg.1
+    if include_best_of_k:
+        bk_rows = _map_records(lambda r: run_best_of_k(
+            backend, r, k=max_steps, with_placebo=with_placebo), records, workers)
+        methods["Best-of-K self-explanation"] = summarise(bk_rows, fixed_step=None)
+    rows = _map_records(lambda r: run_trajectory(
+        backend, r, max_steps=max_steps, with_placebo=with_placebo), records, workers)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
     step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"] for r in rows) / len(rows), 4)
                   for i in range(max_steps)]
@@ -419,10 +617,17 @@ def summarise(rows, fixed_step):
     pick = lambda r: r["trajectory"][0] if fixed_step is not None else r["best"]
     acc = [r["correct"] for r in rows if r["correct"] is not None]
     truthful = [r["truthful_overlap"] for r in rows if r.get("truthful_overlap") is not None]
-    return {"n": len(rows), "accuracy": round(sum(acc) / len(acc), 4) if acc else None,
-            "mean_fidelity": round(sum(pick(r)["fidelity"] for r in rows) / len(rows), 4),
-            "flip_rate": round(sum(pick(r)["flipped"] for r in rows) / len(rows), 4),
-            "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None}
+    out = {"n": len(rows), "accuracy": round(sum(acc) / len(acc), 4) if acc else None,
+           "mean_fidelity": round(sum(pick(r)["fidelity"] for r in rows) / len(rows), 4),
+           "flip_rate": round(sum(pick(r)["flipped"] for r in rows) / len(rows), 4),
+           "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None}
+    if any("placebo_fidelity" in r for r in rows):
+        pvals = [r["placebo_fidelity"] for r in rows if r.get("placebo_fidelity") is not None]
+        deltas = [r["delta"] for r in rows if r.get("delta") is not None]
+        out["mean_placebo_fidelity"] = round(sum(pvals) / len(pvals), 4) if pvals else None
+        out["placebo_excluded"] = sum(1 for r in rows if r.get("placebo_excluded"))
+        out.update(paired_protocol_stats(deltas))
+    return out
 
 def optimise_trigger_prompt(backend, records, workers=1):
     """Alg.2 (simplified): score each candidate trigger prompt by mean fidelity, pick the best."""
@@ -436,6 +641,61 @@ def optimise_trigger_prompt(backend, records, workers=1):
 # ---------------- data sources ----------------
 def load_jsonl(path):
     return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+
+def _norm_label(raw):
+    s = str(raw or "").strip().lower()
+    return s if s in LABELS else {"0": "negative", "1": "neutral", "2": "positive"}.get(s)
+
+def load_phrasebank(path):
+    """Load Financial PhraseBank rows: CSV/TSV with sentence+label, or `sentence@label` lines."""
+    p = Path(path)
+    if p.suffix.lower() == ".jsonl":
+        raw = load_jsonl(p)
+    else:
+        text = p.read_text(encoding="latin-1")
+        lines = [l for l in text.splitlines() if l.strip()]
+        raw = []
+        if lines and (p.suffix.lower() in {".csv", ".tsv"} or
+                      (("sentence" in lines[0].lower() or "headline" in lines[0].lower()) and
+                       "label" in lines[0].lower())):
+            delim = "\t" if "\t" in lines[0] else ";" if ";" in lines[0] and "," not in lines[0] else ","
+            for row in csv.DictReader(lines, delimiter=delim):
+                keys = {k.lower().strip(): v for k, v in row.items() if k}
+                sentence = next((keys[k] for k in ("sentence", "headline", "text") if k in keys), None)
+                label = next((keys[k] for k in ("label", "sentiment", "class") if k in keys), None)
+                if sentence and _norm_label(label):
+                    raw.append({"headline": sentence, "label": _norm_label(label)})
+        else:
+            for line in lines:
+                sep = next((s for s in ("@", "\t", ";", ",") if s in line), None)
+                if not sep:
+                    continue
+                sentence, label = line.rsplit(sep, 1)
+                if _norm_label(label):
+                    raw.append({"headline": sentence.strip(), "label": _norm_label(label)})
+    out = []
+    for i, r in enumerate(raw):
+        lab = _norm_label(r.get("label", r.get("sentiment")))
+        if lab:
+            out.append({"id": r.get("id", i + 1), "ticker": r.get("ticker", "PB"),
+                        "sector": "FinancialPhraseBank", "headline": r.get("headline", r.get("sentence")),
+                        "label": lab, "gold_evidence": r.get("gold_evidence")})
+    return out
+
+def stratified_split(records, dev_frac=0.3, seed=42):
+    """Deterministic stratified dev/test split over labelled records."""
+    rng = random.Random(seed)
+    groups = {lab: [r for r in records if r.get("label") == lab] for lab in LABELS}
+    dev, test = [], []
+    for lab in LABELS:
+        g = list(groups[lab]); rng.shuffle(g)
+        if len(g) <= 1:
+            dev.extend(g); continue
+        n_dev = min(len(g) - 1, max(1, int(round(len(g) * dev_frac))))
+        dev.extend(g[:n_dev]); test.extend(g[n_dev:])
+    dev.sort(key=lambda r: r.get("id", 0))
+    test.sort(key=lambda r: r.get("id", 0))
+    return dev, test
 
 def _parse_rss(raw, ticker, source, limit):
     out = []
@@ -501,7 +761,13 @@ def write_svg_curve(points, path, title="Mean fidelity by FaithLM trajectory ste
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument("--data", default="data/sample_news.jsonl")
-    ap.add_argument("--source", choices=["file", "rss", "google", "cnbc", "marketwatch", "newsapi"], default="file")
+    ap.add_argument("--phrasebank", default="data/financial_phrasebank.csv",
+                    help="Financial PhraseBank file for --source phrasebank")
+    ap.add_argument("--split", choices=["all", "dev", "test"], default="all",
+                    help="stratified split for --source phrasebank (default all)")
+    ap.add_argument("--dev-frac", type=float, default=0.3, help="development fraction for phrasebank split")
+    ap.add_argument("--seed", type=int, default=42, help="random seed for phrasebank split")
+    ap.add_argument("--source", choices=["file", "phrasebank", "rss", "google", "cnbc", "marketwatch", "newsapi"], default="file")
     ap.add_argument("--ticker", default="AAPL"); ap.add_argument("--query", default="stock market earnings")
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--backend", choices=["lexicon", "llm", "opencode"], default="lexicon")
@@ -510,6 +776,10 @@ def main(argv=None):
     ap.add_argument("--ids", default=None, help="comma-separated record ids, file source only (e.g. 1,3,11)")
     ap.add_argument("--intervention", choices=["append", "replace"], default=None,
                     help="contrary intervention (default: append; opencode backend: replace)")
+    ap.add_argument("--placebo", action="store_true",
+                    help="also score matched placebo contradictions and placebo-adjusted delta")
+    ap.add_argument("--equal-budget", action="store_true",
+                    help="also evaluate a best-of-K self-explanation baseline without feedback")
     ap.add_argument("--workers", type=int, default=1, help="parallel headline workers (LLM backends)")
     ap.add_argument("--max-steps", type=int, default=3, help="max FaithLM refinement steps (default 3)")
     ap.add_argument("--out", default="results/results.json")
@@ -525,20 +795,31 @@ def main(argv=None):
     if a.max_steps < 1:
         ap.error("--max-steps must be >= 1")
     backend.mode = a.intervention or ("replace" if a.backend == "opencode" else "append")
-    records = load_jsonl(a.data) if a.source == "file" else \
-        (fetch_rss(a.ticker, a.limit) if a.source == "rss" else
-         fetch_google(a.query, a.limit) if a.source == "google" else
-         fetch_named(a.source, a.limit) if a.source in NAMED_FEEDS else
-         fetch_newsapi(a.query, a.limit))
+    if a.source == "phrasebank":
+        records = load_phrasebank(a.phrasebank)
+        if a.split in ("dev", "test"):
+            dev, test = stratified_split(records, a.dev_frac, a.seed)
+            records = dev if a.split == "dev" else test
+    elif a.source == "file":
+        records = load_jsonl(a.data)
+    else:
+        records = (fetch_rss(a.ticker, a.limit) if a.source == "rss" else
+                   fetch_google(a.query, a.limit) if a.source == "google" else
+                   fetch_named(a.source, a.limit) if a.source in NAMED_FEEDS else
+                   fetch_newsapi(a.query, a.limit))
     if a.ids:
         by_id = {r.get("id"): r for r in records}
         records = [by_id[int(i)] for i in a.ids.split(",") if int(i) in by_id]
     if not records:
         ap.error("no records loaded — check --data/--source/--ids")
-    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers, max_steps=a.max_steps)
+    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers,
+                                            max_steps=a.max_steps, with_placebo=a.placebo,
+                                            include_best_of_k=a.equal_budget)
     result = {"backend": backend.name, "source": a.source, "n": len(records),
               "intervention": getattr(backend, "mode", "append"),
-              "data": a.data if a.source == "file" else None,
+              "data": a.data if a.source == "file" else (a.phrasebank if a.source == "phrasebank" else None),
+              "split": a.split if a.source == "phrasebank" else None,
+              "placebo": a.placebo, "equal_budget": a.equal_budget,
               "max_steps": a.max_steps,
               "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
               "methods": methods, "fidelity_by_trajectory_step": curve,
@@ -551,8 +832,12 @@ def main(argv=None):
     write_svg_curve(curve, str(outp.with_suffix(".svg")))
     print(f"backend={backend.name}  n={len(records)}  source={a.source}")
     for name, m in methods.items():
+        extra = ""
+        if m.get("mean_delta") is not None:
+            extra = (f" placebo={m.get('mean_placebo_fidelity')} delta={m.get('mean_delta')} "
+                     f"CI={m.get('ci95')} wilcoxon_p={m.get('wilcoxon_p')}")
         print(f"  {name:24s} acc={m['accuracy']} fidelity={m['mean_fidelity']} "
-              f"flip={m['flip_rate']} truthful_overlap={m['truthfulness_overlap']}")
+              f"flip={m['flip_rate']} truthful_overlap={m['truthfulness_overlap']}{extra}")
     print(f"  fidelity by trajectory step: {curve}")
     if "trigger_prompt_optimisation" in result: print(f"  trigger prompts: {result['trigger_prompt_optimisation']}")
     print(f"wrote {a.out} and {outp.with_suffix('.svg')}")
