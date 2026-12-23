@@ -20,7 +20,7 @@ FaithLM's contrary-hint intervention and iteratively refine the explanation unti
 5. [Intervention modes: append vs replace](#intervention-modes-append-vs-replace)
 6. [Data](#data)
 7. [Quickstart](#quickstart)
-8. [Results](#results)
+8. [Results and Discussion](#results-and-discussion)
 9. [Worked example](#worked-example)
 10. [Project structure](#project-structure)
 11. [Presentation (local + Overleaf)](#presentation-local--overleaf)
@@ -157,7 +157,9 @@ intervened text, fidelity, flip, plus `generated_at` / `max_steps` metadata) +
 `python3 scripts/summarise_results.py` (`make report`; add `--all` to cover every result file).
 Nothing to install for the core pipeline — see `requirements.txt` (stdlib only).
 
-## Results
+## Results and Discussion
+
+### Results
 
 ### Offline surrogate — labelled 30 (`results/results.json`)
 
@@ -215,6 +217,36 @@ headline ("…two strongest AI stocks as Nvidia stock tumbles", predicted negati
 its counterfactual mixed "weakest" with "surges", S_E=0.050). Full trajectories:
 `results/llm_labelled_replace.json`, `results/llm_labelled_append.json`,
 `results/llm_live_replace.json`.
+
+### Discussion
+
+- **Fidelity separates decoration from evidence.** Generic self-explanations score
+  `S_E = 0.000`; citing the cues actually used by the classifier raises mean fidelity to
+  `0.209` (57% flips) offline and `0.785` (83% flips) for the real LLM. The method ordering
+  is stable across both datasets, which is the project's main empirical claim.
+- **Refinement helps, but does not guarantee a win.** The offline trajectory improves
+  monotonically (`0.000 → 0.100 → 0.209`), and the labelled LLM trajectory rises from
+  `0.667 → 0.766`. Yet on the 12 live LLM headlines CoT-style (`0.705`) slightly edges
+  FaithLM (`0.666`): once a model already cites concrete evidence, a strong one-shot
+  rationale can be competitive, and a 1-headline gap on `n = 12` is not meaningful.
+- **Intervention choice is part of the result.** The paper-literal `append` mode gives
+  `≈0` for the real LLM because it answers the real headline and discounts the appended
+  contradiction; `replace` isolates dependence on the *cited* evidence. A fidelity score
+  is therefore a property of the (model, task, intervention) triple and should always be
+  reported with the intervention named.
+- **Accuracy is not faithfulness.** The LLM gets 12/12 labels right under both methods
+  (`p ≈ 0.95`), so the task is saturated on this subset. Correct predictions can still
+  carry rationales that do not drive them — exactly the failure mode FaithLM is designed
+  to expose.
+- **Implication for financial review.** A fluent explanation should not enter an analyst
+  review or audit trail until it passes a contradiction test. The test is cheap and
+  model-agnostic (it needs only API access), and the generic-explanation baseline shows
+  what fails: polished text with zero fidelity.
+- **Interpretation caveats.** The offline surrogate is circular by construction (its
+  explainer cites the classifier's own lexicon cues), the samples are small (30 labelled
+  + 56 live; LLM 12 + 12), neutral headlines resist flipping (ids 28 and 30), and the live
+  set is unlabelled. The conclusion is about the ordering of methods under a specified
+  intervention, not about universal accuracy or trading performance.
 
 ## Worked example
 
@@ -275,7 +307,7 @@ pdflatex presentation.tex                      # pass 2: frame numbers settle
 2. Upload `presentation.tex` **and** `assets/air-university-logo.png` (keep the `assets/` path).
 3. Set **Compiler: pdfLaTeX** and **Main document: presentation.tex**
    (the file also carries a `% !TEX program = pdflatex` magic comment).
-4. Recompile — 12 slides, dark board guaranteed by the canvas color.
+4. Recompile — 16 slides, dark board guaranteed by the canvas color.
 
 A prebuilt `presentation.pdf` is committed for instant presenting without any TeX install;
 rebuild it after editing the `.tex` and commit the updated PDF.

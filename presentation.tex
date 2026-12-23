@@ -108,7 +108,7 @@
 \item \textbf{Source paper} --- FaithLM's contrary-hint test for explanation faithfulness.
 \item \textbf{Our system} --- the framework above, applied to financial-news sentiment.
 \item \textbf{Data and models} --- 30 labelled + 56 live headlines; lexicon surrogate and Muse Ember 1.1 Free.
-\item \textbf{Results} --- offline, live, and real-LLM evidence, with a worked NVDA case.
+\item \textbf{Results and Discussion} --- offline, live, and real-LLM evidence, a worked NVDA case, and what the numbers mean.
 \item \textbf{Assessment} --- limitations stated plainly, and concrete next steps.
 \end{enumerate}
 \end{frame}
@@ -245,7 +245,7 @@ $X'$ = headline with the \emph{cited} evidence flipped in place.
 \end{frame}
 
 % --- 11. Lexicon results ---------------------------------------------------------
-\begin{frame}{Results I: offline surrogate on the 30 labelled headlines}
+\begin{frame}{Results and Discussion I}{offline surrogate on the 30 labelled headlines}
 \begin{center}
 \begin{tabular}{lccc}
 \toprule
@@ -271,7 +271,7 @@ CoT-style rationale & 0.100 & 33\% & 57\%\\
 \end{frame}
 
 % --- 12. Real LLM results ---------------------------------------------------------
-\begin{frame}{Results II: real LLM (Muse Ember 1.1 Free via OpenCode, 12 labelled headlines)}
+\begin{frame}{Results and Discussion II}{real LLM (Muse Ember 1.1 Free via OpenCode, 12 labelled headlines)}
 \begin{center}
 \begin{tabular}{llccc}
 \toprule
@@ -294,7 +294,7 @@ append & FaithLM (ours) & $\approx$0.000 & 0\% & 12/12\\
 \end{frame}
 
 % --- 13. Alg. 2 + case ------------------------------------------------------------
-\begin{frame}{Alg.~2 (prompt search) and a worked case}
+\begin{frame}{Results and Discussion III}{Alg.~2 prompt search and a worked case}
 \begin{block}{Trigger-prompt search on the surrogate: mean $S_{\E}$ by prompt}
 P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.100} \quad$<$ \quad P2 \textbf{+ direction + magnitude 0.209} $\Rightarrow$ keep P2 for generation.
 \end{block}
@@ -307,7 +307,19 @@ P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.100} \qua
 \end{exampleblock}
 \end{frame}
 
-% --- 14. Limitations ---------------------------------------------------------------
+% --- 14. Discussion ---------------------------------------------------------------
+\begin{frame}{Discussion: what the results mean}
+\begin{itemize}\small
+\item \textbf{Fidelity separates decoration from evidence.} Generic self-explanations score $S_{\E}=0.000$; citing the evidence used by the classifier lifts mean fidelity to \textbf{0.209} (57\% flips) offline and \textbf{0.785} (83\% flips) for the real LLM. The ordering is stable across both datasets.
+\item \textbf{Refinement helps, but is not guaranteed to win.} Offline trajectory $0.000\to0.100\to0.209$; LLM steps 1$\to$2 $0.667\to0.766$. On live LLM headlines, CoT-style 0.705 slightly edges FaithLM 0.666 ($n=12$), so a strong one-shot rationale can be competitive once it already cites concrete evidence.
+\item \textbf{Intervention choice changes the conclusion.} Append gives $\approx0$ for the LLM because it anchors on the real headline; replace isolates dependence on the \emph{cited} evidence. A fidelity score is therefore a property of (model, task, intervention), not a model-free number.
+\item \textbf{Accuracy is not explanation quality.} The LLM is 12/12 either way ($p\approx0.95$): correct calls can carry unfaithful rationales, so accuracy alone cannot certify an audit trail.
+\item \textbf{Finance implication.} A fluent rationale should be contradiction-tested before it is used as review or audit evidence --- a cheap, post-hoc check that needs only model access.
+\item \textbf{Caveat.} Surrogate circularity, small samples (30+56; LLM 12+12), and resistant neutral headlines (ids 28, 30) limit generalisation; the claim is about method ordering, not accuracy.
+\end{itemize}
+\end{frame}
+
+% --- 15. Limitations ---------------------------------------------------------------
 \begin{frame}{Limitations, stated plainly}
 \begin{itemize}
 \item \textbf{Surrogate circularity:} offline, the explainer cites lexicon cues by construction; offline accuracy (100\% on clean toy headlines) is not a claim. The LLM run is the substantive test.
@@ -319,7 +331,7 @@ P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.100} \qua
 \end{itemize}
 \end{frame}
 
-% --- 15. Conclusion ------------------------------------------------------------------
+% --- 16. Conclusion ------------------------------------------------------------------
 \begin{frame}{Conclusion}
 \begin{itemize}
 \item FaithLM converts ``does this explanation matter?'' into a measurable intervention --- no token masking, no task-specific heuristics.
