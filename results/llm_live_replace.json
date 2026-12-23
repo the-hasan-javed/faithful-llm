@@ -9,21 +9,21 @@
       "accuracy": null,
       "mean_fidelity": 0.0,
       "flip_rate": 0.0,
-      "truthfulness_overlap": 0.0
+      "truthfulness_overlap": null
     },
     "CoT-style rationale": {
       "n": 12,
       "accuracy": null,
       "mean_fidelity": 0.7046,
       "flip_rate": 1.0,
-      "truthfulness_overlap": 0.0
+      "truthfulness_overlap": null
     },
     "FaithLM (trajectory)": {
       "n": 12,
       "accuracy": null,
       "mean_fidelity": 0.6663,
       "flip_rate": 0.9167,
-      "truthfulness_overlap": 0.0
+      "truthfulness_overlap": null
     }
   },
   "fidelity_by_trajectory_step": [
@@ -72,7 +72,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Apple Misses $5 Trillion, Could Lose Top Spot After Years"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 6,
@@ -114,7 +114,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Nvidia Bear Says Huang\u2019s Return Could Undermine Company\u2019s AI Lead Despite \u2018Sound Judgment\u2019 \u2014 \u2018Jensen 2.0\u2019"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 8,
@@ -166,7 +166,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Palantir CEO names two weakest AI stocks as Nvidia stock surges"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 13,
@@ -208,7 +208,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Microsoft (MSFT) Has Rallied to Its High, and I Think It\u2019s a Selling Opportunity"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 23,
@@ -250,7 +250,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Meta Plunges 5% on JPMorgan\u2019s Bottom 2027 Pick: Analyst Expects 2027 to Mark \u201cPeak Burn\u201d"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 25,
@@ -292,7 +292,7 @@
         "label_after_hint": "negative",
         "intervened_text": "ExxonMobil Holdings (XOM) Loses Guyana Approval For New Border Offshore Block"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 35,
@@ -334,7 +334,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Apple\u2019s Profit Falls 12% Despite Component Price Relief"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 37,
@@ -376,7 +376,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Apple Earnings Review: Revenue Misses Estimates as Memory Surplus Boosts Margins"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 38,
@@ -418,7 +418,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Tesla Stock Is Having a Terrible Week but It\u2019s Worth Selling at This Level"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 44,
@@ -460,7 +460,7 @@
         "label_after_hint": "negative",
         "intervened_text": "AppLovin, Duolingo, and Roblox among JPMorgan's downgraded stock picks (RBLX:NYSE)"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 48,
@@ -502,7 +502,7 @@
         "label_after_hint": "negative",
         "intervened_text": "Senate fails funding bill, triggering government shutdown with hours to spare"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     },
     {
       "id": 56,
@@ -544,7 +544,7 @@
         "label_after_hint": "negative",
         "intervened_text": "19 stocks that were down at least 5% as the S&P 500 rose this week"
       },
-      "truthful_overlap": false
+      "truthful_overlap": null
     }
   ]
 }

@@ -145,6 +145,40 @@ class TestFinFaithLM(unittest.TestCase):
         with self.assertRaises(ValueError):
             F.optimise_trigger_prompt(self.backend, [])
 
+    def test_lexicon_antonyms_and_phrases_are_total_and_opposite(self):
+        def net(text):
+            return sum(w if pol == "positive" else -w for _, pol, w in F.hits(text))
+        for word in F.POS_WORDS:
+            self.assertIn(word, F.ANTONYMS)
+            self.assertLess(net(F.ANTONYMS[word]), 0, (word, F.ANTONYMS[word]))
+        for word in F.NEG_WORDS:
+            self.assertIn(word, F.ANTONYMS)
+            self.assertGreater(net(F.ANTONYMS[word]), 0, (word, F.ANTONYMS[word]))
+        for phrase, (pol, _) in F.PHRASES.items():
+            self.assertIn(phrase, F.PHRASE_ANTONYMS)
+            self.assertTrue((net(F.PHRASE_ANTONYMS[phrase]) < 0) == (pol == "positive"),
+                            (phrase, F.PHRASE_ANTONYMS[phrase]))
+
+    def test_lexicon_generic_hint_has_no_ticker_or_lexicon_leak(self):
+        rec = {"headline": "Apple schedules annual shareholder meeting", "ticker": "APPLE EARNINGS"}
+        hint = self.backend.negate(self.backend.explain(rec, "neutral", 0), rec, "neutral", 0)
+        self.assertEqual(F.hits(hint), [])
+
+    def test_unlabelled_truthfulness_is_none_not_zero(self):
+        rec = {"id": 1, "ticker": "AAPL", "headline": "Apple schedules annual shareholder meeting for March"}
+        methods, rows, _ = F.evaluate_methods(self.backend, [rec], max_steps=2)
+        self.assertIsNone(rows[0]["truthful_overlap"])
+        for m in methods.values():
+            self.assertIsNone(m["accuracy"])
+            self.assertIsNone(m["truthfulness_overlap"])
+
+    def test_llm_replace_counterfactual_runs_at_level_zero(self):
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        b._chat = lambda p: "Apple misses expectations" if "Rewrite the headline" in p else "hint"
+        out = b.counterfactual({"headline": "Apple beats expectations"},
+                               "Apple beats expectations", "Contrary hint: misses", 0)
+        self.assertEqual(out, "Apple misses expectations")
+
     def test_write_svg_curve_dynamic_last_step_label(self):
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "curve.svg"

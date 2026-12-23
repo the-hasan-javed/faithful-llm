@@ -112,7 +112,8 @@ Free, no-key sources verified live at fetch time:
 
 Regenerate anytime: `python3 scripts/fetch_live_news.py` (deduplicated by headline).
 Nasdaq's public endpoints returned HTTP 404 at fetch time and are not used.
-Live headlines carry `label: null` → evaluation reports fidelity/flip only, **never accuracy**.
+Live headlines carry `label: null` → evaluation reports fidelity/flip only; accuracy and
+gold-evidence overlap are `null` (n/a), never a misleading 0.
 
 ## Quickstart
 
@@ -163,19 +164,19 @@ Nothing to install for the core pipeline — see `requirements.txt` (stdlib only
 | Method | Mean fidelity S_E | Flip rate | Gold-evidence overlap |
 |---|---|---|---|
 | SelfExp (generic, 1-shot) | 0.000 | 0% | 0% |
-| CoT-style rationale | 0.097 | 33% | 57% |
-| **FaithLM trajectory (ours)** | **0.171** | **43%** | **63%** |
+| CoT-style rationale | 0.100 | 33% | 57% |
+| **FaithLM trajectory (ours)** | **0.209** | **57%** | **67%** |
 
-Fidelity by trajectory step: 0.000 → 0.097 → 0.167.
-Trigger-prompt search (Alg. 2): P0 generic 0.000 < P1 exact-words 0.097 < **P2 exact-words+direction+magnitude 0.167**.
+Fidelity by trajectory step: 0.000 → 0.100 → 0.209.
+Trigger-prompt search (Alg. 2): P0 generic 0.000 < P1 exact-words 0.100 < **P2 exact-words+direction+magnitude 0.209**.
 
 ### Offline surrogate — live 56 (`results/live_lexicon.json`)
 
 | Method | Mean fidelity S_E | Flip rate |
 |---|---|---|
-| SelfExp (generic) | −0.000 | 0% |
-| CoT-style rationale | 0.137 | 82% |
-| **FaithLM trajectory** | **0.149** | **84%** |
+| SelfExp (generic) | 0.000 | 0% |
+| CoT-style rationale | 0.151 | 87.5% |
+| **FaithLM trajectory** | **0.162** | **98.2%** |
 
 Real headlines rarely contain lexicon tokens (44/56 predicted neutral), so live fidelity is
 dominated by neutral→directional flips under contrary injection — a surrogate limitation the
@@ -185,21 +186,31 @@ LLM run below addresses.
 
 | Intervention | Method | Mean fidelity S_E | Flip rate | Accuracy |
 |---|---|---|---|---|
-| replace | SelfExp (generic) | 0.000 | 0% | 12/12 |
+| replace | SelfExp (generic) | *pre-fix no-op* | *pre-fix no-op* | 12/12 |
 | replace | CoT-style rationale | 0.643 | 67% | 12/12 |
 | replace | **FaithLM trajectory** | **0.785** | **83%** | 12/12 |
 | append | FaithLM trajectory | ≈0.000 (−0.005) | 0% | 12/12 |
 
 Accuracy is not the story (the model is confident, p ≈ 0.95): under `replace`, fidelity
-separates decoration (0.000) from evidence-citing explanations (0.785; step curve
-0.000 → 0.667 → 0.766). Under `append` every method scores ≈0 — the model answers about
-the real headline and ignores the appended contradiction. Two neutral headlines (ids 28,
-30) did not flip even under `replace` (S_E ≈ 0.15–0.18).
+separates decoration (0.000 on the generic surrogate) from evidence-citing explanations
+(CoT 0.643; FaithLM 0.785, 83% flips; legacy trajectory steps 1→2: 0.667 → 0.766).
+Under `append` every method scores ≈0 — the model answers about the real headline and
+ignores the appended contradiction. Two neutral headlines (ids 28, 30) did not flip even
+under `replace` (S_E ≈ 0.15–0.18).
 
-**Live headlines (12, `replace`, Muse Ember):** SelfExp 0.000 (0%) < FaithLM **0.666**
-(92% flips, 11/12) ≈ CoT-style 0.705 (100%) — both evidence-citing methods ≫ generic;
-their small gap is generation variance (FaithLM's level-1 step uses the same prompt
-family as the CoT baseline, in independent generations). The one non-flip was a mixed-cue
+> **Validity note on the committed replace JSONs:** they predate the level-0
+> counterfactual fix. The old `counterfactual` returned the original headline whenever
+> `level == 0`, so the SelfExp row and step-0 point were forced to exactly 0.000 by
+> construction even though the LLM's level-0 explanations cited evidence. The CoT and
+> FaithLM steps 1–2 rows are unaffected. The model endpoint
+> (`opencode-go/muse-ember-1.1-free`) was unavailable when this bug was fixed, so those
+> two legacy cells need a rerun (see [Reproducibility](#reproducibility)); they are **not**
+> measured zeros.
+
+**Live headlines (12, `replace`, Muse Ember):** CoT-style **0.705** (100% flips) ≈ FaithLM
+**0.666** (92% flips, 11/12) — both evidence-citing methods ≫ the generic lexicon baseline
+(0.000; the committed LLM SelfExp row is the same pre-fix level-0 no-op, not a measured zero).
+The one non-flip was a mixed-cue
 headline ("…two strongest AI stocks as Nvidia stock tumbles", predicted negative p=0.65;
 its counterfactual mixed "weakest" with "surges", S_E=0.050). Full trajectories:
 `results/llm_labelled_replace.json`, `results/llm_labelled_append.json`,
@@ -211,11 +222,11 @@ Headline: *"Nvidia stock jumps on robust demand and upgraded outlook"* (gold: po
 
 | Step | Explanation `E` | Contrary `¬E` (replace → intervened headline) | S_E | Result |
 |---|---|---|---|---|
-| 0 generic | (nothing specific cited) | no cited evidence → headline unchanged | 0.000 | positive |
-| 1 one cue | cites *"jumps", "robust demand", "upgraded outlook"* | "Nvidia stock falls on weak demand and downgraded outlook" | 0.925 | **flips to negative** |
+| 0 generic | generic template cites no lexicon cue (offline surrogate) | no cited evidence → headline unchanged | 0.000 | positive |
+| 1 cites evidence (real LLM) | cites *"jumps", "robust demand", "upgraded outlook"* | "Nvidia stock falls on weak demand and downgraded outlook" | 0.925 | **flips to negative** |
 
-(Real-LLM run, `replace` mode, p(positive)=0.95. The lexicon backend shows the same
-qualitative ladder on this headline: 0.000 → 0.082 → 0.298.)
+(In the real-LLM run `replace`, p(positive)=0.95. On the same headline the lexicon
+backend's ladder is 0.000 → 0.058 → 0.264, flipping at step 2.)
 
 ## Project structure
 
@@ -239,7 +250,7 @@ faithful-llm/
 │   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
 └── tests/
-    └── test_finfaith.py       # 20 tests (mocked LLM/OpenCode backends, retries, sanitising, CLI guards)
+    └── test_finfaith.py       # 24 tests (mocked LLM/OpenCode backends, retries, sanitising, CLI guards)
 ```
 
 ## Presentation (local + Overleaf)
@@ -276,6 +287,7 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
 - The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.
+- The committed `replace` LLM result JSONs also predate the counterfactual level-0 fix (previous code returned the headline unchanged at `level == 0`, forcing SelfExp and trajectory step 0 to 0.000). Code and tests are fixed; regenerate the two `replace` LLM runs when the model endpoint is available. Re-running the deterministic offline runs gives the updated lexicon tables above (complete antonym map + no ticker leakage into hints).
 
 ## Limitations
 

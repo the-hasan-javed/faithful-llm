@@ -213,13 +213,14 @@ SelfExp = one-shot generic explanation. CoT-style = prediction-time rationale re
 
 % --- 10. Intervention ------------------------------------------------------------
 \begin{frame}{Step 4 detail: append or replace the evidence?}
+\small
 \begin{columns}[T]
 \column{0.48\textwidth}
 \begin{block}{Append --- the paper's literal form}
 $X' = X + \nE$: the model sees the headline \emph{plus} its contradiction.
 \begin{itemize}\small
 \item Lexicon surrogate: flipped words cancel evidence scores --- works.
-\item Real LLM: correctly classifies the actual headline and discounts the hint --- $S_{\E}\approx 0$ (measured, next results).
+\item Real LLM: answers the real headline, discounts the hint $\Rightarrow S_{\E}\approx 0$.
 \end{itemize}
 \end{block}
 \column{0.48\textwidth}
@@ -227,20 +228,20 @@ $X' = X + \nE$: the model sees the headline \emph{plus} its contradiction.
 $X'$ = headline with the \emph{cited} evidence flipped in place.
 \begin{itemize}\small
 \item Generic $E$ cites nothing $\Rightarrow X'=X \Rightarrow S_{\E}=0$.
-\item Specific $E$ $\Rightarrow$ counterfactual headline; the prediction must follow its evidence.
+\item Specific $E$ $\Rightarrow$ counterfactual headline; prediction follows its evidence.
 \end{itemize}
 \end{alertblock}
 \end{columns}
-\vspace{0.5em}
+\vspace{0.1em}
 \begin{center}\begin{tikzpicture}[>=Stealth,thick,font=\scriptsize,
-  b/.style={draw=chalk,fill=panel,rounded corners,inner sep=4pt,text width=3.9cm,align=center}]
+  b/.style={draw=chalk,fill=panel,rounded corners,inner sep=3pt,text width=3.9cm,align=center}]
 \node[b] (x) at (-4.3,0) {$X$: ``NVDA \textbf{jumps} on \textbf{robust} demand, \textbf{upgraded} outlook''};
-\node[b] (a) at (0,0.75) {append: $X+\nE$ --- model still reads $X$};
-\node[b] (r) at (0,-0.75) {replace $X'$: ``NVDA \textbf{falls}\dots \textbf{downgraded} outlook''};
+\node[b] (a) at (0,0.55) {append: $X+\nE$ --- model still reads $X$};
+\node[b] (r) at (0,-0.55) {replace $X'$: ``NVDA \textbf{falls}\dots \textbf{downgraded} outlook''};
 \node[b,draw=cgreen] (y) at (4.5,0) {faithful $\E$ $\Rightarrow$ flip\\ decoration $\Rightarrow$ no change};
 \draw[->,chalk] (x) -- (a); \draw[->,chalk] (x) -- (r); \draw[->,cgreen] (a) -- (y); \draw[->,cgreen] (r) -- (y);
 \end{tikzpicture}\end{center}
-\vspace{0.2em}Both modes are implemented and reported; choosing between them is a modelling decision, stated openly rather than hidden.
+\vspace{-0.3em}{\scriptsize Both modes are implemented and reported; choosing between them is a modelling decision.}
 \end{frame}
 
 % --- 11. Lexicon results ---------------------------------------------------------
@@ -251,19 +252,19 @@ $X'$ = headline with the \emph{cited} evidence flipped in place.
 Method & Mean fidelity $S_{\E}$ & Flip rate & Gold-evidence overlap\\
 \midrule
 SelfExp (generic) & 0.000 & 0\% & 0\%\\
-CoT-style rationale & 0.097 & 33\% & 57\%\\
-\textbf{FaithLM trajectory (ours)} & \textbf{0.171} & \textbf{43\%} & \textbf{63\%}\\
+CoT-style rationale & 0.100 & 33\% & 57\%\\
+\textbf{FaithLM trajectory (ours)} & \textbf{0.209} & \textbf{57\%} & \textbf{67\%}\\
 \bottomrule
 \end{tabular}
 \end{center}
 \vspace{0.4em}
-\begin{center}\begin{tikzpicture}[x=4.2cm,y=6.2cm,>=Stealth,thick]
+\begin{center}\begin{tikzpicture}[x=4.2cm,y=4.8cm,>=Stealth,thick]
 \draw[chalk,->] (0,0)--(2.35,0) node[right]{trajectory step};
-\draw[chalk,->] (0,0)--(0,0.20) node[above]{mean $S_{\E}$};
-\draw[cgreen,line width=2pt] (0,0)--(1,0.097)--(2,0.167);
-\foreach \x/\y/\l in {0/0/0.000,1/0.097/0.097,2/0.167/0.167}
+\draw[chalk,->] (0,0)--(0,0.25) node[above]{mean $S_{\E}$};
+\draw[cgreen,line width=2pt] (0,0)--(1,0.100)--(2,0.209);
+\foreach \x/\y/\l in {0/0/0.000,1/0.100/0.100,2/0.209/0.209}
   {\fill[cyellow] (\x,\y) circle (2.2pt); \node[above right,chalk] at (\x,\y) {\l};}
-\draw[dashed,chalk!60] (0,0.167)--(2,0.167);
+\draw[dashed,chalk!60] (0,0.209)--(2,0.209);
 \node[chalk,below] at (1,-0.015) {generic $\to$ one cue $\to$ cues + direction + magnitude};
 \end{tikzpicture}\end{center}
 \vspace{0.2em}{\small Reading: fidelity grows monotonically as explanations cite more of the evidence actually used --- and generic explanations score exactly zero.}
@@ -276,32 +277,32 @@ CoT-style rationale & 0.097 & 33\% & 57\%\\
 \toprule
 Intervention & Method & $S_{\E}$ & Flip & Accuracy\\
 \midrule
-replace & SelfExp (generic) & 0.000 & 0\% & 12/12\\
 replace & CoT-style rationale & 0.643 & 67\% & 12/12\\
 replace & \textbf{FaithLM (ours)} & \textbf{0.785} & \textbf{83\%} & 12/12\\
 append & FaithLM (ours) & $\approx$0.000 & 0\% & 12/12\\
 \bottomrule
 \end{tabular}
 \end{center}
-\vspace{0.5em}
-\begin{itemize}
-\item \textbf{Accuracy is not the story} ($p\approx0.95$): under \emph{replace}, fidelity separates decoration (0.000) from evidence-citing explanations (0.785).
-\item \textbf{Under \emph{append}, all $\approx$0:} the model ignores the appended contradiction and answers about the real headline --- intervention must match the task.
-\item Exceptions reported: neutral ids 28, 30 did not flip under replace ($S_{\E}\approx0.15$--$0.18$).
-\item \textbf{Live (12, replace):} FaithLM \textbf{0.666} (92\% flips) $\approx$ CoT 0.705 (100\%), both $\gg$ generic 0.000.
+\vspace{0.3em}
+\begin{itemize}\small
+\item \textbf{Accuracy is not the story} ($p\approx0.95$): under \emph{replace}, evidence-citing explanations move the call (CoT 0.643 / 67\%; FaithLM \textbf{0.785} / \textbf{83\%}); generic lexicon baseline 0.000.
+\item \textbf{Under \emph{append}, all $\approx$0:} the model answers the real headline and ignores the contradiction --- intervention must match the task.
+\item Exceptions: neutral ids 28, 30 did not flip under replace ($S_{\E}\approx0.15$--$0.18$).
+\item \textbf{Live (12, replace):} FaithLM \textbf{0.666} (92\%) $\approx$ CoT 0.705 (100\%) $\gg$ offline generic baseline 0.000.
+\item \textit{Legacy:} replace JSON's SelfExp/step-0 cells are pre-fix no-ops (forced 0.000); steps 1--2 unaffected.
 \end{itemize}
 \end{frame}
 
 % --- 13. Alg. 2 + case ------------------------------------------------------------
 \begin{frame}{Alg.~2 (prompt search) and a worked case}
 \begin{block}{Trigger-prompt search on the surrogate: mean $S_{\E}$ by prompt}
-P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.097} \quad$<$ \quad P2 \textbf{+ direction + magnitude 0.167} $\Rightarrow$ keep P2 for generation.
+P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.100} \quad$<$ \quad P2 \textbf{+ direction + magnitude 0.209} $\Rightarrow$ keep P2 for generation.
 \end{block}
 \begin{exampleblock}{Worked case (real LLM): ``Nvidia stock jumps on robust demand and upgraded outlook'' --- predicted positive, $p=0.95$}
 \begin{itemize}\small
-\item Step 0 (generic): nothing cited to replace $\Rightarrow S_{\E}=0.000$, stays positive.
-\item Step 1 (cites \emph{jumps, robust demand, upgraded outlook}): replace $\to$ ``\emph{falls} on \emph{weak} demand, \emph{downgraded} outlook'' $\Rightarrow S_{\E}=0.925$, \textbf{flips to negative}.
-\item Interpretation: the step-1 explanation named the evidence the prediction actually depended on --- that is what \emph{faithful} means here.
+\item Step 1 cites \emph{jumps, robust demand, upgraded outlook}: replace $\to$ ``\emph{falls} on \emph{weak} demand, \emph{downgraded} outlook'' $\Rightarrow S_{\E}=0.925$, \textbf{flips to negative}.
+\item Offline lexicon ladder on the same headline: 0.000 (generic template, no cue) $\to$ 0.058 $\to$ 0.264, flip at step 2.
+\item Interpretation: the explanation named the evidence the prediction actually depended on --- that is what \emph{faithful} means here.
 \end{itemize}
 \end{exampleblock}
 \end{frame}
@@ -312,7 +313,8 @@ P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.097} \qua
 \item \textbf{Surrogate circularity:} offline, the explainer cites lexicon cues by construction; offline accuracy (100\% on clean toy headlines) is not a claim. The LLM run is the substantive test.
 \item \textbf{Intervention dependence:} append vs replace changes the conclusion for LLMs. We report both; neither is ``the'' FaithLM score in isolation.
 \item \textbf{Contrary-strength confound:} more flipped cues push harder. We cap citations at three and always report flip rate beside $S_{\E}$.
-\item \textbf{Scale:} 30 labelled + 56 live headlines; the LLM subset is 12 + 12. Method ordering, not accuracy, is the finding. Live headlines are unlabelled.
+\item \textbf{Scale:} 30 labelled + 56 live headlines; the LLM subset is 12 + 12. Method ordering, not accuracy, is the finding. Live headlines are unlabelled (accuracy and gold overlap = n/a).
+\item \textbf{Legacy LLM artifact:} committed replace JSON predates the level-0 counterfactual fix; its SelfExp/step-0 zeros were no-ops, not measurements. CoT/FaithLM steps 1--2 unaffected; rerun pending model endpoint.
 \item \textbf{No trading claim:} sentiment is not advice.
 \end{itemize}
 \end{frame}
@@ -321,9 +323,9 @@ P0 generic \textbf{0.000} \quad$<$ \quad P1 cite exact words \textbf{0.097} \qua
 \begin{frame}{Conclusion}
 \begin{itemize}
 \item FaithLM converts ``does this explanation matter?'' into a measurable intervention --- no token masking, no task-specific heuristics.
-\item \textbf{Offline:} generic explanations score $S_{\E}=0.000$; trajectory refinement reaches \textbf{0.171} with 43\% flips (63\% gold-evidence overlap).
-\item \textbf{Real LLM:} under replace-intervention, FaithLM reaches \textbf{0.785} with 83\% flips vs.\ 0.000 for generic; under append-intervention everything scores $\approx$0 --- the test must be adapted to the model and task.
-\item \textbf{Free data works:} 56 live headlines from Yahoo/Google/CNBC/MarketWatch RSS, no API key anywhere; LLM fidelity on 12 live headlines: \textbf{0.666} (92\% flips) vs.\ 0.000 generic.
+\item \textbf{Offline:} generic explanations score $S_{\E}=0.000$; trajectory refinement reaches \textbf{0.209} with 57\% flips (67\% gold-evidence overlap); live: \textbf{0.162} / 98\% flips.
+\item \textbf{Real LLM:} under replace-intervention, FaithLM reaches \textbf{0.785} with 83\% flips vs.\ CoT 0.643 (offline generic baseline 0.000); under append-intervention everything scores $\approx$0 --- the test must be adapted to the model and task.
+\item \textbf{Free data works:} 56 live headlines from Yahoo/Google/CNBC/MarketWatch RSS, no API key anywhere; LLM fidelity on 12 live headlines: \textbf{0.666} (92\% flips; CoT-style 0.705).
 \end{itemize}
 \begin{block}{Next steps}
 Financial PhraseBank + FinBERT target $\cdot$ human truthfulness study $\cdot$ transfer to sector and earnings-QA $\cdot$ a faithfulness check on the counterfactual rewrite itself.

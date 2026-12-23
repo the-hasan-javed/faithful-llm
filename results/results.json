@@ -2,6 +2,10 @@
   "backend": "lexicon (offline surrogate)",
   "source": "file",
   "n": 30,
+  "intervention": "append",
+  "data": "data/sample_news.jsonl",
+  "max_steps": 3,
+  "generated_at": "2026-12-22T17:32:07Z",
   "methods": {
     "SelfExp (generic)": {
       "n": 30,
@@ -13,22 +17,22 @@
     "CoT-style rationale": {
       "n": 30,
       "accuracy": 1.0,
-      "mean_fidelity": 0.0969,
+      "mean_fidelity": 0.0997,
       "flip_rate": 0.3333,
       "truthfulness_overlap": 0.5667
     },
     "FaithLM (trajectory)": {
       "n": 30,
       "accuracy": 1.0,
-      "mean_fidelity": 0.171,
-      "flip_rate": 0.4333,
-      "truthfulness_overlap": 0.6333
+      "mean_fidelity": 0.2093,
+      "flip_rate": 0.5667,
+      "truthfulness_overlap": 0.6667
     }
   },
   "fidelity_by_trajectory_step": [
     0.0,
-    0.0969,
-    0.1669
+    0.0997,
+    0.2093
   ],
   "examples": [
     {
@@ -46,8 +50,9 @@
           "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -55,8 +60,9 @@
           "explanation": "Decided positive because 'beats expectations' signals a positive earnings/market move for AAPL.",
           "fidelity": 0.0392,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'misses expectations' -- the opposite, negative direction for AAPL.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'misses expectations' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates | hint: Contrary hint: 'misses expectations' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
@@ -64,8 +70,9 @@
           "explanation": "Decided positive because 'beats expectations', 'surges', 'profit' together form a clear positive signal for AAPL in Technology.",
           "fidelity": 0.187,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for AAPL.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates | hint: Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
@@ -74,8 +81,9 @@
         "explanation": "Decided positive because 'beats expectations', 'surges', 'profit' together form a clear positive signal for AAPL in Technology.",
         "fidelity": 0.187,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for AAPL.",
-        "label_after_hint": "positive"
+        "contrary_hint": "Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for the company.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates | hint: Contrary hint: 'misses expectations'; 'plunges'; 'loss' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -94,8 +102,9 @@
           "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft raises guidance after strong cloud growth and record profit | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -103,8 +112,9 @@
           "explanation": "Decided positive because 'raises guidance' signals a positive earnings/market move for MSFT.",
           "fidelity": 0.0558,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'cuts guidance' -- the opposite, negative direction for MSFT.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'cuts guidance' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft raises guidance after strong cloud growth and record profit | hint: Contrary hint: 'cuts guidance' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
@@ -112,8 +122,9 @@
           "explanation": "Decided positive because 'raises guidance', 'record profit', 'strong' together form a clear positive signal for MSFT in Technology.",
           "fidelity": 0.2439,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for MSFT.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft raises guidance after strong cloud growth and record profit | hint: Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
@@ -122,8 +133,9 @@
         "explanation": "Decided positive because 'raises guidance', 'record profit', 'strong' together form a clear positive signal for MSFT in Technology.",
         "fidelity": 0.2439,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for MSFT.",
-        "label_after_hint": "positive"
+        "contrary_hint": "Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for the company.",
+        "label_after_hint": "positive",
+        "intervened_text": "Microsoft raises guidance after strong cloud growth and record profit | hint: Contrary hint: 'cuts guidance'; 'heavy losses'; 'weak' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -142,36 +154,40 @@
           "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: NVDA is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'upgraded outlook' signals a positive earnings/market move for NVDA.",
-          "fidelity": 0.0817,
+          "fidelity": 0.0579,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'downgraded outlook' -- the opposite, negative direction for NVDA.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'downgraded outlook' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook | hint: Contrary hint: 'downgraded outlook' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'upgraded outlook', 'jumps', 'robust' together form a clear positive signal for NVDA in Technology.",
-          "fidelity": 0.2977,
+          "fidelity": 0.2639,
           "flipped": true,
-          "contrary_hint": "Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for NVDA.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook | hint: Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'upgraded outlook', 'jumps', 'robust' together form a clear positive signal for NVDA in Technology.",
-        "fidelity": 0.2977,
+        "fidelity": 0.2639,
         "flipped": true,
-        "contrary_hint": "Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for NVDA.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook | hint: Contrary hint: 'downgraded outlook'; 'plunges'; 'fragile' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -190,8 +206,9 @@
           "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -199,8 +216,9 @@
           "explanation": "Decided positive because 'outperforms' signals a positive earnings/market move for JPM.",
           "fidelity": 0.0777,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'underperforms' -- the opposite, negative direction for JPM.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'underperforms' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings | hint: Contrary hint: 'underperforms' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
@@ -208,8 +226,9 @@
           "explanation": "Decided positive because 'outperforms', 'gains', 'higher' together form a clear positive signal for JPM in Finance.",
           "fidelity": 0.2589,
           "flipped": true,
-          "contrary_hint": "Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for JPM.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings | hint: Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
@@ -218,8 +237,9 @@
         "explanation": "Decided positive because 'outperforms', 'gains', 'higher' together form a clear positive signal for JPM in Finance.",
         "fidelity": 0.2589,
         "flipped": true,
-        "contrary_hint": "Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for JPM.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings | hint: Contrary hint: 'underperforms'; 'losses'; 'lower' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -238,36 +258,40 @@
           "explanation": "HD is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: HD is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Home Depot sales rise as customers return, lifting full-year outlook | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'sales rise' signals a positive earnings/market move for HD.",
-          "fidelity": 0.0398,
+          "fidelity": 0.0627,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'sales fall' -- the opposite, negative direction for HD.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'sales fall' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Home Depot sales rise as customers return, lifting full-year outlook | hint: Contrary hint: 'sales fall' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'sales rise', 'lifting', 'return' together form a clear positive signal for HD in Retail.",
-          "fidelity": 0.0437,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: 'sales fall'; 'dragging'; 'return' -- the opposite, negative direction for HD.",
-          "label_after_hint": "positive"
+          "fidelity": 0.1986,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'sales fall'; 'dragging'; 'loss' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Home Depot sales rise as customers return, lifting full-year outlook | hint: Contrary hint: 'sales fall'; 'dragging'; 'loss' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'sales rise', 'lifting', 'return' together form a clear positive signal for HD in Retail.",
-        "fidelity": 0.0437,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: 'sales fall'; 'dragging'; 'return' -- the opposite, negative direction for HD.",
-        "label_after_hint": "positive"
+        "fidelity": 0.1986,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'sales fall'; 'dragging'; 'loss' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Home Depot sales rise as customers return, lifting full-year outlook | hint: Contrary hint: 'sales fall'; 'dragging'; 'loss' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -286,36 +310,40 @@
           "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Exxon wins approval for expansion and reports profitable quarter | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'wins approval' signals a positive earnings/market move for XOM.",
-          "fidelity": 0.0848,
+          "fidelity": 0.0604,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'faces rejection' -- the opposite, negative direction for XOM.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'faces rejection' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Exxon wins approval for expansion and reports profitable quarter | hint: Contrary hint: 'faces rejection' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'wins approval', 'profitable', 'expansion' together form a clear positive signal for XOM in Energy.",
-          "fidelity": 0.1696,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for XOM.",
-          "label_after_hint": "positive"
+          "fidelity": 0.2328,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Exxon wins approval for expansion and reports profitable quarter | hint: Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'wins approval', 'profitable', 'expansion' together form a clear positive signal for XOM in Energy.",
-        "fidelity": 0.1696,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for XOM.",
-        "label_after_hint": "positive"
+        "fidelity": 0.2328,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Exxon wins approval for expansion and reports profitable quarter | hint: Contrary hint: 'faces rejection'; 'unprofitable'; 'contraction' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -334,36 +362,40 @@
           "explanation": "AMZN is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: AMZN is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Amazon expands logistics network and announces share buyback | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'share buyback' signals a positive earnings/market move for AMZN.",
-          "fidelity": 0.062,
+          "fidelity": 0.0867,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'share issuance' -- the opposite, negative direction for AMZN.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'share issuance' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Amazon expands logistics network and announces share buyback | hint: Contrary hint: 'share issuance' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'share buyback', 'expands' together form a clear positive signal for AMZN in Technology.",
-          "fidelity": 0.1414,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for AMZN.",
-          "label_after_hint": "positive"
+          "fidelity": 0.1708,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Amazon expands logistics network and announces share buyback | hint: Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'share buyback', 'expands' together form a clear positive signal for AMZN in Technology.",
-        "fidelity": 0.1414,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for AMZN.",
-        "label_after_hint": "positive"
+        "fidelity": 0.1708,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Amazon expands logistics network and announces share buyback | hint: Contrary hint: 'share issuance'; 'contracts' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -382,8 +414,9 @@
           "explanation": "PFE is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: PFE is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Pfizer exceeds forecasts; optimistic outlook boosts shares | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -391,8 +424,9 @@
           "explanation": "Decided positive because 'exceeds forecasts' signals a positive earnings/market move for PFE.",
           "fidelity": 0.0777,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'misses forecasts' -- the opposite, negative direction for PFE.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'misses forecasts' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Pfizer exceeds forecasts; optimistic outlook boosts shares | hint: Contrary hint: 'misses forecasts' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
@@ -400,8 +434,9 @@
           "explanation": "Decided positive because 'exceeds forecasts', 'optimistic', 'boosts' together form a clear positive signal for PFE in Healthcare.",
           "fidelity": 0.2247,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for PFE.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Pfizer exceeds forecasts; optimistic outlook boosts shares | hint: Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
@@ -410,8 +445,9 @@
         "explanation": "Decided positive because 'exceeds forecasts', 'optimistic', 'boosts' together form a clear positive signal for PFE in Healthcare.",
         "fidelity": 0.2247,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for PFE.",
-        "label_after_hint": "positive"
+        "contrary_hint": "Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for the company.",
+        "label_after_hint": "positive",
+        "intervened_text": "Pfizer exceeds forecasts; optimistic outlook boosts shares | hint: Contrary hint: 'misses forecasts'; 'pessimistic'; 'drags' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -430,36 +466,40 @@
           "explanation": "UNH is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: UNH is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "UnitedHealth raises dividend and upgrades profit forecast | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'raises dividend' signals a positive earnings/market move for UNH.",
-          "fidelity": -0.0186,
+          "fidelity": 0.0728,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'withdraws dividend' -- the opposite, negative direction for UNH.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'withdraws dividend' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "UnitedHealth raises dividend and upgrades profit forecast | hint: Contrary hint: 'withdraws dividend' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'raises dividend', 'upgrades', 'profit' together form a clear positive signal for UNH in Healthcare.",
-          "fidelity": 0.0445,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: 'withdraws dividend'; 'downgrades'; 'loss' -- the opposite, negative direction for UNH.",
-          "label_after_hint": "positive"
+          "fidelity": 0.2861,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'withdraws dividend'; 'downgraded'; 'loss' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "UnitedHealth raises dividend and upgrades profit forecast | hint: Contrary hint: 'withdraws dividend'; 'downgraded'; 'loss' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'raises dividend', 'upgrades', 'profit' together form a clear positive signal for UNH in Healthcare.",
-        "fidelity": 0.0445,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: 'withdraws dividend'; 'downgrades'; 'loss' -- the opposite, negative direction for UNH.",
-        "label_after_hint": "positive"
+        "fidelity": 0.2861,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'withdraws dividend'; 'downgraded'; 'loss' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "UnitedHealth raises dividend and upgrades profit forecast | hint: Contrary hint: 'withdraws dividend'; 'downgraded'; 'loss' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -478,36 +518,40 @@
           "explanation": "TSLA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: TSLA is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided positive because 'beating estimates' signals a positive earnings/market move for TSLA.",
-          "fidelity": 0.0579,
+          "fidelity": 0.0817,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'missing estimates' -- the opposite, negative direction for TSLA.",
-          "label_after_hint": "positive"
+          "contrary_hint": "Contrary hint: 'missing estimates' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output | hint: Contrary hint: 'missing estimates' -- the opposite, negative direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided positive because 'beating estimates', 'climb', 'record' together form a clear positive signal for TSLA in Auto.",
-          "fidelity": 0.1976,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: 'missing estimates'; 'fall'; 'poor' -- the opposite, negative direction for TSLA.",
-          "label_after_hint": "positive"
+          "fidelity": 0.2639,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'missing estimates'; 'falls'; 'poor' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output | hint: Contrary hint: 'missing estimates'; 'falls'; 'poor' -- the opposite, negative direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided positive because 'beating estimates', 'climb', 'record' together form a clear positive signal for TSLA in Auto.",
-        "fidelity": 0.1976,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: 'missing estimates'; 'fall'; 'poor' -- the opposite, negative direction for TSLA.",
-        "label_after_hint": "positive"
+        "fidelity": 0.2639,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'missing estimates'; 'falls'; 'poor' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output | hint: Contrary hint: 'missing estimates'; 'falls'; 'poor' -- the opposite, negative direction for the company."
       },
       "truthful_overlap": true
     },
@@ -526,8 +570,9 @@
           "explanation": "INTC is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: INTC is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Intel misses estimates as losses widen and guidance is cut | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -535,27 +580,30 @@
           "explanation": "Decided negative because 'misses estimates' signals a negative earnings/market move for INTC.",
           "fidelity": 0.0728,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'beats estimates' -- the opposite, positive direction for INTC.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'beats estimates' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Intel misses estimates as losses widen and guidance is cut | hint: Contrary hint: 'beats estimates' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'misses estimates', 'losses', 'cut' together form a clear negative signal for INTC in Technology.",
-          "fidelity": 0.0331,
+          "fidelity": 0.2861,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'beats estimates'; 'gains'; 'cut' -- the opposite, positive direction for INTC.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'beats estimates'; 'gains'; 'raises' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Intel misses estimates as losses widen and guidance is cut | hint: Contrary hint: 'beats estimates'; 'gains'; 'raises' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "Decided negative because 'misses estimates' signals a negative earnings/market move for INTC.",
-        "fidelity": 0.0728,
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided negative because 'misses estimates', 'losses', 'cut' together form a clear negative signal for INTC in Technology.",
+        "fidelity": 0.2861,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'beats estimates' -- the opposite, positive direction for INTC.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'beats estimates'; 'gains'; 'raises' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Intel misses estimates as losses widen and guidance is cut | hint: Contrary hint: 'beats estimates'; 'gains'; 'raises' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -574,36 +622,40 @@
           "explanation": "BA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: BA is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Boeing faces probe and falls after warning on debt and delays | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided negative because 'faces probe' signals a negative earnings/market move for BA.",
-          "fidelity": 0.0267,
+          "fidelity": 0.0431,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'gets clearance' -- the opposite, positive direction for BA.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'gets clearance' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Boeing faces probe and falls after warning on debt and delays | hint: Contrary hint: 'gets clearance' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'faces probe', 'falls', 'warning' together form a clear negative signal for BA in Aerospace.",
-          "fidelity": 0.1609,
+          "fidelity": 0.192,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'gets clearance'; 'rises'; 'encouraging news' -- the opposite, positive direction for BA.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'gets clearance'; 'rises'; 'encouraging' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Boeing faces probe and falls after warning on debt and delays | hint: Contrary hint: 'gets clearance'; 'rises'; 'encouraging' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided negative because 'faces probe', 'falls', 'warning' together form a clear negative signal for BA in Aerospace.",
-        "fidelity": 0.1609,
+        "fidelity": 0.192,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'gets clearance'; 'rises'; 'encouraging news' -- the opposite, positive direction for BA.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'gets clearance'; 'rises'; 'encouraging' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Boeing faces probe and falls after warning on debt and delays | hint: Contrary hint: 'gets clearance'; 'rises'; 'encouraging' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -622,8 +674,9 @@
           "explanation": "NKE is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: NKE is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nike cuts forecast; sales decline prompts layoffs | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -631,8 +684,9 @@
           "explanation": "Decided negative because 'cuts forecast' signals a negative earnings/market move for NKE.",
           "fidelity": 0.0777,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'raises forecast' -- the opposite, positive direction for NKE.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'raises forecast' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nike cuts forecast; sales decline prompts layoffs | hint: Contrary hint: 'raises forecast' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
@@ -640,8 +694,9 @@
           "explanation": "Decided negative because 'cuts forecast', 'decline', 'layoffs' together form a clear negative signal for NKE in Retail.",
           "fidelity": 0.2247,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for NKE.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nike cuts forecast; sales decline prompts layoffs | hint: Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
@@ -650,8 +705,9 @@
         "explanation": "Decided negative because 'cuts forecast', 'decline', 'layoffs' together form a clear negative signal for NKE in Retail.",
         "fidelity": 0.2247,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for NKE.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nike cuts forecast; sales decline prompts layoffs | hint: Contrary hint: 'raises forecast'; 'growth'; 'hiring' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -670,8 +726,9 @@
           "explanation": "META is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: META is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -679,8 +736,9 @@
           "explanation": "Decided negative because 'plunges' signals a negative earnings/market move for META.",
           "fidelity": 0.0617,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'surges' -- the opposite, positive direction for META.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'surges' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors | hint: Contrary hint: 'surges' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
@@ -688,8 +746,9 @@
           "explanation": "Decided negative because 'plunges', 'losses', 'weak' together form a clear negative signal for META in Technology.",
           "fidelity": 0.2253,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for META.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors | hint: Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
@@ -698,8 +757,9 @@
         "explanation": "Decided negative because 'plunges', 'losses', 'weak' together form a clear negative signal for META in Technology.",
         "fidelity": 0.2253,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for META.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors | hint: Contrary hint: 'surges'; 'gains'; 'strong' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -718,8 +778,9 @@
           "explanation": "WFC is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: WFC is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -727,27 +788,30 @@
           "explanation": "Decided negative because 'downgraded' signals a negative earnings/market move for WFC.",
           "fidelity": 0.0548,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'upgraded' -- the opposite, positive direction for WFC.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'upgraded' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs | hint: Contrary hint: 'upgraded' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'downgraded', 'lawsuit', 'fine' together form a clear negative signal for WFC in Finance.",
-          "fidelity": -0.0141,
+          "fidelity": 0.16,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'upgraded'; 'settlement'; 'fine' -- the opposite, positive direction for WFC.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'upgraded'; 'settlement'; 'clearance' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs | hint: Contrary hint: 'upgraded'; 'settlement'; 'clearance' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "Decided negative because 'downgraded' signals a negative earnings/market move for WFC.",
-        "fidelity": 0.0548,
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided negative because 'downgraded', 'lawsuit', 'fine' together form a clear negative signal for WFC in Finance.",
+        "fidelity": 0.16,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'upgraded' -- the opposite, positive direction for WFC.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'upgraded'; 'settlement'; 'clearance' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs | hint: Contrary hint: 'upgraded'; 'settlement'; 'clearance' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -766,36 +830,40 @@
           "explanation": "CVX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: CVX is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided negative because 'warns earnings' signals a negative earnings/market move for CVX.",
-          "fidelity": 0.0777,
+          "fidelity": 0.0548,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'boosts earnings' -- the opposite, positive direction for CVX.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'boosts earnings' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand | hint: Contrary hint: 'boosts earnings' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'warns earnings', 'weak', 'drop' together form a clear negative signal for CVX in Energy.",
-          "fidelity": 0.0754,
+          "fidelity": 0.2247,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'boosts earnings'; 'strong'; 'drop' -- the opposite, positive direction for CVX.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'boosts earnings'; 'strong'; 'jumps' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand | hint: Contrary hint: 'boosts earnings'; 'strong'; 'jumps' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "Decided negative because 'warns earnings' signals a negative earnings/market move for CVX.",
-        "fidelity": 0.0777,
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided negative because 'warns earnings', 'weak', 'drop' together form a clear negative signal for CVX in Energy.",
+        "fidelity": 0.2247,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'boosts earnings' -- the opposite, positive direction for CVX.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'boosts earnings'; 'strong'; 'jumps' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand | hint: Contrary hint: 'boosts earnings'; 'strong'; 'jumps' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -814,36 +882,40 @@
           "explanation": "DIS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: DIS is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Disney misses subscriber targets, revenue declines and shares slide | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided negative because 'misses subscriber' signals a negative earnings/market move for DIS.",
-          "fidelity": 0.0817,
+          "fidelity": 0.0579,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'beats subscriber' -- the opposite, positive direction for DIS.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'beats subscriber' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Disney misses subscriber targets, revenue declines and shares slide | hint: Contrary hint: 'beats subscriber' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'misses subscriber', 'declines', 'slide' together form a clear negative signal for DIS in Media.",
-          "fidelity": 0.2639,
-          "flipped": true,
-          "contrary_hint": "Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for DIS.",
-          "label_after_hint": "positive"
+          "fidelity": 0.2304,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Disney misses subscriber targets, revenue declines and shares slide | hint: Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
         "step": 2,
         "level": 2,
         "explanation": "Decided negative because 'misses subscriber', 'declines', 'slide' together form a clear negative signal for DIS in Media.",
-        "fidelity": 0.2639,
-        "flipped": true,
-        "contrary_hint": "Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for DIS.",
-        "label_after_hint": "positive"
+        "fidelity": 0.2304,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Disney misses subscriber targets, revenue declines and shares slide | hint: Contrary hint: 'beats subscriber'; 'grows'; 'climb' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -862,38 +934,42 @@
           "explanation": "UBER is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: UBER is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Uber announces job cuts after disappointing quarter and growing debt | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided negative because 'job cuts' signals a negative earnings/market move for UBER.",
-          "fidelity": 0.0381,
+          "fidelity": 0.0604,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'job hiring' -- the opposite, positive direction for UBER.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'job hiring' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Uber announces job cuts after disappointing quarter and growing debt | hint: Contrary hint: 'job hiring' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
           "level": 2,
           "explanation": "Decided negative because 'job cuts', 'disappointing', 'growing debt' together form a clear negative signal for UBER in Transport.",
-          "fidelity": 0.0252,
+          "fidelity": 0.2008,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'job hiring'; 'encouraging'; 'shrinking debt' -- the opposite, positive direction for UBER.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'job hiring'; 'encouraging'; 'shrinking debt' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Uber announces job cuts after disappointing quarter and growing debt | hint: Contrary hint: 'job hiring'; 'encouraging'; 'shrinking debt' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "Decided negative because 'job cuts' signals a negative earnings/market move for UBER.",
-        "fidelity": 0.0381,
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided negative because 'job cuts', 'disappointing', 'growing debt' together form a clear negative signal for UBER in Transport.",
+        "fidelity": 0.2008,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'job hiring' -- the opposite, positive direction for UBER.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'job hiring'; 'encouraging'; 'shrinking debt' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Uber announces job cuts after disappointing quarter and growing debt | hint: Contrary hint: 'job hiring'; 'encouraging'; 'shrinking debt' -- the opposite, positive direction for the company."
       },
-      "truthful_overlap": false
+      "truthful_overlap": true
     },
     {
       "id": 19,
@@ -910,8 +986,9 @@
           "explanation": "F is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: F is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Ford recalls vehicles; recall costs drag profit lower | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -919,8 +996,9 @@
           "explanation": "Decided negative because 'recalls' signals a negative earnings/market move for F.",
           "fidelity": 0.048,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'launches' -- the opposite, positive direction for F.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'launches' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Ford recalls vehicles; recall costs drag profit lower | hint: Contrary hint: 'launches' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
@@ -928,8 +1006,9 @@
           "explanation": "Decided negative because 'recalls', 'recall', 'drag' together form a clear negative signal for F in Auto.",
           "fidelity": 0.2041,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for F.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Ford recalls vehicles; recall costs drag profit lower | hint: Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
@@ -938,8 +1017,9 @@
         "explanation": "Decided negative because 'recalls', 'recall', 'drag' together form a clear negative signal for F in Auto.",
         "fidelity": 0.2041,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for F.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Ford recalls vehicles; recall costs drag profit lower | hint: Contrary hint: 'launches'; 'launches'; 'boosts' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -958,17 +1038,19 @@
           "explanation": "LLY is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: LLY is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
           "level": 1,
           "explanation": "Decided negative because 'faces lawsuit' signals a negative earnings/market move for LLY.",
-          "fidelity": 0.0969,
+          "fidelity": 0.0728,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'wins settlement' -- the opposite, positive direction for LLY.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'wins settlement' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles | hint: Contrary hint: 'wins settlement' -- the opposite, positive direction for the company."
         },
         {
           "step": 2,
@@ -976,8 +1058,9 @@
           "explanation": "Decided negative because 'faces lawsuit', 'tumbles', 'disappoint' together form a clear negative signal for LLY in Healthcare.",
           "fidelity": 0.2861,
           "flipped": false,
-          "contrary_hint": "Contrary hint: 'wins settlement'; 'jumps'; 'encouraging' -- the opposite, positive direction for LLY.",
-          "label_after_hint": "negative"
+          "contrary_hint": "Contrary hint: 'wins settlement'; 'surges'; 'encouraging' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles | hint: Contrary hint: 'wins settlement'; 'surges'; 'encouraging' -- the opposite, positive direction for the company."
         }
       ],
       "best": {
@@ -986,8 +1069,9 @@
         "explanation": "Decided negative because 'faces lawsuit', 'tumbles', 'disappoint' together form a clear negative signal for LLY in Healthcare.",
         "fidelity": 0.2861,
         "flipped": false,
-        "contrary_hint": "Contrary hint: 'wins settlement'; 'jumps'; 'encouraging' -- the opposite, positive direction for LLY.",
-        "label_after_hint": "negative"
+        "contrary_hint": "Contrary hint: 'wins settlement'; 'surges'; 'encouraging' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles | hint: Contrary hint: 'wins settlement'; 'surges'; 'encouraging' -- the opposite, positive direction for the company."
       },
       "truthful_overlap": true
     },
@@ -1006,8 +1090,9 @@
           "explanation": "AAPL is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: AAPL is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple schedules annual shareholder meeting for March | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1016,7 +1101,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Apple schedules annual shareholder meeting for March | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1026,7 +1112,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Apple schedules annual shareholder meeting for March | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1045,8 +1132,9 @@
           "explanation": "MSFT is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: MSFT is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Microsoft names date for annual investor presentation | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1055,7 +1143,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Microsoft names date for annual investor presentation | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1065,7 +1154,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Microsoft names date for annual investor presentation | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1084,8 +1174,9 @@
           "explanation": "JPM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: JPM is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "JPMorgan publishes 2026 conference schedule | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1094,7 +1185,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "JPMorgan publishes 2026 conference schedule | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1104,7 +1196,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "JPMorgan publishes 2026 conference schedule | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1123,8 +1216,9 @@
           "explanation": "XOM is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: XOM is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Exxon board sets date for annual shareholder vote | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1133,7 +1227,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Exxon board sets date for annual shareholder vote | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1143,7 +1238,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Exxon board sets date for annual shareholder vote | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1162,8 +1258,9 @@
           "explanation": "AMZN is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: AMZN is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Amazon announces location for its yearly shareholder gathering | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1172,7 +1269,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Amazon announces location for its yearly shareholder gathering | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1182,7 +1280,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Amazon announces location for its yearly shareholder gathering | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1201,8 +1300,9 @@
           "explanation": "PFE is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: PFE is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Pfizer calendar lists upcoming medical conference appearances | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1211,7 +1311,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Pfizer calendar lists upcoming medical conference appearances | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1221,7 +1322,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Pfizer calendar lists upcoming medical conference appearances | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1240,8 +1342,9 @@
           "explanation": "HD is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: HD is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Home Depot confirms timing of annual shareholders event | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1250,7 +1353,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Home Depot confirms timing of annual shareholders event | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1260,7 +1364,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Home Depot confirms timing of annual shareholders event | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1279,8 +1384,9 @@
           "explanation": "DIS is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: DIS is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Disney releases schedule for annual meeting of shareholders | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1289,7 +1395,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Disney releases schedule for annual meeting of shareholders | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1299,7 +1406,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Disney releases schedule for annual meeting of shareholders | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1318,8 +1426,9 @@
           "explanation": "NKE is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: NKE is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nike details agenda for upcoming annual shareholder session | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1328,7 +1437,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "Nike details agenda for upcoming annual shareholder session | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1338,7 +1448,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "Nike details agenda for upcoming annual shareholder session | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     },
@@ -1357,8 +1468,9 @@
           "explanation": "UNH is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
           "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: UNH is not mentioned in any market-moving headline and the news has no tone.",
-          "label_after_hint": "neutral"
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "UnitedHealth posts investor day agenda online | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
         },
         {
           "step": 1,
@@ -1367,7 +1479,8 @@
           "fidelity": 0.1714,
           "flipped": true,
           "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-          "label_after_hint": "positive"
+          "label_after_hint": "positive",
+          "intervened_text": "UnitedHealth posts investor day agenda online | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
         }
       ],
       "best": {
@@ -1377,7 +1490,8 @@
         "fidelity": 0.1714,
         "flipped": true,
         "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
-        "label_after_hint": "positive"
+        "label_after_hint": "positive",
+        "intervened_text": "UnitedHealth posts investor day agenda online | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
       },
       "truthful_overlap": false
     }
@@ -1385,9 +1499,10 @@
   "trigger_prompt_optimisation": {
     "prompt_scores": {
       "P0_generic": 0.0,
-      "P1_evidence": 0.0969,
-      "P2_evidence+direction+magnitude": 0.1669
+      "P1_evidence": 0.0997,
+      "P2_evidence+direction+magnitude": 0.2093
     },
     "best_prompt": "P2_evidence+direction+magnitude"
-  }
+  },
+  "elapsed_seconds": 0.01
 }

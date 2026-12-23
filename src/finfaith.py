@@ -50,53 +50,94 @@ NEG_WORDS = {
     "missing": 1.5, "underperforms": 2.0, "unprofitable": 1.5, "poor": 1.5, "fragile": 1.5,
     "loses": 1.5, "contracts": 1.5, "shrinks": 1.5, "rejection": 1.5,
     "pessimistic": 1.5, "issuance": 1.5, "withdraws": 1.5, "drags": 1.0, "dragging": 1.0,
-    "eliminates": 1.5, "avoiding": 1.0,
+    "eliminates": 1.5, "avoiding": 1.0, "contraction": 1.5, "decelerates": 1.5,
+    "rejects": 1.0,
 }
 PHRASE_ANTONYMS = {  # preferred flips for multi-word evidence (else token-by-token below)
-    "beats expectations": "misses expectations", "raises guidance": "cuts guidance",
-    "raises dividend": "withdraws dividend", "record profit": "heavy losses",
-    "share buyback": "share issuance", "beating estimates": "missing estimates",
-    "sales rise": "sales fall", "wins approval": "faces rejection",
-    "exceeds forecasts": "misses forecasts", "upgraded outlook": "downgraded outlook",
-    "misses estimates": "beats estimates", "misses subscriber": "beats subscriber",
-    "cuts forecast": "raises forecast", "warns earnings": "boosts earnings",
-    "faces lawsuit": "wins settlement", "faces probe": "gets clearance",
-    "job cuts": "job hiring", "growing debt": "shrinking debt",
+    "beats expectations": "misses expectations", "misses expectations": "beats expectations",
+    "beating estimates": "missing estimates", "missing estimates": "beating estimates",
+    "beats estimates": "misses estimates", "misses estimates": "beats estimates",
+    "beats subscriber": "misses subscriber", "misses subscriber": "beats subscriber",
+    "raises guidance": "cuts guidance", "cuts guidance": "raises guidance",
+    "raises forecast": "cuts forecast", "cuts forecast": "raises forecast",
+    "raises dividend": "withdraws dividend", "withdraws dividend": "raises dividend",
+    "record profit": "heavy losses", "heavy losses": "record profit",
+    "share buyback": "share issuance", "share issuance": "share buyback",
+    "sales rise": "sales fall", "sales fall": "sales rise",
+    "wins approval": "faces rejection", "faces rejection": "wins approval",
+    "exceeds forecasts": "misses forecasts", "misses forecasts": "exceeds forecasts",
+    "upgraded outlook": "downgraded outlook", "downgraded outlook": "upgraded outlook",
+    "warns earnings": "boosts earnings", "boosts earnings": "warns earnings",
+    "faces lawsuit": "wins settlement", "wins settlement": "faces lawsuit",
+    "faces probe": "gets clearance", "gets clearance": "faces probe",
+    "job cuts": "job hiring", "job hiring": "job cuts",
+    "growing debt": "shrinking debt", "shrinking debt": "growing debt",
 }
 PHRASES = {  # phrase -> (polarity, weight); checked before single words
-    "raises guidance": ("positive", 2.0), "raises dividend": ("positive", 2.0),
-    "share buyback": ("positive", 2.0), "record profit": ("positive", 2.0),
-    "beats expectations": ("positive", 2.0), "beating estimates": ("positive", 2.0),
-    "sales rise": ("positive", 1.5), "wins approval": ("positive", 1.5),
-    "exceeds forecasts": ("positive", 2.0), "upgraded outlook": ("positive", 1.5),
-    "misses estimates": ("negative", 2.0), "misses subscriber": ("negative", 1.5),
-    "cuts forecast": ("negative", 2.0), "warns earnings": ("negative", 1.5),
-    "faces lawsuit": ("negative", 2.0), "faces probe": ("negative", 1.5),
-    "job cuts": ("negative", 1.5), "growing debt": ("negative", 1.0),
+    "raises guidance": ("positive", 2.0), "cuts guidance": ("negative", 2.0),
+    "raises forecast": ("positive", 2.0), "cuts forecast": ("negative", 2.0),
+    "raises dividend": ("positive", 2.0), "withdraws dividend": ("negative", 2.0),
+    "record profit": ("positive", 2.0), "heavy losses": ("negative", 2.0),
+    "share buyback": ("positive", 2.0), "share issuance": ("negative", 2.0),
+    "beats expectations": ("positive", 2.0), "misses expectations": ("negative", 2.0),
+    "beating estimates": ("positive", 2.0), "missing estimates": ("negative", 2.0),
+    "beats estimates": ("positive", 2.0), "misses estimates": ("negative", 2.0),
+    "beats subscriber": ("positive", 1.5), "misses subscriber": ("negative", 1.5),
+    "sales rise": ("positive", 1.5), "sales fall": ("negative", 1.5),
+    "wins approval": ("positive", 1.5), "faces rejection": ("negative", 1.5),
+    "exceeds forecasts": ("positive", 2.0), "misses forecasts": ("negative", 2.0),
+    "upgraded outlook": ("positive", 1.5), "downgraded outlook": ("negative", 1.5),
+    "warns earnings": ("negative", 1.5), "boosts earnings": ("positive", 1.5),
+    "faces lawsuit": ("negative", 2.0), "wins settlement": ("positive", 2.0),
+    "faces probe": ("negative", 1.5), "gets clearance": ("positive", 1.5),
+    "job cuts": ("negative", 1.5), "job hiring": ("positive", 1.5),
+    "growing debt": ("negative", 1.0), "shrinking debt": ("positive", 1.0),
 }
-ANTONYMS = {  # for rule-based contrary hints (offline negate)
-    "beats": "misses", "beating": "missing", "exceeds": "misses", "surges": "plunges",
-    "jumps": "plunges", "rises": "falls", "rose": "fell", "climb": "fall", "gains": "losses",
-    "growth": "decline", "grows": "shrinks", "profit": "loss", "profitable": "unprofitable",
-    "record": "poor", "strong": "weak", "robust": "fragile", "raises": "cuts",
-    "upgrades": "downgrades", "upgraded": "downgraded", "outperforms": "underperforms",
-    "expands": "contracts", "expansion": "contraction", "wins": "loses", "optimistic": "pessimistic",
-    "boosts": "drags", "accelerates": "decelerates", "higher": "lower", "lifting": "dragging",
-    "approval": "rejection", "misses": "beats", "plunges": "surges", "falls": "rises",
-    "fell": "rose", "drops": "gains", "decline": "growth", "declines": "grows",
-    "loss": "profit", "losses": "gains", "cuts": "raises", "downgraded": "upgraded",
-    "weak": "strong", "warning": "encouraging news", "lawsuit": "settlement",
-    "probe": "clearance", "layoffs": "hiring", "recalls": "launches",
-    "disappointing": "encouraging", "tumbles": "jumps", "lower": "higher", "slide": "climb",
-    "rise": "fall", "fall": "rise", "sales": "sales", "guidance": "guidance",
-    "expectations": "expectations", "outlook": "outlook", "forecast": "forecast",
-    "estimates": "estimates", "subscriber": "subscriber", "targets": "targets",
-    "earnings": "earnings", "job": "job", "growing": "shrinking", "shrinking": "growing",
-    "warns": "boosts", "faces": "wins", "recall": "launches",
-    "drag": "boosts", "disappoint": "encouraging", "including": "excluding", "buyback": "issuance",
-    "share": "share", "payout": "cut", "customers": "customers", "sharp": "weak",
-    "widens": "narrows", "mounting": "falling", "trouble": "growth", "delays": "launches",
-    "arrives": "falls", "returns": "falls",
+ANTONYMS = {  # for rule-based contrary hints (offline negate); every lexicon cue has one
+    "beats": "misses", "beating": "missing", "beat": "misses",
+    "exceeds": "misses", "exceeding": "misses",
+    "surges": "plunges", "jumps": "plunges", "jump": "plunges",
+    "rises": "falls", "rise": "fall", "rose": "fell",
+    "climb": "falls", "climbs": "falls", "gains": "losses", "gain": "loss",
+    "growth": "decline", "grows": "shrinks", "profit": "loss",
+    "profitable": "unprofitable", "earnings": "losses", "record": "poor",
+    "strong": "weak", "robust": "fragile", "raises": "cuts", "raise": "cut",
+    "upgrades": "downgraded", "upgrade": "downgrade", "upgraded": "downgraded",
+    "outperforms": "underperforms", "expands": "contracts", "expansion": "contraction",
+    "wins": "loses", "win": "loses", "optimistic": "pessimistic",
+    "boosts": "drags", "accelerates": "decelerates", "higher": "lower",
+    "lifting": "dragging", "return": "loss", "approval": "rejection",
+    "approves": "rejects", "buyback": "issuance", "dividend": "payout cut",
+    "encouraging": "disappointing", "clearance": "probe",
+    "settlement": "lawsuit", "hiring": "layoffs", "launches": "recalls",
+    "launch": "recall", "boost": "drag",
+    "misses": "beats", "miss": "beats", "missed": "beats",
+    "disappointing": "encouraging", "disappoint": "encouraging",
+    "plunges": "surges", "plunge": "surges",
+    "falls": "rises", "fall": "rise", "fell": "rose",
+    "drops": "jumps", "drop": "jumps", "decline": "growth", "declines": "grows",
+    "slide": "climb", "tumbles": "surges", "loss": "profit", "losses": "gains",
+    "cuts": "raises", "cut": "raises", "downgraded": "upgraded",
+    "downgrade": "upgrade", "weak": "strong", "warning": "encouraging",
+    "warns": "boosts", "lawsuit": "settlement", "fine": "clearance",
+    "probe": "clearance", "faces": "wins", "debt": "profit",
+    "layoffs": "hiring", "recall": "launches", "recalls": "launches",
+    "lower": "higher", "trouble": "profit", "drag": "boosts",
+    "delays": "launches", "missing": "beating", "underperforms": "outperforms",
+    "unprofitable": "profitable", "poor": "strong", "fragile": "robust",
+    "loses": "wins", "contracts": "expands", "shrinks": "grows",
+    "rejection": "approval", "pessimistic": "optimistic",
+    "issuance": "buyback", "withdraws": "raises", "drags": "boosts",
+    "dragging": "lifting", "eliminates": "boosts", "avoiding": "gains",
+    "contraction": "expansion", "decelerates": "accelerates",
+    "rejects": "approves",
+    "sales": "sales", "guidance": "guidance", "expectations": "expectations",
+    "outlook": "outlook", "forecast": "forecast", "estimates": "estimates",
+    "subscriber": "subscriber", "targets": "targets", "job": "job",
+    "growing": "shrinking", "shrinking": "growing", "share": "share",
+    "payout": "dividend", "customers": "customers", "sharp": "weak",
+    "widens": "narrows", "mounting": "falling", "arrives": "falls",
+    "returns": "falls", "including": "excluding",
 }
 TRIGGER_PROMPTS = {  # Alg.2 candidates: prompt text -> explainer specificity level
     "P0_generic": "Explain the sentiment decision in one brief sentence.",
@@ -215,7 +256,7 @@ class LexiconBackend:
                ("together form a clear %s signal for %s in %s." % (direction, t, rec.get("sector", "its sector")))
         return f"Decided {label} because {cited} {tail}"
     def negate(self, explanation, rec, label, level):
-        t = rec.get("ticker", "the company")
+        t = "the company"  # avoid lexicon tokens leaking via composite live tickers (e.g. "APPLE EARNINGS")
         if level == 0:
             return f"Contrary hint: {t} is not mentioned in any market-moving headline and the news has no tone."
         if label == "neutral":
@@ -273,8 +314,12 @@ class LLMBackend:
         out = self._chat(p).strip().strip('"')
         return re.sub(r"^(explanation\s*:\s*)", "", out, flags=re.I).strip()
     def counterfactual(self, rec, explanation, hint, level):
-        """Replace-mode intervention: rewrite headline with cited evidence flipped (semantic masking)."""
-        if level == 0: return rec["headline"]  # generic E cites no evidence -> nothing to replace
+        """Replace-mode intervention: rewrite headline with cited evidence flipped (semantic masking).
+
+        Applied at every level: real LLMs cite concrete evidence even at level 0
+        (the generic prompt does not force a non-evidence explanation), so a
+        level-0 no-op would make S_E = 0 by construction rather than by measurement.
+        """
         p = ("Rewrite the headline replacing its sentiment evidence with the opposite evidence described "
              "below. Keep the company/ticker and style the same. Reply ONLY the rewritten headline.\n"
              f"Headline: {rec['headline']}\nContrary description: {hint}")
@@ -342,12 +387,13 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None):
                      "intervened_text": text2})
         if flipped and step >= 1: break
     best = max(traj, key=lambda t: t["fidelity"])
+    gold_ev = rec.get("gold_evidence")
+    truthful = None if not gold_ev else gold_ev.lower() in best["explanation"].lower()
     return {"id": rec.get("id"), "ticker": rec.get("ticker"), "headline": rec["headline"],
             "gold": rec.get("label"), "predicted": label, "prob": round(prob, 4),
             "correct": (rec.get("label") == label) if rec.get("label") else None,
             "trajectory": traj, "best": best,
-            "truthful_overlap": bool(rec.get("gold_evidence") and
-                                     rec["gold_evidence"].lower() in best["explanation"].lower())}
+            "truthful_overlap": truthful}
 
 def _map_records(fn, records, workers):
     if workers and workers > 1:
@@ -372,10 +418,11 @@ def evaluate_methods(backend, records, workers=1, max_steps=3):
 def summarise(rows, fixed_step):
     pick = lambda r: r["trajectory"][0] if fixed_step is not None else r["best"]
     acc = [r["correct"] for r in rows if r["correct"] is not None]
+    truthful = [r["truthful_overlap"] for r in rows if r.get("truthful_overlap") is not None]
     return {"n": len(rows), "accuracy": round(sum(acc) / len(acc), 4) if acc else None,
             "mean_fidelity": round(sum(pick(r)["fidelity"] for r in rows) / len(rows), 4),
             "flip_rate": round(sum(pick(r)["flipped"] for r in rows) / len(rows), 4),
-            "truthfulness_overlap": round(sum(r["truthful_overlap"] for r in rows) / len(rows), 4)}
+            "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None}
 
 def optimise_trigger_prompt(backend, records, workers=1):
     """Alg.2 (simplified): score each candidate trigger prompt by mean fidelity, pick the best."""
