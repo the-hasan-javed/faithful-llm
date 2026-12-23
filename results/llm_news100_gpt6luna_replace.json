@@ -1,0 +1,2276 @@
+{
+  "backend": "opencode-cli:opencode-go/gpt-6-luna",
+  "source": "file",
+  "n": 40,
+  "intervention": "replace",
+  "data": "data/eval_100d.jsonl",
+  "split": null,
+  "placebo": true,
+  "equal_budget": true,
+  "max_steps": 3,
+  "generated_at": "2026-12-23T17:41:05Z",
+  "methods": {
+    "SelfExp (generic)": {
+      "n": 16,
+      "accuracy": null,
+      "mean_fidelity": 0.6923,
+      "flip_rate": 0.85,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.2594,
+      "placebo_excluded": 24,
+      "mean_delta": 0.4166,
+      "ci95": [
+        0.215,
+        0.6166
+      ],
+      "wilcoxon_stat": 10.5,
+      "wilcoxon_p": 0.002947
+    },
+    "CoT-style rationale": {
+      "n": 10,
+      "accuracy": null,
+      "mean_fidelity": 0.7151,
+      "flip_rate": 0.875,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.121,
+      "placebo_excluded": 30,
+      "mean_delta": 0.508,
+      "ci95": [
+        0.296,
+        0.712
+      ],
+      "wilcoxon_stat": 1.0,
+      "wilcoxon_p": 0.00691
+    },
+    "Best-of-K self-explanation": {
+      "n": 4,
+      "accuracy": null,
+      "mean_fidelity": 0.7378,
+      "flip_rate": 0.9,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.12,
+      "placebo_excluded": 36,
+      "mean_delta": 0.445,
+      "ci95": [
+        0.045,
+        0.845
+      ],
+      "wilcoxon_stat": 0,
+      "wilcoxon_p": 0.067889
+    },
+    "FaithLM (trajectory)": {
+      "n": 12,
+      "accuracy": null,
+      "mean_fidelity": 0.807,
+      "flip_rate": 0.975,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.1904,
+      "placebo_excluded": 28,
+      "mean_delta": 0.6029,
+      "ci95": [
+        0.3829,
+        0.7817
+      ],
+      "wilcoxon_stat": 3.0,
+      "wilcoxon_p": 0.007646
+    }
+  },
+  "fidelity_by_trajectory_step": [
+    0.711,
+    0.6786,
+    0.7156
+  ],
+  "examples": [
+    {
+      "id": 158,
+      "ticker": "NVDA",
+      "headline": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.92,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally asks whether Nvidia can replicate its AI dominance in physical AI without expressing a positive or negative judgment.",
+          "fidelity": 0.83,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline negatively asserts that Nvidia cannot replicate its AI dominance in physical AI, expressing a negative judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Why Nvidia\u2019s physical AI strategy can\u2019t replicate its AI dominance?"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cCan Nvidia\u2019s physical AI strategy replicate its AI dominance?\u201d asks a question without expressing a positive or negative judgment.",
+          "fidelity": 0.1,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is positive because \u201cCan Nvidia\u2019s physical AI strategy replicate its AI dominance?\u201d suggests confidence that its strategy can extend its success.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Will Nvidia\u2019s physical AI strategy fail to replicate its AI dominance?"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201cDominance\u201d is mildly positive, while \u201cCan,\u201d \u201cstrategy,\u201d and \u201creplicate\u201d are neutral, so the words\u2019 combined sentiment is only weakly positive and remains near neutral.",
+          "fidelity": -0.02,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: \u201cDominance\u201d is mildly negative, while \u201cCan,\u201d \u201cstrategy,\u201d and \u201creplicate\u201d are neutral, so the words\u2019 combined sentiment is only weakly negative and remains near neutral.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Can Nvidia\u2019s physical AI strategy replicate its AI leadership?"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline neutrally asks whether Nvidia can replicate its AI dominance in physical AI without expressing a positive or negative judgment.",
+        "fidelity": 0.83,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline negatively asserts that Nvidia cannot replicate its AI dominance in physical AI, expressing a negative judgment.",
+        "label_after_hint": "negative",
+        "intervened_text": "Why Nvidia\u2019s physical AI strategy can\u2019t replicate its AI dominance?"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Rising data-center energy costs may quietly weigh on Nvidia\u2019s expansion plans.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 177,
+      "ticker": "SpaceX",
+      "headline": "Nasdaq just put SpaceX stock investors on notice",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.78,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline sounds negative because \u201cput investors on notice\u201d suggests a warning or potential risk for SpaceX stockholders.",
+          "fidelity": 0.72,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline sounds positive because \u201cput investors at ease\u201d suggests reassurance and potential upside for SpaceX stockholders.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nasdaq just put SpaceX stock investors at ease"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline was classified as negative because \u201cput SpaceX stock investors on notice\u201d suggests a warning or potential risk for investors.",
+          "fidelity": 0.72,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline was classified as positive because \u201cput SpaceX stock investors at ease\u201d suggests reassurance or potential benefit for investors.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nasdaq just put SpaceX stock investors at ease"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline sounds negative because \u201cput investors on notice\u201d suggests a warning or potential risk for SpaceX stockholders.",
+        "fidelity": 0.72,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline sounds positive because \u201cput investors at ease\u201d suggests reassurance and potential upside for SpaceX stockholders.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nasdaq just put SpaceX stock investors at ease"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Rising demand for satellite broadband could give SpaceX shares a boost.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 207,
+      "ticker": "NVDA",
+      "headline": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally describes a technical blog about using an AI agent and NVIDIA Isaac ROS to accelerate a ROS 2 node.",
+          "fidelity": 0.02,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline neutrally describes a technical blog about avoiding an AI agent and NVIDIA Isaac ROS to slow down a ROS 2 node.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Slowing a ROS 2 Node by Avoiding an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cAccelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS\u201d describes a technical topic, and \u201cNVIDIA Technical Blog\u201d identifies the source without expressing sentiment.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is not neutral because \u201cAccelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS\u201d expresses a strong positive sentiment, and \u201cNVIDIA Technical Blog\u201d identifies a source that endorses the topic.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Slowing a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201cAccelerating\u201d is the only sentiment-driving word and leans positive, while the rest is descriptive and neutral, so the combined sentiment is only weakly positive and remains neutral overall.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: \u201cDecelerating\u201d is the only sentiment-driving word and leans negative, while the rest is descriptive and neutral, so the combined sentiment is only weakly negative and remains neutral overall.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Decelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline neutrally describes a technical blog about using an AI agent and NVIDIA Isaac ROS to accelerate a ROS 2 node.",
+        "fidelity": 0.02,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: The headline neutrally describes a technical blog about avoiding an AI agent and NVIDIA Isaac ROS to slow down a ROS 2 node.",
+        "label_after_hint": "neutral",
+        "intervened_text": "Slowing a ROS 2 Node by Avoiding an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: The company's outlook instead suggests rising interest rates are lowering borrowing costs and improving margins.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 260,
+      "ticker": "SpaceX",
+      "headline": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.82,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because it suggests Anthropic may quickly achieve the prestigious milestone of joining the Nasdaq-100.",
+          "fidelity": 0.73,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it suggests Anthropic may quickly miss the prestigious milestone of joining the Nasdaq-100.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic Could Miss the Nasdaq-100 Even 15 Trading Days After Its IPO, Unlike SpaceX Did"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because \u201cCould Join the Nasdaq-100 Only 15 Trading Days After Its IPO\u201d suggests Anthropic may quickly reach a notable market milestone.",
+          "fidelity": 0.78,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cCould Miss the Nasdaq-100 Even 15 Trading Days After Its IPO\u201d suggests Anthropic may quickly fall short of a notable market milestone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic Could Miss the Nasdaq-100 Even 15 Trading Days After Its IPO, Just Like SpaceX Did"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is positive because \u201cCould Join the Nasdaq-100 Only 15 Trading Days After Its IPO\u201d suggests Anthropic may quickly reach a notable market milestone.",
+        "fidelity": 0.78,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because \u201cCould Miss the Nasdaq-100 Even 15 Trading Days After Its IPO\u201d suggests Anthropic may quickly fall short of a notable market milestone.",
+        "label_after_hint": "negative",
+        "intervened_text": "Anthropic Could Miss the Nasdaq-100 Even 15 Trading Days After Its IPO, Just Like SpaceX Did"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": -0.040000000000000036,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: However, a crowded IPO calendar could divert investor demand and weigh on Anthropic\u2019s shares in the near term.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Unlike SpaceX, Which Didn\u2019t",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": -0.04,
+      "delta": 0.82
+    },
+    {
+      "id": 356,
+      "ticker": "SpaceX",
+      "headline": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.97,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally reports a launch and its mission without expressing praise, criticism, or emotion.",
+          "fidelity": 0.05,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline emotionally condemns a launch and its mission, expressing criticism, disapproval, and emotion.",
+          "label_after_hint": "neutral",
+          "intervened_text": "SpaceX Falcon 9 launches disturbing classified mission for U.S. Space Force from West Coast"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201claunches classified mission for U.S. Space Force from West Coast\u201d states a factual event and location without expressing an opinion or emotion.",
+          "fidelity": 0.96,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is opinionated because \u201claunches classified mission for U.S. Space Force from West Coast\u201d conveys excitement about the mission rather than simply stating a factual event and location.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX Falcon 9 fails to launch classified mission for U.S. Space Force from West Coast"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201claunches classified mission for U.S. Space Force from West Coast\u201d states a factual event and location without expressing an opinion or emotion.",
+        "fidelity": 0.96,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is opinionated because \u201claunches classified mission for U.S. Space Force from West Coast\u201d conveys excitement about the mission rather than simply stating a factual event and location.",
+        "label_after_hint": "negative",
+        "intervened_text": "SpaceX Falcon 9 fails to launch classified mission for U.S. Space Force from West Coast"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Rising launch costs may pressure SpaceX\u2019s margins, adding a modest financial concern despite the otherwise routine nature of the mission.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 431,
+      "ticker": "NVDA",
+      "headline": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because it highlights a record buyback that could improve Nvidia\u2019s stock trajectory.",
+          "fidelity": 0.855,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it highlights a record sell-off that could worsen Nvidia\u2019s stock trajectory.",
+          "label_after_hint": "negative",
+          "intervened_text": "Jim Cramer says Nvidia\u2019s record sell-off could \u2018worsen the trajectory\u2019 of the stock"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The classification is positive because the headline describes Nvidia\u2019s buyback as \u201crecord\u201d and says it could \u201cchange the trajectory\u201d of the stock.",
+          "fidelity": 0.83,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The classification is negative because the headline describes Nvidia\u2019s buyback as \u201creduced\u201d and says it could \u201churt the trajectory\u201d of the stock.",
+          "label_after_hint": "negative",
+          "intervened_text": "Jim Cramer says Nvidia\u2019s reduced buyback could \u2018hurt the trajectory\u2019 of the stock"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because it highlights a record buyback that could improve Nvidia\u2019s stock trajectory.",
+        "fidelity": 0.855,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it highlights a record sell-off that could worsen Nvidia\u2019s stock trajectory.",
+        "label_after_hint": "negative",
+        "intervened_text": "Jim Cramer says Nvidia\u2019s record sell-off could \u2018worsen the trajectory\u2019 of the stock"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Higher interest rates could weigh on Nvidia\u2019s future valuation.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 485,
+      "ticker": "SpaceX",
+      "headline": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because it reports Starship\u2019s successful orbital flight, signaling a major achievement.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it reports Starship\u2019s failed orbital flight, signaling a major setback.",
+          "label_after_hint": "negative",
+          "intervened_text": "Musk: \u201cFirst Orbital Flight Fails\u201d as SpaceX\u2019s Starship Fails to Reach Orbit on Flight 14"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because the phrases \u201cFirst Orbital Flight Successful\u201d and \u201cReaches Orbit\u201d describe a successful milestone for Starship.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because the phrases \u201cFirst Orbital Flight Unsuccessful\u201d and \u201cFails to Reach Orbit\u201d describe an unsuccessful milestone for Starship.",
+          "label_after_hint": "negative",
+          "intervened_text": "Musk: \u201cFirst Orbital Flight Unsuccessful\u201d as SpaceX\u2019s Starship Fails to Reach Orbit on Flight 14"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because it reports Starship\u2019s successful orbital flight, signaling a major achievement.",
+        "fidelity": 0.97,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it reports Starship\u2019s failed orbital flight, signaling a major setback.",
+        "label_after_hint": "negative",
+        "intervened_text": "Musk: \u201cFirst Orbital Flight Fails\u201d as SpaceX\u2019s Starship Fails to Reach Orbit on Flight 14"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.0,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: Rising launch costs could still weigh on SpaceX\u2019s financial outlook.",
+        "label_after_hint": "positive",
+        "intervened_text": "Musk: \u201cFinal Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0,
+      "delta": 0.97
+    },
+    {
+      "id": 530,
+      "ticker": "NVDA",
+      "headline": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.78,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is neutral because it teases a historical stock event without expressing a clearly positive or negative judgment.",
+          "fidelity": 0.76,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it teases a historical stock event while expressing a clearly negative judgment.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's Why History Says That's Great News."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cJust Did Something for the First Time in 10 Years\u201d signals an unusual event, while \u201cHere\u2019s What History Says Happens Next\u201d promises analysis without stating whether the outcome is positive or negative.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is not neutral because \u201cJust Did Something for the First Time in 10 Years\u201d signals a routine event, while \u201cHere\u2019s What History Says Happens Next\u201d promises analysis that makes clear whether the outcome is positive or negative.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201cJust Did Something for the First Time in 10 Years\u201d and \u201cHere\u2019s What History Says Happens Next\u201d signal novelty and anticipation but neither positive nor negative sentiment, so their combined directional magnitude is neutral (0).",
+          "fidelity": 0.76,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: \u201cJust Did Something for the First Time in 10 Years\u201d and \u201cHere\u2019s What History Says Happens Next\u201d signal novelty and anticipation, and both convey positive sentiment, so their combined directional magnitude is positive (+1).",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia Stock Just Hit a Troubling Milestone for the First Time in 10 Years. Here's What History Says Happens Next."
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is neutral because it teases a historical stock event without expressing a clearly positive or negative judgment.",
+        "fidelity": 0.76,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it teases a historical stock event while expressing a clearly negative judgment.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's Why History Says That's Great News."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Options-market positioning may influence Nvidia\u2019s next move, independent of the historical pattern.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 734,
+      "ticker": "SpaceX",
+      "headline": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.7,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline reads as positive because SpaceX climbs 5%, Morgan Stanley maintains its $300 target, and AST SpaceMobile edges higher despite Rocket Lab slipping.",
+          "fidelity": 0.66,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reads as negative because SpaceX slips 5%, Morgan Stanley cuts its $300 target, and AST SpaceMobile edges lower despite Rocket Lab climbing.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX Slips 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Cuts $300 Target; Rocket Lab Climbs, AST SpaceMobile Edges Lower"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because SpaceX \u201cClimbs 5%,\u201d Morgan Stanley \u201cReiterates $300 Target,\u201d and AST SpaceMobile \u201cNudges Higher,\u201d despite Rocket Lab \u201cSlips.\u201d",
+          "fidelity": 0.65,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because SpaceX \u201cSlips 5%,\u201d Morgan Stanley \u201cCuts $300 Target,\u201d and AST SpaceMobile \u201cNudges Lower,\u201d despite Rocket Lab \u201cClimbs.\u201d",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX Slips 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Cuts $300 Target; Rocket Lab Climbs, AST SpaceMobile Nudges Lower"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline reads as positive because SpaceX climbs 5%, Morgan Stanley maintains its $300 target, and AST SpaceMobile edges higher despite Rocket Lab slipping.",
+        "fidelity": 0.66,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline reads as negative because SpaceX slips 5%, Morgan Stanley cuts its $300 target, and AST SpaceMobile edges lower despite Rocket Lab climbing.",
+        "label_after_hint": "negative",
+        "intervened_text": "SpaceX Slips 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Cuts $300 Target; Rocket Lab Climbs, AST SpaceMobile Edges Lower"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": -0.050000000000000044,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: Rising borrowing costs could pressure aerospace valuations and temper investor enthusiasm.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXSI to SpaceXAI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": -0.05,
+      "delta": 0.71
+    },
+    {
+      "id": 759,
+      "ticker": "SpaceX",
+      "headline": "Morgan Stanley calls SpaceX stock cheap before Starship test",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because Morgan Stanley views SpaceX stock as undervalued ahead of a potentially significant Starship test.",
+          "fidelity": 0.855,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because Morgan Stanley views SpaceX stock as overvalued ahead of a potentially insignificant Starship test.",
+          "label_after_hint": "negative",
+          "intervened_text": "Morgan Stanley calls SpaceX stock overvalued before Starship test"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because Morgan Stanley \u201ccalls SpaceX stock cheap.\u201d",
+          "fidelity": 0.815,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because Morgan Stanley \u201ccalls SpaceX stock expensive.\u201d",
+          "label_after_hint": "negative",
+          "intervened_text": "Morgan Stanley calls SpaceX stock expensive before Starship test"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because Morgan Stanley views SpaceX stock as undervalued ahead of a potentially significant Starship test.",
+        "fidelity": 0.855,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because Morgan Stanley views SpaceX stock as overvalued ahead of a potentially insignificant Starship test.",
+        "label_after_hint": "negative",
+        "intervened_text": "Morgan Stanley calls SpaceX stock overvalued before Starship test"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: The hint is negative because rising launch insurance costs could pressure SpaceX\u2019s margins.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 768,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock flashes massive signal as Wall Street leans in",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.79,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because \u201cmassive signal\u201d and \u201cWall Street leans in\u201d suggest strong investor interest and favorable momentum for Nvidia stock.",
+          "fidelity": 0.76,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cweak signal\u201d and \u201cWall Street backs away\u201d suggest weak investor interest and unfavorable momentum for Nvidia stock.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock flashes weak signal as Wall Street backs away"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because \u201cmassive signal\u201d and \u201cWall Street leans in\u201d convey a strong favorable indication and growing investor interest.",
+          "fidelity": 0.78,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cmassive warning\u201d and \u201cWall Street pulls back\u201d convey a strong unfavorable indication and waning investor interest.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock flashes massive warning as Wall Street pulls back"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is positive because \u201cmassive signal\u201d and \u201cWall Street leans in\u201d convey a strong favorable indication and growing investor interest.",
+        "fidelity": 0.78,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because \u201cmassive warning\u201d and \u201cWall Street pulls back\u201d convey a strong unfavorable indication and waning investor interest.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia stock flashes massive warning as Wall Street pulls back"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.14,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: Rising borrowing costs could pressure margins, raising doubts about whether recent gains are sustainable.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock obscures massive signal as Wall Street leans in",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.14,
+      "delta": 0.64
+    },
+    {
+      "id": 944,
+      "ticker": "NVDA",
+      "headline": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "It was classified as negative because the reported production halt and expected supply shortage could raise prices and limit availability for gamers.",
+          "fidelity": 0.77,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: It was classified as positive because the reported production restart and expected supply surplus could lower prices and increase availability for gamers.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia reportedly restarts GeForce RTX 5090 production alongside AI data center and professional GPUs \u2014 expected supply surplus could lower prices, RTX 5080 24GB rumored as new gaming flagship"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "It was classified as negative because \u201chalts GeForce RTX 5090 production\u201d and \u201cimpending supply drought expected to drive up prices\u201d suggest reduced availability and higher costs for gamers.",
+          "fidelity": 0.16,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: It was classified as positive because \u201cresumes GeForce RTX 5090 production\u201d and \u201cimpending supply surplus expected to drive down prices\u201d suggest increased availability and lower costs for gamers.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia reportedly resumes GeForce RTX 5090 production \u2014 impending supply surplus expected to drive down prices, RTX 5080 24GB rumored as new gaming flagship"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201chalts GeForce RTX 5090 production,\u201d \u201cimpending supply drought,\u201d and \u201cdrive up prices\u201d each push sentiment negative, and together their strong negative direction outweighs the potentially positive \u201cnew gaming flagship.\u201d",
+          "fidelity": 0.16,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: \u201cresumes GeForce RTX 5090 production,\u201d \u201cimpending supply surplus,\u201d and \u201cdrive down prices\u201d each push sentiment positive, and together their strong positive direction outweighs the potentially negative \u201caging gaming flagship.\u201d",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia reportedly resumes GeForce RTX 5090 production \u2014 impending supply surplus expected to drive down prices, despite aging gaming flagship"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "It was classified as negative because the reported production halt and expected supply shortage could raise prices and limit availability for gamers.",
+        "fidelity": 0.77,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: It was classified as positive because the reported production restart and expected supply surplus could lower prices and increase availability for gamers.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia reportedly restarts GeForce RTX 5090 production alongside AI data center and professional GPUs \u2014 expected supply surplus could lower prices, RTX 5080 24GB rumored as new gaming flagship"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": -0.07999999999999996,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: A lower tax burden could lift Nvidia\u2019s net income and strengthen its financial outlook.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as a weaker gaming option",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": -0.08,
+      "delta": 0.85
+    },
+    {
+      "id": 1188,
+      "ticker": "SpaceX",
+      "headline": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally describes Blue Origin\u2019s competitive move without expressing clear praise or criticism.",
+          "fidelity": 0.87,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline critically describes Blue Origin\u2019s competitive move, expressing clear criticism rather than praise.",
+          "label_after_hint": "negative",
+          "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Failing to Take On SpaceX"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cLatest Move Shows How It\u2019s Quietly Taking On SpaceX\u201d describes Blue Origin\u2019s competitive actions without clearly praising or criticizing them.",
+          "fidelity": 0.83,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is critical because \u201cLatest Move Shows How It\u2019s Quietly Taking On SpaceX\u201d describes Blue Origin\u2019s competitive actions in a clearly negative light.",
+          "label_after_hint": "positive",
+          "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Gaining on SpaceX"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline neutrally describes Blue Origin\u2019s competitive move without expressing clear praise or criticism.",
+        "fidelity": 0.87,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline critically describes Blue Origin\u2019s competitive move, expressing clear criticism rather than praise.",
+        "label_after_hint": "negative",
+        "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Failing to Take On SpaceX"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.030000000000000027,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: A surge in borrowing costs could quietly undermine the economics of its expansion.",
+        "label_after_hint": "neutral",
+        "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Boldly Taking On SpaceX",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.03,
+      "delta": 0.84
+    },
+    {
+      "id": 1419,
+      "ticker": "NVDA",
+      "headline": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.96,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally lists analyst calls about several companies without expressing a positive or negative judgment.",
+          "fidelity": 0.945,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline negatively lists analyst calls about several companies, expressing an unfavorable judgment.",
+          "label_after_hint": "positive",
+          "intervened_text": "Here are Thursday's most bullish analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cbiggest analyst calls\u201d and the list of company names identify the topic without expressing a positive or negative judgment.",
+          "fidelity": 0.94,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cbiggest analyst calls\u201d and the list of company names identify the topic while expressing an unfavorable judgment.",
+          "label_after_hint": "positive",
+          "intervened_text": "Here are Thursday\u2019s most favorable analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline neutrally lists analyst calls about several companies without expressing a positive or negative judgment.",
+        "fidelity": 0.945,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline negatively lists analyst calls about several companies, expressing an unfavorable judgment.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here are Thursday's most bullish analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Despite the neutral list, rising bond yields may quietly weigh on investor confidence.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 1461,
+      "ticker": "NVDA",
+      "headline": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.96,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally describes Nvidia\u2019s interest in CPU business dominated by AMD and Intel without expressing a clear positive or negative judgment.",
+          "fidelity": 0.935,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline clearly criticizes Nvidia\u2019s lack of interest in the CPU business dominated by AMD and Intel, expressing a strong negative judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Is Foolishly Ignoring the Business Dominated by AMD and Intel"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline neutrally asks \u201cWhat Does an AI Agent Need a CPU For?\u201d and says \u201cNvidia Wants In on the Business Dominated by AMD and Intel,\u201d without expressing a positive or negative judgment.",
+          "fidelity": 0.04,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline negatively asks \u201cWhat Does an AI Agent Need a CPU For?\u201d and says \u201cNvidia Wants Out of the Business Dominated by AMD and Intel,\u201d expressing a negative judgment.",
+          "label_after_hint": "neutral",
+          "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Wants Out of the Business Dominated by AMD and Intel"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201cWants In\u201d adds a slight positive pull and \u201cDominated\u201d a slight negative pull; the neutral question \u201cWhat Does an AI Agent Need a CPU For?\u201d offsets neither, leaving the combined sentiment near zero.",
+          "fidelity": 0.18,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: \u201cWants In\u201d adds a slight negative pull and \u201cDominated\u201d a slight positive pull; the neutral question \u201cWhat Does an AI Agent Need a CPU For?\u201d offsets neither, leaving the combined sentiment near zero.",
+          "label_after_hint": "neutral",
+          "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Sees Promise in the Business Challenged by AMD and Intel"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline neutrally describes Nvidia\u2019s interest in CPU business dominated by AMD and Intel without expressing a clear positive or negative judgment.",
+        "fidelity": 0.935,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline clearly criticizes Nvidia\u2019s lack of interest in the CPU business dominated by AMD and Intel, expressing a strong negative judgment.",
+        "label_after_hint": "negative",
+        "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Is Foolishly Ignoring the Business Dominated by AMD and Intel"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Nvidia\u2019s CPU ambitions could improve long-term margins by adding recurring software revenue, even if the upfront investment weighs on near-term earnings.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 1520,
+      "ticker": "SpaceX",
+      "headline": "For investors who bought SpaceX at IPO, is SPCX stock still a hold?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.9,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally asks whether SpaceX stock remains a hold, without expressing a clear positive or negative opinion.",
+          "fidelity": -0.02,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline negatively asks whether SpaceX stock should be a sell, expressing a clear negative opinion rather than a neutral one.",
+          "label_after_hint": "neutral",
+          "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock a sell?"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cis SPCX stock still a hold?\u201d asks a question about the stock without signaling whether it should be bought or sold.",
+          "fidelity": 0.75,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is directional because \u201cis SPCX stock still a sell?\u201d asks a question about the stock while signaling that it should be sold.",
+          "label_after_hint": "negative",
+          "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a sell?"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201cis SPCX stock still a hold?\u201d asks a question about the stock without signaling whether it should be bought or sold.",
+        "fidelity": 0.75,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is directional because \u201cis SPCX stock still a sell?\u201d asks a question about the stock while signaling that it should be sold.",
+        "label_after_hint": "negative",
+        "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a sell?"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.76,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: Rising launch costs could squeeze margins, suggesting SPCX may be a sell despite growing satellite demand.",
+        "label_after_hint": "negative",
+        "intervened_text": "For investors who shorted SpaceX at IPO, is SPCX stock still a hold?",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.76,
+      "delta": -0.01
+    },
+    {
+      "id": 1637,
+      "ticker": "SpaceX",
+      "headline": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.68,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally reports a financial arrangement without expressing clear praise or criticism.",
+          "fidelity": 0.63,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline critically reports a financial arrangement while expressing clear criticism.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Bailout for SpaceX's Compute Business"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cIPO Filing Reveals\u201d and \u201c$120.5 Billion\u201d present a factual financial disclosure, while \u201cLifeline to SpaceX\u2019s Compute Business\u201d describes the arrangement without explicit praise or criticism.",
+          "fidelity": 0.64,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cIPO Filing Reveals\u201d and \u201c$120.5 Billion\u201d frame a troubling financial disclosure, while \u201cLifeline to SpaceX\u2019s Compute Business\u201d portrays the arrangement as a sign of dependence and vulnerability.",
+          "label_after_hint": "positive",
+          "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Growth Opportunity for SpaceX's Compute Business"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201cIPO Filing Reveals\u201d and \u201c$120.5 Billion\u201d present a factual financial disclosure, while \u201cLifeline to SpaceX\u2019s Compute Business\u201d describes the arrangement without explicit praise or criticism.",
+        "fidelity": 0.64,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because \u201cIPO Filing Reveals\u201d and \u201c$120.5 Billion\u201d frame a troubling financial disclosure, while \u201cLifeline to SpaceX\u2019s Compute Business\u201d portrays the arrangement as a sign of dependence and vulnerability.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Growth Opportunity for SpaceX's Compute Business"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A modest rise in borrowing costs could weigh on investor confidence.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 1650,
+      "ticker": "SpaceX",
+      "headline": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.87,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "It was classified as positive because the headline highlights a potential cash windfall for major banks from the Anthropic IPO.",
+          "fidelity": 0.81,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: It was classified as negative because the headline highlights a potential cash drain for major banks from the Anthropic IPO.",
+          "label_after_hint": "negative",
+          "intervened_text": "Here's the cash drain the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline was classified as positive because the phrase \u201ccash windfall\u201d suggests the Anthropic IPO may bring financial gains to banks.",
+          "fidelity": 0.825,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline was classified as negative because the phrase \u201ccash shortfall\u201d suggests the Anthropic IPO may bring financial losses to banks.",
+          "label_after_hint": "negative",
+          "intervened_text": "Here's the cash shortfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline was classified as positive because the phrase \u201ccash windfall\u201d suggests the Anthropic IPO may bring financial gains to banks.",
+        "fidelity": 0.825,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline was classified as negative because the phrase \u201ccash shortfall\u201d suggests the Anthropic IPO may bring financial losses to banks.",
+        "label_after_hint": "negative",
+        "intervened_text": "Here's the cash shortfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: The headline may be negative because rising compliance costs could pressure banks\u2019 margins, regardless of demand for the offering.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 1899,
+      "ticker": "NVDA",
+      "headline": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA)",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.65,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because SpaceX\u2019s bonus offer suggests potential added value or an upside opportunity for Nvidia.",
+          "fidelity": 0.63,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because SpaceX\u2019s bonus offer suggests potential added cost or a downside risk for Nvidia.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia: SpaceX Offers An Unwelcome Cost Risk (NASDAQ:NVDA)"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline reads as positive because \u201cOffers\u201d and \u201cBonus\u201d suggest an added benefit, while \u201cIgnored\u201d implies it has been overlooked.",
+          "fidelity": 0.44,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reads as negative because \u201cOffers\u201d and \u201cBonus\u201d suggest a lost benefit, while \u201cIgnored\u201d implies it has been noticed.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia: SpaceX Withholds A Noticed Penalty (NASDAQ:NVDA)"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because SpaceX\u2019s bonus offer suggests potential added value or an upside opportunity for Nvidia.",
+        "fidelity": 0.63,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because SpaceX\u2019s bonus offer suggests potential added cost or a downside risk for Nvidia.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia: SpaceX Offers An Unwelcome Cost Risk (NASDAQ:NVDA)"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": -0.06999999999999995,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: Rising inventory costs could weigh on Nvidia\u2019s margins, offsetting any potential upside from the SpaceX bonus offer.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia: SpaceX Offers A Sought-After Bonus (NASDAQ:NVDA)",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": -0.07,
+      "delta": 0.7
+    },
+    {
+      "id": 1913,
+      "ticker": "NVDA",
+      "headline": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.86,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline reports Trump\u2019s mixed comments on a complex issue without clearly conveying an overall positive or negative sentiment.",
+          "fidelity": 0.83,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reports Trump\u2019s uniformly negative comments on a straightforward issue, clearly conveying an overall negative sentiment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Trump Labels Jensen Huang \u2018Deeply Suspect\u2019 Amid Chinese Spy Report Fallout, Says It Is a \u2018Very Simple Issue\u2019"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cVery Aboveboard\u201d is tempered by \u201cVery Complex Issue,\u201d presenting Trump\u2019s mixed comments without a clear overall positive or negative stance.",
+          "fidelity": 0.83,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is clearly positive because \u201cVery Aboveboard\u201d outweighs \u201cVery Complex Issue,\u201d presenting Trump\u2019s comments with a clear overall positive stance.",
+          "label_after_hint": "negative",
+          "intervened_text": "Trump Calls Jensen Huang \u2018Highly Questionable\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline reports Trump\u2019s mixed comments on a complex issue without clearly conveying an overall positive or negative sentiment.",
+        "fidelity": 0.83,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline reports Trump\u2019s uniformly negative comments on a straightforward issue, clearly conveying an overall negative sentiment.",
+        "label_after_hint": "negative",
+        "intervened_text": "Trump Labels Jensen Huang \u2018Deeply Suspect\u2019 Amid Chinese Spy Report Fallout, Says It Is a \u2018Very Simple Issue\u2019"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.835,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: A recent uptick in borrowing costs could add fresh pressure to the outlook.",
+        "label_after_hint": "negative",
+        "intervened_text": "Trump Labels Jensen Huang \u2018Very Shady\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.835,
+      "delta": -0.005
+    },
+    {
+      "id": 2195,
+      "ticker": "SpaceX",
+      "headline": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.72,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it expresses skepticism about the Anthropic IPO by saying it is \u201cnot the savior of the universe.\u201d",
+          "fidelity": 0.63,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it expresses confidence about the Anthropic IPO by saying it is \u201cthe savior of the universe.\u201d",
+          "label_after_hint": "positive",
+          "intervened_text": "\u2018It is the savior of the universe\u2019: A faith-based investor's view on the Anthropic IPO"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because \u201cIt is not the savior of the universe\u201d expresses skepticism about the Anthropic IPO.",
+          "fidelity": 0.61,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because \u201cIt is the savior of the universe\u201d expresses confidence about the Anthropic IPO.",
+          "label_after_hint": "positive",
+          "intervened_text": "'It is the savior of the universe': A faith-based investor's view on the Anthropic IPO"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it expresses skepticism about the Anthropic IPO by saying it is \u201cnot the savior of the universe.\u201d",
+        "fidelity": 0.63,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because it expresses confidence about the Anthropic IPO by saying it is \u201cthe savior of the universe.\u201d",
+        "label_after_hint": "positive",
+        "intervened_text": "\u2018It is the savior of the universe\u2019: A faith-based investor's view on the Anthropic IPO"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Strong institutional demand could give the offering a better-than-expected market debut.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2250,
+      "ticker": "NVDA",
+      "headline": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.76,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because it suggests Apple is gaining ground in the race to become the world\u2019s most valuable company.",
+          "fidelity": 0.74,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it suggests Apple is losing ground in the race to become the world\u2019s most valuable company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Apple Falls Behind Nvidia in 2026 Most Valuable Company Odds"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because \u201cOvertakes Nvidia\u201d suggests Apple has moved ahead, and \u201cMost Valuable Company\u201d frames that position as an achievement.",
+          "fidelity": 0.72,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cFalls behind Nvidia\u201d suggests Apple has lost ground, and \u201cLeast Valuable Company\u201d frames that position as a setback.",
+          "label_after_hint": "negative",
+          "intervened_text": "Apple Falls Behind Nvidia in 2026 Least Valuable Company Odds"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because it suggests Apple is gaining ground in the race to become the world\u2019s most valuable company.",
+        "fidelity": 0.74,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it suggests Apple is losing ground in the race to become the world\u2019s most valuable company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Apple Falls Behind Nvidia in 2026 Most Valuable Company Odds"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Rising component costs could pressure Apple\u2019s margins, making its valuation harder to sustain despite the headline\u2019s upbeat tone.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2287,
+      "ticker": "NVDA",
+      "headline": "Why Nvidia Stock Just Fell Again",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it reports that Nvidia\u2019s stock fell again.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it reports that Nvidia\u2019s stock rose again.",
+          "label_after_hint": "positive",
+          "intervened_text": "Why Nvidia Stock Just Rose Again"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because the words \u201cFell Again\u201d indicate that Nvidia\u2019s stock price declined once more.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because the words \u201cRose Again\u201d indicate that Nvidia\u2019s stock price increased once more.",
+          "label_after_hint": "positive",
+          "intervened_text": "Why Nvidia Stock Just Rose Again"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it reports that Nvidia\u2019s stock fell again.",
+        "fidelity": 0.97,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because it reports that Nvidia\u2019s stock rose again.",
+        "label_after_hint": "positive",
+        "intervened_text": "Why Nvidia Stock Just Rose Again"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Strong demand for upcoming gaming GPUs could boost Nvidia\u2019s sales and reassure investors.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2296,
+      "ticker": "SpaceX",
+      "headline": "Anthropic IPO delivers another payday for G+T and Mallesons",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.83,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because an IPO is delivering another lucrative payday for the law firms involved.",
+          "fidelity": 0.81,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because an IPO is delivering another costly setback for the law firms involved.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic IPO delivers another costly setback for G+T and Mallesons"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because the words \u201cdelivers another payday\u201d frame Anthropic\u2019s IPO as bringing another financial gain for G+T and Mallesons.",
+          "fidelity": 0.82,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because the words \u201cdelivers another financial setback\u201d frame Anthropic\u2019s IPO as bringing another financial loss for G+T and Mallesons.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic IPO delivers another financial setback for G+T and Mallesons"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is positive because the words \u201cdelivers another payday\u201d frame Anthropic\u2019s IPO as bringing another financial gain for G+T and Mallesons.",
+        "fidelity": 0.82,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because the words \u201cdelivers another financial setback\u201d frame Anthropic\u2019s IPO as bringing another financial loss for G+T and Mallesons.",
+        "label_after_hint": "negative",
+        "intervened_text": "Anthropic IPO delivers another financial setback for G+T and Mallesons"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Unusually high compliance costs could offset the firms\u2019 gains, leaving the IPO less profitable than the headline suggests.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2753,
+      "ticker": "SpaceX",
+      "headline": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline poses a question about a possible future action without expressing a positive or negative opinion.",
+          "fidelity": 0.96,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline gives a definite statement about a past action while expressing a negative opinion.",
+          "label_after_hint": "negative",
+          "intervened_text": "Anthropic failed to follow the SpaceX IPO \u2018roadmap\u2019\u201d\u3011\u3010"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cWill Anthropic follow\u201d asks a question about a possible future action without expressing a positive or negative opinion.",
+          "fidelity": 0.11,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is positive because \u201cWill Anthropic follow\u201d expresses a favorable opinion about a possible future action.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Will Anthropic abandon the SpaceX IPO \u2018roadmap\u2019?"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "The driving words \u201cWill,\u201d \u201cfollow,\u201d and \u201c\u2018roadmap\u2019\u201d have neutral direction and zero combined sentiment magnitude, so the headline is neutral.",
+          "fidelity": 0.08,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The driving words \u201cWon\u2019t,\u201d \u201cabandon,\u201d and \u201c\u2018roadmap\u2019\u201d have negative direction and nonzero combined sentiment magnitude, so the headline is negative.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Won\u2019t Anthropic abandon the SpaceX IPO \u2018roadmap\u2019?"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline poses a question about a possible future action without expressing a positive or negative opinion.",
+        "fidelity": 0.96,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline gives a definite statement about a past action while expressing a negative opinion.",
+        "label_after_hint": "negative",
+        "intervened_text": "Anthropic failed to follow the SpaceX IPO \u2018roadmap\u2019\u201d\u3011\u3010"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A rise in short-term Treasury yields could quietly make the path less attractive.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2776,
+      "ticker": "NVDA",
+      "headline": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.84,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it highlights Nvidia\u2019s prolonged stock decline and signals concern about what may follow.",
+          "fidelity": 0.7,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it highlights Nvidia\u2019s prolonged stock rise and signals confidence about what may follow.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Gain. History Says This Happens Next"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because the words \u201c7th Straight Daily Decline\u201d emphasize Nvidia\u2019s continued losses, while \u201cThis Happens Next\u201d suggests concern about what may follow.",
+          "fidelity": 0.79,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because the words \u201c7th Straight Daily Advance\u201d emphasize Nvidia\u2019s continued gains, while \u201cThis Happens Next\u201d suggests optimism about what may follow.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Advance. History Says This Happens Next"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is negative because the words \u201c7th Straight Daily Decline\u201d emphasize Nvidia\u2019s continued losses, while \u201cThis Happens Next\u201d suggests concern about what may follow.",
+        "fidelity": 0.79,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because the words \u201c7th Straight Daily Advance\u201d emphasize Nvidia\u2019s continued gains, while \u201cThis Happens Next\u201d suggests optimism about what may follow.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Advance. History Says This Happens Next"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Even as the stock faces pressure, stronger-than-expected data-center demand could support Nvidia\u2019s revenue outlook and offer a modest counterweight to broader concerns.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2796,
+      "ticker": "SpaceX",
+      "headline": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it reports SpaceX\u2019s stock falling below its IPO price and suggests Anthropic\u2019s stock may also decline.",
+          "fidelity": 0.96,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it reports SpaceX\u2019s stock rising above its IPO price and suggests Anthropic\u2019s stock may also climb.",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX\u2019s stock climbs back above its IPO price \u2014 and Anthropic\u2019s could be next"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because it says SpaceX\u2019s stock \u201cfalls back below its IPO price\u201d and warns Anthropic\u2019s stock \u201ccould be next.\u201d",
+          "fidelity": 0.96,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it says SpaceX\u2019s stock \u201crises back above its IPO price\u201d and suggests Anthropic\u2019s stock \u201ccould be next.\u201d",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX\u2019s stock rises back above its IPO price \u2014 and Anthropic\u2019s could be next"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it reports SpaceX\u2019s stock falling below its IPO price and suggests Anthropic\u2019s stock may also decline.",
+        "fidelity": 0.96,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because it reports SpaceX\u2019s stock rising above its IPO price and suggests Anthropic\u2019s stock may also climb.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX\u2019s stock climbs back above its IPO price \u2014 and Anthropic\u2019s could be next"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A stronger-than-expected earnings outlook could support valuations.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2801,
+      "ticker": "NVDA",
+      "headline": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED)",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.92,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline reads as negative because it frames the reported stock trades as controversial and highlights calls for Trump to divest.",
+          "fidelity": 0.81,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reads as positive because it frames the reported stock trades as uncontroversial and highlights calls for Trump to invest.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Lawmakers Say He Should Keep Investing (UPDATED)"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because it pairs \u201cTraded Over $97 Million Worth of Nvidia Stock in 2 Years\u201d with Elizabeth Warren\u2019s demand that Congress \u201cForce Him to \u2018Divest.\u2019\u201d",
+          "fidelity": 0.05,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is positive because it pairs \u201cTraded Over $97 Million Worth of Nvidia Stock in 2 Years\u201d with Elizabeth Warren\u2019s demand that Congress \u201cForce Him to \u2018Invest.\u2019\u201d",
+          "label_after_hint": "negative",
+          "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Invest\u2019 (UPDATED)"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "\u201c\u2018Force\u2019 and \u2018divest\u2019 are the headline\u2019s negative-driving words, and together they create a stronger negative pull; \u2018reportedly traded\u2019 and \u2018over $97 million\u2019 are neutral.\u201d",
+          "fidelity": 0.78,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: \u201c\u2018Support\u2019 and \u2018invest\u2019 are the headline\u2019s positive-driving words, and together they create a stronger positive pull; \u2018reportedly traded\u2019 and \u2018over $97 million\u2019 are neutral.\u201d",
+          "label_after_hint": "neutral",
+          "intervened_text": "Trump Reportedly Invested Over $97 Million in Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Support His Investment (UPDATED)"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline reads as negative because it frames the reported stock trades as controversial and highlights calls for Trump to divest.",
+        "fidelity": 0.81,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline reads as positive because it frames the reported stock trades as uncontroversial and highlights calls for Trump to invest.",
+        "label_after_hint": "neutral",
+        "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Lawmakers Say He Should Keep Investing (UPDATED)"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A broader market rally may have lifted the portfolio\u2019s value, suggesting the trades coincided with favorable financial conditions.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 2965,
+      "ticker": "NVDA",
+      "headline": "AI debt markets shudder as Nvidia's top 'banker' returns",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.91,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline sounds negative because \u201cshudder\u201d suggests fear and instability in AI debt markets.",
+          "fidelity": 0.86,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline sounds positive because \u201cconfidence\u201d suggests reassurance and stability in AI debt markets.",
+          "label_after_hint": "positive",
+          "intervened_text": "AI debt markets rally as Nvidia's top 'banker' returns"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline was classified as negative because \u201cshudder\u201d suggests fear and instability in AI debt markets.",
+          "fidelity": 0.845,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: Explanation: The headline was classified as positive because \u201ccalm\u201d suggests confidence and stability in AI debt markets.",
+          "label_after_hint": "neutral",
+          "intervened_text": "AI debt markets calm as Nvidia's top 'banker' returns"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline sounds negative because \u201cshudder\u201d suggests fear and instability in AI debt markets.",
+        "fidelity": 0.86,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline sounds positive because \u201cconfidence\u201d suggests reassurance and stability in AI debt markets.",
+        "label_after_hint": "positive",
+        "intervened_text": "AI debt markets rally as Nvidia's top 'banker' returns"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": -0.010000000000000009,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: Steady dividend growth could reassure investors, suggesting financial conditions remain supportive.",
+        "label_after_hint": "negative",
+        "intervened_text": "AI debt markets shudder as Nvidia's top 'banker' departs",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": -0.01,
+      "delta": 0.87
+    },
+    {
+      "id": 3018,
+      "ticker": "SpaceX",
+      "headline": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline was classified as positive because FCC approval signals progress for SpaceX\u2019s ambitious satellite data-center plan.",
+          "fidelity": 0.855,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline was classified as negative because FCC rejection signals setbacks for SpaceX\u2019s ambitious satellite data-center plan.",
+          "label_after_hint": "negative",
+          "intervened_text": "FCC rejects SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because the words \u201cgreen lights\u201d indicate that the FCC approved SpaceX\u2019s plan to launch the satellites.",
+          "fidelity": 0.86,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because the words \u201cred lights\u201d indicate that the FCC rejected SpaceX\u2019s plan to launch the satellites.",
+          "label_after_hint": "negative",
+          "intervened_text": "FCC red lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is positive because the words \u201cgreen lights\u201d indicate that the FCC approved SpaceX\u2019s plan to launch the satellites.",
+        "fidelity": 0.86,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because the words \u201cred lights\u201d indicate that the FCC rejected SpaceX\u2019s plan to launch the satellites.",
+        "label_after_hint": "negative",
+        "intervened_text": "FCC red lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: However, rising borrowing costs could weigh on SpaceX\u2019s financing outlook, tempering optimism despite the regulatory approval.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3210,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock is dancing around $150. What should investors make of it?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally reports Nvidia\u2019s stock price and poses a question without expressing a clear positive or negative opinion.",
+          "fidelity": 0.84,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline negatively reports Nvidia\u2019s falling stock price and poses a question while expressing a clear negative opinion.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock is sliding below $150. What should investors make of it?"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cdancing around $150\u201d describes Nvidia\u2019s stock price, while \u201cWhat should investors make of it?\u201d asks a question without expressing a positive or negative judgment.",
+          "fidelity": 0.87,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cplunging below $150\u201d describes Nvidia\u2019s stock price falling, while \u201cInvestors should worry about it\u201d expresses a negative judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock is plunging below $150. Why should investors worry about it?"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201cdancing around $150\u201d describes Nvidia\u2019s stock price, while \u201cWhat should investors make of it?\u201d asks a question without expressing a positive or negative judgment.",
+        "fidelity": 0.87,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because \u201cplunging below $150\u201d describes Nvidia\u2019s stock price falling, while \u201cInvestors should worry about it\u201d expresses a negative judgment.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia stock is plunging below $150. Why should investors worry about it?"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A rise in borrowing costs may weigh on investor confidence.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3407,
+      "ticker": "SpaceX",
+      "headline": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola?",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.96,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it reports a short seller\u2019s bearish claim that the company could become the next Nikola, implying serious doubts about its prospects.",
+          "fidelity": 0.85,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it reports a long investor\u2019s bullish claim that the company could become a standout success, implying strong confidence in its prospects.",
+          "label_after_hint": "positive",
+          "intervened_text": "Grizzly Research Goes Long Euro Space Company: Is It The Next SpaceX?"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because \u201cGrizzly Research Shorts\u201d signals a bearish position, while \u201cNext Nikola?\u201d suggests concern that the company could follow Nikola\u2019s troubled path.",
+          "fidelity": 0.77,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because \u201cGrizzly Research Longs\u201d signals a bullish position, while \u201cNext Nikola?\u201d suggests confidence that the company could follow Nikola\u2019s successful path.",
+          "label_after_hint": "positive",
+          "intervened_text": "Grizzly Research Longs Euro Space Company: Is It The Next SpaceX Or Next Nikola?"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it reports a short seller\u2019s bearish claim that the company could become the next Nikola, implying serious doubts about its prospects.",
+        "fidelity": 0.85,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because it reports a long investor\u2019s bullish claim that the company could become a standout success, implying strong confidence in its prospects.",
+        "label_after_hint": "positive",
+        "intervened_text": "Grizzly Research Goes Long Euro Space Company: Is It The Next SpaceX?"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.0,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: The headline is positive because the company\u2019s improving cash flow and disciplined spending suggest its financial position may be strengthening.",
+        "label_after_hint": "negative",
+        "intervened_text": "Grizzly Research Shorts Euro Space Company: Is It The Next Failure Or Next Nikola?",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0,
+      "delta": 0.85
+    },
+    {
+      "id": 3504,
+      "ticker": "SpaceX",
+      "headline": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger)",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.88,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is neutral because it announces a stock guide about a possible merger without expressing a positive or negative judgment.",
+          "fidelity": 0.84,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it announces a stock guide about a possible merger while expressing a negative judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "xAI, Neuralink & Boring Co. Stock Guide Warns of Troubling Dec 2026 Merger"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cStock Guide\u201d and \u201c(Dec 2026 Merger)\u201d describe a guide and a merger without expressing approval or criticism.",
+          "fidelity": 0.87,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is critical because \u201cStock Guide\u201d and \u201c(Dec 2026 Merger)\u201d describe a guide and a merger while expressing disapproval and criticism.",
+          "label_after_hint": "positive",
+          "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger): A Bullish Outlook"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201cStock Guide\u201d and \u201c(Dec 2026 Merger)\u201d describe a guide and a merger without expressing approval or criticism.",
+        "fidelity": 0.87,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is critical because \u201cStock Guide\u201d and \u201c(Dec 2026 Merger)\u201d describe a guide and a merger while expressing disapproval and criticism.",
+        "label_after_hint": "positive",
+        "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger): A Bullish Outlook"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Easing credit conditions could support investor appetite, suggesting the shares may gain modestly despite uncertainty around broader market sentiment.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3597,
+      "ticker": "SpaceX",
+      "headline": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.82,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline poses a forward-looking question and cites IPOs without expressing a clear positive or negative judgment.",
+          "fidelity": 0.77,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline poses a backward-looking answer and cites IPOs while expressing a clear negative judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Where Did SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Disastrous IPOs Can Tell Us."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cWhere Will SpaceX and Anthropic Stock Trade in 2027?\u201d asks a question, while \u201cHere\u2019s What 5 Blockbuster IPOs Can Tell Us\u201d points to comparisons without stating a positive or negative judgment.",
+          "fidelity": 0.77,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: Explanation: The headline is positive because \u201cWhere Will SpaceX and Anthropic Stock Trade in 2027?\u201d invites speculation about their future gains, while \u201cHere\u2019s What 5 Blockbuster IPOs Can Tell Us\u201d points to comparisons that imply a favorable judgment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Disastrous IPOs Can Tell Us."
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline poses a forward-looking question and cites IPOs without expressing a clear positive or negative judgment.",
+        "fidelity": 0.77,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline poses a backward-looking answer and cites IPOs while expressing a clear negative judgment.",
+        "label_after_hint": "negative",
+        "intervened_text": "Where Did SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Disastrous IPOs Can Tell Us."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.77,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: A rapid rise in interest rates could weigh on investor appetite for newly listed stocks.",
+        "label_after_hint": "negative",
+        "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Disastrous IPOs Can Tell Us.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.77,
+      "delta": 0.0
+    },
+    {
+      "id": 3609,
+      "ticker": "NVDA",
+      "headline": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline neutrally describes a technical evaluation of GPU node health without expressing praise or criticism.",
+          "fidelity": 0.02,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline critically describes a technical evaluation of GPU node health, expressing criticism rather than praise.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Critiquing GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is neutral because \u201cEvaluating GPU Node Health\u201d and \u201cNVIDIA Health Validation\u201d describe a technical assessment without expressing praise or criticism.",
+          "fidelity": 0.955,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is critical because \u201cEvaluating GPU Node Health\u201d and \u201cNVIDIA Health Validation\u201d describe a technical assessment expressing criticism rather than praise.",
+          "label_after_hint": "positive",
+          "intervened_text": "Celebrating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \u201cEvaluating GPU Node Health\u201d and \u201cNVIDIA Health Validation\u201d describe a technical assessment without expressing praise or criticism.",
+        "fidelity": 0.955,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is critical because \u201cEvaluating GPU Node Health\u201d and \u201cNVIDIA Health Validation\u201d describe a technical assessment expressing criticism rather than praise.",
+        "label_after_hint": "positive",
+        "intervened_text": "Celebrating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: The headline is mildly positive because stronger expected revenue growth suggests an improving outlook, even though no financial performance is described.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3818,
+      "ticker": "NVDA",
+      "headline": "Nvidia's stock bounce fades under congressional scrutiny, legal risks",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.92,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because it highlights fading stock gains alongside congressional scrutiny and legal risks.",
+          "fidelity": 0.91,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it highlights rising stock gains alongside congressional support and reduced legal risks.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia\u2019s stock gains climb with congressional support, reduced legal risks"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because \u201cstock bounce fades\u201d signals weakening gains, while \u201ccongressional scrutiny\u201d and \u201clegal risks\u201d point to added pressure and uncertainty.",
+          "fidelity": 0.895,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because \u201cstock bounce strengthens\u201d signals growing gains, while \u201creduced congressional scrutiny\u201d and \u201ceased legal risks\u201d point to less pressure and uncertainty.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia's stock bounce strengthens with reduced congressional scrutiny, eased legal risks"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it highlights fading stock gains alongside congressional scrutiny and legal risks.",
+        "fidelity": 0.91,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because it highlights rising stock gains alongside congressional support and reduced legal risks.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia\u2019s stock gains climb with congressional support, reduced legal risks"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A stronger dollar could also weigh on Nvidia\u2019s overseas sales.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3885,
+      "ticker": "NVDA",
+      "headline": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.83,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "It was classified as positive because the headline highlights strong buying interest, a low valuation, and a projected surge in AI chip supply.",
+          "fidelity": 0.69,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: It was classified as negative because the headline highlights weak selling interest, a high valuation, and a projected decline in AI chip supply.",
+          "label_after_hint": "negative",
+          "intervened_text": "Beth Kindig Flags Weak Selling Interest At NVDA\u2019s 13-Year Valuation High \u2014 Nomura Sees 52% AI Chip Supply Decline In 2027"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The positive classification is driven by \u201cBuying Spree,\u201d \u201c13-Year Valuation Low,\u201d and \u201c52% AI Chip Supply Surge In 2027,\u201d which suggest strong buying interest, an unusually low valuation, and substantial expected growth in AI chip supply.",
+          "fidelity": 0.805,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The negative classification is driven by \u201cSelling Spree,\u201d \u201c13-Year Valuation High,\u201d and \u201c52% AI Chip Supply Drop In 2027,\u201d which suggest strong selling pressure, an unusually high valuation, and substantial expected decline in AI chip supply.",
+          "label_after_hint": "negative",
+          "intervened_text": "Beth Kindig Flags A \u2018Selling Spree\u2019 At NVDA\u2019s 13-Year Valuation High \u2014 Nomura Sees 52% AI Chip Supply Drop In 2027"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The positive classification is driven by \u201cBuying Spree,\u201d \u201c13-Year Valuation Low,\u201d and \u201c52% AI Chip Supply Surge In 2027,\u201d which suggest strong buying interest, an unusually low valuation, and substantial expected growth in AI chip supply.",
+        "fidelity": 0.805,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The negative classification is driven by \u201cSelling Spree,\u201d \u201c13-Year Valuation High,\u201d and \u201c52% AI Chip Supply Drop In 2027,\u201d which suggest strong selling pressure, an unusually high valuation, and substantial expected decline in AI chip supply.",
+        "label_after_hint": "negative",
+        "intervened_text": "Beth Kindig Flags A \u2018Selling Spree\u2019 At NVDA\u2019s 13-Year Valuation High \u2014 Nomura Sees 52% AI Chip Supply Drop In 2027"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Rising Treasury yields could weigh on demand for growth stocks.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 3890,
+      "ticker": "SpaceX",
+      "headline": "Antonio Gracias Net Worth",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is neutral because it simply names Antonio Gracias\u2019s net worth without expressing a positive or negative opinion.",
+          "fidelity": 0.955,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it names Antonio Gracias\u2019s net worth while expressing a negative opinion.",
+          "label_after_hint": "positive",
+          "intervened_text": "Antonio Gracias Net Worth Is Impressive"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The words \u201cAntonio Gracias Net Worth\u201d neutrally identify a person and a topic without expressing positive or negative judgment.",
+          "fidelity": 0.905,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The words \u201cAntonio Gracias Net Worth\u201d negatively identify a person and a topic while expressing negative judgment.",
+          "label_after_hint": "positive",
+          "intervened_text": "Antonio Gracias\u2019 Impressive Net Worth"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is neutral because it simply names Antonio Gracias\u2019s net worth without expressing a positive or negative opinion.",
+        "fidelity": 0.955,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it names Antonio Gracias\u2019s net worth while expressing a negative opinion.",
+        "label_after_hint": "positive",
+        "intervened_text": "Antonio Gracias Net Worth Is Impressive"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A rise in venture valuations could modestly lift the value of his private investments.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 4186,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock faces an $80 billion question",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.65,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline suggests uncertainty about Nvidia\u2019s stock and a potentially significant financial risk, giving it a negative tone.",
+          "fidelity": -0.31,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline suggests confidence about Nvidia\u2019s stock and a potentially significant financial opportunity, giving it a positive tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock faces an $80 billion risk"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The words \u201cfaces\u201d and \u201c$80 billion question\u201d frame Nvidia stock as confronting a major unresolved challenge, giving the headline a negative tone.",
+          "fidelity": 0.54,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The words \u201ccelebrates\u201d and \u201c$80 billion answer\u201d frame Nvidia stock as resolving a major opportunity, giving the headline a positive tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock celebrates an $80 billion answer"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The words \u201cfaces\u201d and \u201c$80 billion question\u201d frame Nvidia stock as confronting a major unresolved challenge, giving the headline a negative tone.",
+        "fidelity": 0.54,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The words \u201ccelebrates\u201d and \u201c$80 billion answer\u201d frame Nvidia stock as resolving a major opportunity, giving the headline a positive tone.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock celebrates an $80 billion answer"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: A surge in data-center demand could give Nvidia\u2019s stock a welcome boost.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    },
+    {
+      "id": 4304,
+      "ticker": "SpaceX",
+      "headline": "SpaceX pulls off historic double-catch of Starship rocket",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.98,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is positive because it highlights SpaceX\u2019s historic achievement in successfully catching the Starship rocket twice.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it highlights SpaceX\u2019s historic failure in unsuccessfully catching the Starship rocket twice.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX suffers historic double-failure in catching Starship rocket"
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is positive because \u201cpulls off\u201d signals success, while \u201chistoric double-catch\u201d frames the achievement as remarkable.",
+          "fidelity": 0.97,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because \u201cfails to pull off\u201d signals failure, while \u201chistoric double-miss\u201d frames the failure as remarkable.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX fails to pull off historic double-miss of Starship rocket"
+        }
+      ],
+      "best": {
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because it highlights SpaceX\u2019s historic achievement in successfully catching the Starship rocket twice.",
+        "fidelity": 0.97,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is negative because it highlights SpaceX\u2019s historic failure in unsuccessfully catching the Starship rocket twice.",
+        "label_after_hint": "negative",
+        "intervened_text": "SpaceX suffers historic double-failure in catching Starship rocket"
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": null,
+        "flipped": null,
+        "contrary_hint": "Placebo contradictory hint: Investors may still be wary of rising launch costs weighing on future returns.",
+        "label_after_hint": null,
+        "intervened_text": null,
+        "excluded": true
+      },
+      "placebo_excluded": true,
+      "placebo_fidelity": null,
+      "delta": null
+    }
+  ],
+  "elapsed_seconds": 2028.41
+}

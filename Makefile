@@ -1,4 +1,4 @@
-.PHONY: demo test slides live report protocol clean
+.PHONY: demo test slides live report protocol clean news100 sample100
 
 demo: ## offline lexicon run on the 30 labelled headlines (+ Alg.2 search)
 	python3 src/finfaith.py --optimise-prompt
@@ -11,6 +11,12 @@ test: ## unit tests (stdlib unittest, mocked LLM backend)
 
 live: ## fetch the 56-headline live corpus (no API key) into data/live_news.jsonl
 	python3 scripts/fetch_live_news.py
+
+news100: ## fetch last-100-days NVDA + SpaceX corpus into data/news_100d.jsonl
+	python3 scripts/fetch_window_news.py --out data/news_100d.jsonl
+
+sample100: ## draw the reproducible 40-headline stratified evaluation sample
+	python3 scripts/sample_eval.py --data data/news_100d.jsonl --out data/eval_100d.jsonl --per-bin 2
 
 report: ## summarise the newest results/*.json run (use --all for every run)
 	python3 scripts/summarise_results.py

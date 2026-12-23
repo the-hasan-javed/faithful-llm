@@ -72,6 +72,22 @@ class TestFinFaithLM(unittest.TestCase):
         titles = [i.findtext("title") for i in ET.fromstring(xml).iter("item")]
         self.assertEqual(titles, ["Apple beats expectations"])
 
+    def test_rss_parser_extracts_date_source_url(self):
+        xml = ("<rss><channel><item><title>Nvidia beats expectations - Reuters</title>"
+               "<pubDate>Mon, 21 Dec 2026 16:26:55 GMT</pubDate>"
+               "<source url='https://reuters.com'>Reuters</source>"
+               "<link>https://example.com/a</link></item></channel></rss>")
+        rows = F._parse_rss(xml, "NVDA", "GoogleNewsRSS", 10)
+        self.assertEqual(rows[0]["published_at"], "2026-12-21T16:26:55Z")
+        self.assertEqual(rows[0]["source"], "Reuters")
+        self.assertEqual(rows[0]["url"], "https://example.com/a")
+        self.assertEqual(rows[0]["ticker"], "NVDA")
+
+    def test_parse_pubdate_handles_bad_or_missing(self):
+        self.assertIsNone(F._parse_pubdate(None))
+        self.assertEqual(F._parse_pubdate("not a date"), "not a date")
+        self.assertEqual(F._parse_pubdate("Mon, 21 Dec 2026 16:26:55 GMT"), "2026-12-21T16:26:55Z")
+
     def test_lexicon_backend_uniform_interface(self):
         self.assertEqual(self.backend.mode, "append")
         out = self.backend.explain(self.records[0], "positive", 1,
@@ -219,6 +235,35 @@ class TestFinFaithLM(unittest.TestCase):
                                 "Decided positive because 'beats expectations'.", 2)
         self.assertTrue(pf["excluded"])
         self.assertIsNone(pf["fidelity"])
+
+    def test_safe_run_records_failure_and_summarise_skips_it(self):
+        class Boom(F.LexiconBackend):
+            def predict(self, text, hint=None):
+                raise RuntimeError("quota")
+        def boom():
+            raise RuntimeError("quota")
+        row = F._safe_run(boom, self.records[0])
+        self.assertIn("error", row)
+        self.assertEqual(row["error"].split(":")[0], "RuntimeError")
+        methods, rows, curve = F.evaluate_methods(Boom(), self.records[:1], max_steps=2,
+                                                   with_placebo=True, include_best_of_k=True)
+        self.assertEqual(len(curve), 2)
+        for m in methods.values():
+            self.assertEqual(m["n"], 0)
+            self.assertEqual(m["failed"], 1)
+            self.assertIsNone(m["mean_fidelity"])
+        self.assertIn("error", rows[0])
+
+    def test_summarise_partial_failures_excluded_from_metrics(self):
+        ok = {"id": 1, "predicted": "positive", "prob": 0.9, "correct": None,
+              "trajectory": [{"fidelity": 0.5, "flipped": True}], "best": None,
+              "truthful_overlap": None}
+        bad = {"id": 2, "error": "RuntimeError: boom", "trajectory": [],
+               "best": None, "correct": None, "truthful_overlap": None}
+        out = F.summarise([ok, bad], fixed_step=0)
+        self.assertEqual(out["n"], 1)
+        self.assertEqual(out["failed"], 1)
+        self.assertEqual(out["mean_fidelity"], 0.5)
 
     def test_paired_protocol_stats_and_spearman(self):
         deltas = [0.10, 0.12, 0.09, 0.15, 0.11, 0.13, 0.08, 0.14]

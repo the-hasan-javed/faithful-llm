@@ -8,7 +8,7 @@ control and iteratively refined explanations.
 - **Protocol:** aligns with *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* — placebo-controlled and equal-budget evaluation built on the FaithLM base method.
 - **Paper:** Chuang et al., *FaithLM: Towards Faithful Explanations for Large Language Models* — https://arxiv.org/abs/2402.04678
 - **Task:** 3-class sentiment (negative / neutral / positive) of financial headlines, with a faithful natural-language explanation for every prediction.
-- **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — tested with `opencode-go/muse-ember-1.1-free` — Ollama, or any OpenAI-compatible API).
+- **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — default `opencode-go/deepseek-v4.1-flash`, also tested with `opencode-go/muse-ember-1.1-free` on the pilot and `opencode-go/gpt-6-luna` on the 100-day study — Ollama, or any OpenAI-compatible API).
 - **Deck:** `presentation.pdf` (blackboard theme, ready to present) + `presentation.tex` (local pdfLaTeX / Overleaf — see [Presentation](#presentation-local--overleaf)).
 
 ---
@@ -77,7 +77,7 @@ headline X ──f──► Y (sentiment + confidence p(Y|X))
 | Backend | Flag | Target `f` / explainer `g` | Needs |
 |---|---|---|---|
 | Offline surrogate (default) | `--backend lexicon` | Transparent finance-lexicon probabilistic classifier; `g` cites the lexicon cues `f` actually used | Nothing — Python stdlib only |
-| Local OpenCode CLI | `--backend opencode` | Any model your OpenCode is authenticated for; default `opencode-go/muse-ember-1.1-free` | Local `opencode` install |
+| Local OpenCode CLI | `--backend opencode` | Any model your OpenCode is authenticated for; default `opencode-go/deepseek-v4.1-flash` | Local `opencode` install |
 | OpenAI-compatible API | `--backend llm` | Ollama / OpenAI / Groq / … via `--base-url` + `--model` | API key or local server |
 
 The fidelity loop is backend-independent: swap `f`/`g` by flag. The lexicon backend demonstrates the mechanism reproducibly; the LLM backends remove the surrogate (explainer ≠ classifier features) and are the real FaithLM test.
@@ -169,6 +169,30 @@ Nasdaq's public endpoints returned HTTP 404 at fetch time and are not used.
 Live headlines carry `label: null` → evaluation reports fidelity/flip only; accuracy and
 gold-evidence overlap are `null` (n/a), never a misleading 0.
 
+### Expanded 100-day focus corpus — `data/news_100d.jsonl` (4,350 headlines, unlabelled)
+
+Systematic last-100-days snapshot (2026-09-15 → 2026-12-23) for two focus names:
+
+| Entity | Headlines | Notes |
+|---|---:|---|
+| **NVDA** | 2,390 | listed stock; queried as "Nvidia stock" + "Nvidia"; Yahoo Finance RSS included |
+| **SpaceX** | 1,960 | private→listed in this window (trades as SPCX); queried as "SpaceX" + "SpaceX IPO" |
+
+- Collection is date-first: Google News RSS is queried in 5-day windows with one-day
+  padding, filtered locally by `pubDate`, and any window that hits the RSS 100-item cap
+  is split recursively (down to 2 days) so the snapshot does not collapse onto the most
+  recent articles. Each unsaturated query-window is evenly capped at 25 headlines.
+- Every day of the 100-day window has coverage (min 1–2, max 45–49 headlines/day across
+  the two entities); normalized-headline dedupe; each row stores `published_at`,
+  `source`, `url`, `ticker`/`entity`, and `label: null`.
+- Regenerate with `make news100` (`python3 scripts/fetch_window_news.py`, ~2 min at the
+  conservative 1 s request interval).
+- **Evaluation sample `data/eval_100d.jsonl` (40 headlines):** 20 NVDA + 20 SpaceX,
+  sampled deterministically (seed 42) with 2 headlines per entity per 10-day bin across
+  the full window — `make sample100` / `python3 scripts/sample_eval.py`. The full 4,350
+  corpus is used for the offline lexicon baseline; the stratified sample is used for the
+  two-model real-LLM runs (cost-managed, paired design).
+
 ## Quickstart
 
 ```bash
@@ -191,7 +215,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/fetch_live_news.py        # or: make live
 python3 src/finfaith.py --data data/live_news.jsonl --out results/live_lexicon.json
 
-# 4) Real LLM via local OpenCode (Muse Ember 1.1 Free default), stratified subset:
+# 4) Real LLM via local OpenCode (DeepSeek V4.1 Flash default), stratified subset:
 python3 src/finfaith.py --backend opencode --workers 4 \
     --ids 1,3,4,10,11,14,16,19,21,24,28,30 \
     --out results/llm_labelled_replace.json
@@ -211,6 +235,27 @@ OPENAI_API_KEY=... python3 src/finfaith.py --backend llm --model gpt-4o-mini \
 # 6) Full protocol options (placebo Δ, equal-budget baseline; Financial PhraseBank split)
 python3 src/finfaith.py --placebo --equal-budget --backend llm --model <open-weight-llm>
 python3 src/finfaith.py --source phrasebank --phrasebank <file> --split dev --placebo --equal-budget
+
+# 7) Expanded last-100-days NVDA + SpaceX corpus and stratified evaluation sample
+make news100                 # data/news_100d.jsonl (4,350 headlines, 100 days)
+make sample100               # data/eval_100d.jsonl (40 headlines: 20 NVDA + 20 SpaceX)
+python3 src/finfaith.py --data data/news_100d.jsonl --backend lexicon \
+    --placebo --equal-budget --out results/news100_lexicon.json
+
+# 8) Two-model real-LLM study on the 100-day sample (DeepSeek + GPT-6 Luna)
+python3 src/finfaith.py --backend opencode --model opencode-go/deepseek-v4.1-flash \
+    --data data/eval_100d.jsonl --placebo --equal-budget --workers 4 \
+    --out results/llm_news100_deepseek_replace.json
+python3 src/finfaith.py --backend opencode --model opencode-go/gpt-6-luna \
+    --data data/eval_100d.jsonl --placebo --equal-budget --workers 4 \
+    --out results/llm_news100_gpt6luna_replace.json
+# paper-literal append comparison on the same sample (no placebo/best-of-K):
+python3 src/finfaith.py --backend opencode --model opencode-go/deepseek-v4.1-flash \
+    --intervention append --data data/eval_100d.jsonl --workers 4 \
+    --out results/llm_news100_deepseek_append.json
+python3 src/finfaith.py --backend opencode --model opencode-go/gpt-6-luna \
+    --intervention append --data data/eval_100d.jsonl --workers 4 \
+    --out results/llm_news100_gpt6luna_append.json
 ```
 
 Outputs per run: `results/<name>.json` (per-headline trajectories: explanation, contrary hint,
@@ -356,14 +401,19 @@ faithful-llm/
 │   └── finfaith.py            # all logic: backends, FaithLM loop, data sources, CLI
 ├── data/
 │   ├── sample_news.jsonl      # 30 labelled headlines (gold label + evidence)
-│   └── live_news.jsonl        # 56 live headlines (unlabelled) — regenerate via scripts/
+│   ├── live_news.jsonl        # 56 live headlines (unlabelled) — regenerate via scripts/
+│   ├── news_100d.jsonl        # 4,350 last-100-days NVDA + SpaceX headlines (unlabelled)
+│   └── eval_100d.jsonl        # 40-headline stratified sample (20 NVDA + 20 SpaceX)
 ├── scripts/
 │   ├── fetch_live_news.py     # Yahoo + Google News + CNBC + MarketWatch (no key)
+│   ├── fetch_window_news.py   # recursive date-windowed 100-day NVDA/SpaceX corpus
+│   ├── sample_eval.py         # reproducible entity/date-stratified evaluation sample
 │   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
 │                              # includes protocol_lexicon.json (placebo Δ + equal budget)
 └── tests/
-    └── test_finfaith.py       # 31 tests (mocked backends, retries, protocol helpers, CLI guards)
+    ├── test_finfaith.py       # mocked backends, retries, protocol helpers, CLI guards
+    └── test_dataset_scripts.py# date windows, capping, stratified sampling
 ```
 
 ## Presentation (local + Overleaf)
@@ -399,7 +449,7 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 - Offline backend: fully deterministic (lexicon weights in `src/finfaith.py`); `python3 src/finfaith.py --optimise-prompt` reproduces the labelled tables exactly.
 - Protocol probe: `python3 src/finfaith.py --placebo --equal-budget --out results/protocol_lexicon.json` reproduces the placebo-Δ / equal-budget pilot table; `python3 scripts/summarise_results.py results/protocol_lexicon.json` prints it.
 - Financial PhraseBank runs require the user-supplied data file (`--source phrasebank --phrasebank <file> --split dev|test`); no corpus is bundled. Prompts/thresholds are to be fixed on dev before touching test.
-- Tests need no network/key (LLM backend mocked): `make test` (31 tests, including placebo, bootstrap/Wilcoxon, equal-budget, phrasebank loader/split and Spearman helpers).
+- Tests need no network/key (LLM backend mocked): `make test` (38 tests, including placebo, bootstrap/Wilcoxon, equal-budget, phrasebank loader/split, Spearman helpers, RSS date parsing, date windows, capping and stratified sampling).
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
 - The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.

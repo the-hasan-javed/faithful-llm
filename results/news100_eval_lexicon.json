@@ -1,0 +1,2256 @@
+{
+  "backend": "lexicon (offline surrogate)",
+  "source": "file",
+  "n": 40,
+  "intervention": "append",
+  "data": "data/eval_100d.jsonl",
+  "split": null,
+  "placebo": true,
+  "equal_budget": true,
+  "max_steps": 3,
+  "generated_at": "2026-12-23T17:08:25Z",
+  "methods": {
+    "SelfExp (generic)": {
+      "n": 40,
+      "accuracy": null,
+      "mean_fidelity": 0.0,
+      "flip_rate": 0.0,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.0931,
+      "placebo_excluded": 0,
+      "mean_delta": -0.0931,
+      "ci95": [
+        -0.0946,
+        -0.0915
+      ],
+      "wilcoxon_stat": 0,
+      "wilcoxon_p": 0.0
+    },
+    "CoT-style rationale": {
+      "n": 40,
+      "accuracy": null,
+      "mean_fidelity": 0.1544,
+      "flip_rate": 0.875,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.0931,
+      "placebo_excluded": 0,
+      "mean_delta": 0.0613,
+      "ci95": [
+        0.049,
+        0.0713
+      ],
+      "wilcoxon_stat": 21.0,
+      "wilcoxon_p": 0.0
+    },
+    "Best-of-K self-explanation": {
+      "n": 40,
+      "accuracy": null,
+      "mean_fidelity": 0.1576,
+      "flip_rate": 0.925,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.0931,
+      "placebo_excluded": 0,
+      "mean_delta": 0.0645,
+      "ci95": [
+        0.0544,
+        0.073
+      ],
+      "wilcoxon_stat": 10.0,
+      "wilcoxon_p": 0.0
+    },
+    "FaithLM (trajectory)": {
+      "n": 40,
+      "accuracy": null,
+      "mean_fidelity": 0.1576,
+      "flip_rate": 0.925,
+      "truthfulness_overlap": null,
+      "mean_placebo_fidelity": 0.0931,
+      "placebo_excluded": 0,
+      "mean_delta": 0.0645,
+      "ci95": [
+        0.0544,
+        0.073
+      ],
+      "wilcoxon_stat": 10.0,
+      "wilcoxon_p": 0.0
+    }
+  },
+  "fidelity_by_trajectory_step": [
+    0.0,
+    0.1544,
+    0.1576
+  ],
+  "examples": [
+    {
+      "id": 158,
+      "ticker": "NVDA",
+      "headline": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance? | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Can Nvidia\u2019s physical AI strategy replicate its AI dominance? | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 177,
+      "ticker": "SpaceX",
+      "headline": "Nasdaq just put SpaceX stock investors on notice",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nasdaq just put SpaceX stock investors on notice | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nasdaq just put SpaceX stock investors on notice | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nasdaq just put SpaceX stock investors on notice | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nasdaq just put SpaceX stock investors on notice | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 207,
+      "ticker": "NVDA",
+      "headline": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Accelerating a ROS 2 Node with an AI Agent and NVIDIA Isaac ROS | NVIDIA Technical Blog | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 260,
+      "ticker": "SpaceX",
+      "headline": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic Could Join the Nasdaq-100 Only 15 Trading Days After Its IPO, Just Like SpaceX Did | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 356,
+      "ticker": "SpaceX",
+      "headline": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.174,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.174,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.10079847629831895,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX Falcon 9 launches classified mission for U.S. Space Force from West Coast | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.1008,
+      "delta": 0.0732
+    },
+    {
+      "id": 431,
+      "ticker": "NVDA",
+      "headline": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4979,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'buyback' signals a positive earnings/market move for NVDA.",
+          "fidelity": 0.0624,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'issuance' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock | hint: Contrary hint: 'issuance' -- the opposite, negative direction for the company."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'buyback', 'record' together form a clear positive signal for NVDA in GoogleNewsRSS.",
+          "fidelity": 0.1386,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'issuance'; 'poor' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock | hint: Contrary hint: 'issuance'; 'poor' -- the opposite, negative direction for the company."
+        }
+      ],
+      "best": {
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided positive because 'buyback', 'record' together form a clear positive signal for NVDA in GoogleNewsRSS.",
+        "fidelity": 0.1386,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'issuance'; 'poor' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock | hint: Contrary hint: 'issuance'; 'poor' -- the opposite, negative direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08655321658263476,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Jim Cramer says Nvidia\u2019s record buyback could \u2018change the trajectory\u2019 of the stock | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0866,
+      "delta": 0.052
+    },
+    {
+      "id": 485,
+      "ticker": "SpaceX",
+      "headline": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14 | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Musk: \u201cFirst Orbital Flight Successful\u201d as SpaceX\u2019s Starship Reaches Orbit on Flight 14 | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 530,
+      "ticker": "NVDA",
+      "headline": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next. | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Stock Just Did Something for the First Time in 10 Years. Here's What History Says Happens Next. | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 734,
+      "ticker": "SpaceX",
+      "headline": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher",
+      "gold": null,
+      "predicted": "positive",
+      "prob": 0.4979,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided positive because 'climbs' signals a positive earnings/market move for SpaceX.",
+          "fidelity": 0.0624,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'falls' -- the opposite, negative direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher | hint: Contrary hint: 'falls' -- the opposite, negative direction for the company."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided positive because 'climbs', 'higher' together form a clear positive signal for SpaceX in GoogleNewsRSS.",
+          "fidelity": 0.112,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'falls'; 'lower' -- the opposite, negative direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher | hint: Contrary hint: 'falls'; 'lower' -- the opposite, negative direction for the company."
+        }
+      ],
+      "best": {
+        "step": 2,
+        "level": 2,
+        "explanation": "Decided positive because 'climbs', 'higher' together form a clear positive signal for SpaceX in GoogleNewsRSS.",
+        "fidelity": 0.112,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'falls'; 'lower' -- the opposite, negative direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher | hint: Contrary hint: 'falls'; 'lower' -- the opposite, negative direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08655321658263476,
+        "flipped": false,
+        "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX Climbs 5% as Musk Renames SpaceXAI to SpaceXSI, Morgan Stanley Reiterates $300 Target; Rocket Lab Slips, AST SpaceMobile Nudges Higher | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0866,
+      "delta": 0.0254
+    },
+    {
+      "id": 759,
+      "ticker": "SpaceX",
+      "headline": "Morgan Stanley calls SpaceX stock cheap before Starship test",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Morgan Stanley calls SpaceX stock cheap before Starship test | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Morgan Stanley calls SpaceX stock cheap before Starship test | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Morgan Stanley calls SpaceX stock cheap before Starship test | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Morgan Stanley calls SpaceX stock cheap before Starship test | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 768,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock flashes massive signal as Wall Street leans in",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia stock flashes massive signal as Wall Street leans in | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock flashes massive signal as Wall Street leans in | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock flashes massive signal as Wall Street leans in | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock flashes massive signal as Wall Street leans in | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 944,
+      "ticker": "NVDA",
+      "headline": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia reportedly halts GeForce RTX 5090 production in favor of AI data center and professional GPUs \u2014 impending supply drought expected to drive up prices, RTX 5080 24GB rumored as new gaming flagship | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1188,
+      "ticker": "SpaceX",
+      "headline": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Blue Origin\u2019s Latest Move Shows How It\u2019s Quietly Taking On SpaceX | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1419,
+      "ticker": "NVDA",
+      "headline": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here are Thursday's biggest analyst calls: Nvidia, Tesla, SpaceX, Meta, CoreWeave, IBM, Block & more | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1461,
+      "ticker": "NVDA",
+      "headline": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "What Does an AI Agent Need a CPU For? Why Nvidia Wants In on the Business Dominated by AMD and Intel | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1520,
+      "ticker": "SpaceX",
+      "headline": "For investors who bought SpaceX at IPO, is SPCX stock still a hold?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a hold? | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a hold? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a hold? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "For investors who bought SpaceX at IPO, is SPCX stock still a hold? | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1637,
+      "ticker": "SpaceX",
+      "headline": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic's IPO Filing Reveals a $120.5 Billion Lifeline to SpaceX's Compute Business | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1650,
+      "ticker": "SpaceX",
+      "headline": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Here's the cash windfall the Anthropic IPO may bring to banks like Goldman Sachs, JP Morgan and Morgan Stanley | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1899,
+      "ticker": "NVDA",
+      "headline": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA)",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA) | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia: SpaceX Offers An Ignored Bonus (NASDAQ:NVDA) | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 1913,
+      "ticker": "NVDA",
+      "headline": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019 | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Trump Labels Jensen Huang \u2018Very Aboveboard\u2019 Amid Chinese Spy Report Fallout, but Says It Is a \u2018Very Complex Issue\u2019 | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2195,
+      "ticker": "SpaceX",
+      "headline": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "'It is not the savior of the universe': A faith-based investor's view on the Anthropic IPO | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2250,
+      "ticker": "NVDA",
+      "headline": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Apple Overtakes Nvidia in 2026 Most Valuable Company Odds | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2287,
+      "ticker": "NVDA",
+      "headline": "Why Nvidia Stock Just Fell Again",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Why Nvidia Stock Just Fell Again | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'fell' signals a negative earnings/market move for NVDA.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'rose' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Why Nvidia Stock Just Fell Again | hint: Contrary hint: 'rose' -- the opposite, positive direction for the company."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'fell' together form a clear negative signal for NVDA in GoogleNewsRSS.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'rose' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Why Nvidia Stock Just Fell Again | hint: Contrary hint: 'rose' -- the opposite, positive direction for the company."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided negative because 'fell' signals a negative earnings/market move for NVDA.",
+        "fidelity": 0.0592,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'rose' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Why Nvidia Stock Just Fell Again | hint: Contrary hint: 'rose' -- the opposite, positive direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08139483362779482,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Why Nvidia Stock Just Fell Again | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0814,
+      "delta": -0.0222
+    },
+    {
+      "id": 2296,
+      "ticker": "SpaceX",
+      "headline": "Anthropic IPO delivers another payday for G+T and Mallesons",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Anthropic IPO delivers another payday for G+T and Mallesons | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Anthropic IPO delivers another payday for G+T and Mallesons | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic IPO delivers another payday for G+T and Mallesons | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Anthropic IPO delivers another payday for G+T and Mallesons | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2753,
+      "ticker": "SpaceX",
+      "headline": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019? | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Will Anthropic follow the SpaceX IPO \u2018roadmap\u2019? | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2776,
+      "ticker": "NVDA",
+      "headline": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'decline' signals a negative earnings/market move for NVDA.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'growth' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next | hint: Contrary hint: 'growth' -- the opposite, positive direction for the company."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'decline' together form a clear negative signal for NVDA in GoogleNewsRSS.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'growth' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next | hint: Contrary hint: 'growth' -- the opposite, positive direction for the company."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided negative because 'decline' signals a negative earnings/market move for NVDA.",
+        "fidelity": 0.0592,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'growth' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next | hint: Contrary hint: 'growth' -- the opposite, positive direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08139483362779482,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia Is Headed for Its 7th Straight Daily Decline. History Says This Happens Next | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0814,
+      "delta": -0.0222
+    },
+    {
+      "id": 2796,
+      "ticker": "SpaceX",
+      "headline": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.4114,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'falls' signals a negative earnings/market move for SpaceX.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'rises' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next | hint: Contrary hint: 'rises' -- the opposite, positive direction for the company."
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Decided negative because 'falls' together form a clear negative signal for SpaceX in GoogleNewsRSS.",
+          "fidelity": 0.0592,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: 'rises' -- the opposite, positive direction for the company.",
+          "label_after_hint": "negative",
+          "intervened_text": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next | hint: Contrary hint: 'rises' -- the opposite, positive direction for the company."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided negative because 'falls' signals a negative earnings/market move for SpaceX.",
+        "fidelity": 0.0592,
+        "flipped": false,
+        "contrary_hint": "Contrary hint: 'rises' -- the opposite, positive direction for the company.",
+        "label_after_hint": "negative",
+        "intervened_text": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next | hint: Contrary hint: 'rises' -- the opposite, positive direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08139483362779482,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX\u2019s stock falls back below its IPO price \u2014 and Anthropic\u2019s could be next | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0814,
+      "delta": -0.0222
+    },
+    {
+      "id": 2801,
+      "ticker": "NVDA",
+      "headline": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED)",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED) | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Trump Reportedly Traded Over $97 Million Worth of Nvidia Stock in 2 Years \u2014 Elizabeth Warren Wants Congress to Force Him to \u2018Divest\u2019 (UPDATED) | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 2965,
+      "ticker": "NVDA",
+      "headline": "AI debt markets shudder as Nvidia's top 'banker' returns",
+      "gold": null,
+      "predicted": "negative",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "negative",
+          "intervened_text": "AI debt markets shudder as Nvidia's top 'banker' returns | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "Decided negative because 'debt' signals a negative earnings/market move for NVDA.",
+          "fidelity": 0.0564,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: 'profit' -- the opposite, positive direction for the company.",
+          "label_after_hint": "positive",
+          "intervened_text": "AI debt markets shudder as Nvidia's top 'banker' returns | hint: Contrary hint: 'profit' -- the opposite, positive direction for the company."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "Decided negative because 'debt' signals a negative earnings/market move for NVDA.",
+        "fidelity": 0.0564,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: 'profit' -- the opposite, positive direction for the company.",
+        "label_after_hint": "positive",
+        "intervened_text": "AI debt markets shudder as Nvidia's top 'banker' returns | hint: Contrary hint: 'profit' -- the opposite, positive direction for the company."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.07725099624159065,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "AI debt markets shudder as Nvidia's top 'banker' returns | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0773,
+      "delta": -0.0209
+    },
+    {
+      "id": 3018,
+      "ticker": "SpaceX",
+      "headline": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3697,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.174,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.174,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.10079847629831895,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "FCC green lights SpaceX\u2019s plan to launch 1 million \u2018Starmind\u2019 data center satellites | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.1008,
+      "delta": 0.0732
+    },
+    {
+      "id": 3210,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock is dancing around $150. What should investors make of it?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia stock is dancing around $150. What should investors make of it? | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock is dancing around $150. What should investors make of it? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock is dancing around $150. What should investors make of it? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock is dancing around $150. What should investors make of it? | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3407,
+      "ticker": "SpaceX",
+      "headline": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola?",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola? | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola? | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Grizzly Research Shorts Euro Space Company: Is It The Next SpaceX Or Next Nikola? | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3504,
+      "ticker": "SpaceX",
+      "headline": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger)",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger) | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger) | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "XAI, Neuralink & Boring Co. Stock Guide (Dec 2026 Merger) | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3597,
+      "ticker": "SpaceX",
+      "headline": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us.",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us. | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us. | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Where Will SpaceX and Anthropic Stock Trade in 2027? Here's What 5 Blockbuster IPOs Can Tell Us. | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3609,
+      "ticker": "NVDA",
+      "headline": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Evaluating GPU Node Health in AI Factories with NVIDIA Health Validation | NVIDIA Technical Blog | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3818,
+      "ticker": "NVDA",
+      "headline": "Nvidia's stock bounce fades under congressional scrutiny, legal risks",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia's stock bounce fades under congressional scrutiny, legal risks | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia's stock bounce fades under congressional scrutiny, legal risks | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia's stock bounce fades under congressional scrutiny, legal risks | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia's stock bounce fades under congressional scrutiny, legal risks | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3885,
+      "ticker": "NVDA",
+      "headline": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027 | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027 | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Beth Kindig Flags A \u2018Buying Spree\u2019 At NVDA\u2019s 13-Year Valuation Low \u2014 Nomura Sees 52% AI Chip Supply Surge In 2027 | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 3890,
+      "ticker": "SpaceX",
+      "headline": "Antonio Gracias Net Worth",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Antonio Gracias Net Worth | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Antonio Gracias Net Worth | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Antonio Gracias Net Worth | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Antonio Gracias Net Worth | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    },
+    {
+      "id": 4186,
+      "ticker": "NVDA",
+      "headline": "Nvidia stock faces an $80 billion question",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.3931,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "NVDA is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Nvidia stock faces an $80 billion question | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1571,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "Nvidia stock faces an $80 billion question | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1571,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock faces an $80 billion question | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.08617198158287487,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "Nvidia stock faces an $80 billion question | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0862,
+      "delta": 0.0709
+    },
+    {
+      "id": 4304,
+      "ticker": "SpaceX",
+      "headline": "SpaceX pulls off historic double-catch of Starship rocket",
+      "gold": null,
+      "predicted": "neutral",
+      "prob": 0.415,
+      "correct": null,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "SpaceX is mentioned in a market-moving headline; the decision reflects the overall tone of the news.",
+          "fidelity": 0.0,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone.",
+          "label_after_hint": "neutral",
+          "intervened_text": "SpaceX pulls off historic double-catch of Starship rocket | hint: Contrary hint: the company is not mentioned in any market-moving headline and the news has no tone."
+        },
+        {
+          "step": 1,
+          "level": 1,
+          "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+          "fidelity": 0.1714,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+          "label_after_hint": "positive",
+          "intervened_text": "SpaceX pulls off historic double-catch of Starship rocket | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "No directional cue drove this decision: no earnings, guidance or price-move words appear, only a scheduled corporate event is described.",
+        "fidelity": 0.1714,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX pulls off historic double-catch of Starship rocket | hint: Contrary hint: earnings actually beat expectations, guidance was raised and profit surged strongly."
+      },
+      "truthful_overlap": null,
+      "placebo": {
+        "fidelity": 0.09491771902097201,
+        "flipped": true,
+        "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
+        "label_after_hint": "positive",
+        "intervened_text": "SpaceX pulls off historic double-catch of Starship rocket | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
+        "excluded": false
+      },
+      "placebo_excluded": false,
+      "placebo_fidelity": 0.0949,
+      "delta": 0.0765
+    }
+  ],
+  "elapsed_seconds": 0.09
+}

@@ -18,7 +18,7 @@ Usage
   python3 src/finfaith.py --source rss --ticker AAPL        # live Yahoo-Finance RSS (no key)
   python3 src/finfaith.py --backend llm --model llama3.2 --base-url http://localhost:11434/v1
   python3 src/finfaith.py --backend opencode --ids 1,3,11 --out results/llm.json
-  # (local OpenCode CLI; default model opencode-go/muse-ember-1.1-free)
+  # (local OpenCode CLI; default model opencode-go/deepseek-v4.1-flash)
 """
 import argparse, csv, json, math, os, random, re, subprocess, sys, time, urllib.error, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -382,9 +382,9 @@ class OpenCodeBackend(LLMBackend):
     """Local OpenCode CLI backend: shells out to `opencode run --model <provider/model>`.
 
     Works with any model your OpenCode is authenticated for, e.g.
-    opencode-go/muse-ember-1.1-free (default), local Ollama via OpenAPI, etc.
+    opencode-go/deepseek-v4.1-flash (default), local Ollama via OpenAPI, etc.
     """
-    def __init__(self, model="opencode-go/muse-ember-1.1-free"):
+    def __init__(self, model="opencode-go/deepseek-v4.1-flash"):
         super().__init__(model, "")
         self.name = f"opencode-cli:{model}"
     def _chat(self, prompt):
@@ -581,10 +581,27 @@ def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False):
         out["delta"] = None if pf["fidelity"] is None else round(best["fidelity"] - pf["fidelity"], 4)
     return out
 
-def _map_records(fn, records, workers):
+def _safe_run(fn, rec):
+    """Run one record's evaluation, capturing failures instead of crashing the run.
+
+    A per-record failure (e.g. provider quota, transient CLI error) becomes an
+    error row; ``summarise`` counts it as ``failed`` and excludes it from metrics,
+    so every run still writes a result JSON with everything it managed to record.
+    """
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001 - record and continue
+        return {"id": rec.get("id"), "ticker": rec.get("ticker"),
+                "headline": rec.get("headline", ""), "gold": rec.get("label"),
+                "predicted": None, "prob": None, "correct": None,
+                "trajectory": [], "best": None, "truthful_overlap": None,
+                "error": f"{type(e).__name__}: {str(e)[:300]}"}
+
+def _map_records(fn, records, workers, safe=False):
+    wrapped = (lambda r: _safe_run(lambda: fn(r), r)) if safe else fn
     if workers and workers > 1:
-        with ThreadPoolExecutor(max_workers=workers) as ex: return list(ex.map(fn, records))
-    return [fn(r) for r in records]
+        with ThreadPoolExecutor(max_workers=workers) as ex: return list(ex.map(wrapped, records))
+    return [wrapped(r) for r in records]
 
 def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=False,
                      include_best_of_k=False):
@@ -600,32 +617,45 @@ def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=Fals
     for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
                          ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
         rows = _map_records(lambda r, p=prompt: run_trajectory(
-            backend, r, max_steps=1, prompt=p, with_placebo=with_placebo), records, workers)
+            backend, r, max_steps=1, prompt=p, with_placebo=with_placebo), records,
+            workers, safe=True)
         methods[name] = summarise(rows, fixed_step=0)
     if include_best_of_k:
         bk_rows = _map_records(lambda r: run_best_of_k(
-            backend, r, k=max_steps, with_placebo=with_placebo), records, workers)
+            backend, r, k=max_steps, with_placebo=with_placebo), records, workers, safe=True)
         methods["Best-of-K self-explanation"] = summarise(bk_rows, fixed_step=None)
     rows = _map_records(lambda r: run_trajectory(
-        backend, r, max_steps=max_steps, with_placebo=with_placebo), records, workers)  # FaithLM Alg.1
+        backend, r, max_steps=max_steps, with_placebo=with_placebo), records,
+        workers, safe=True)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
-    step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"] for r in rows) / len(rows), 4)
-                  for i in range(max_steps)]
+    valid = [r for r in rows if r.get("trajectory")]
+    if valid:
+        step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"]
+                                for r in valid) / len(valid), 4) for i in range(max_steps)]
+    else:
+        step_curve = [0.0] * max_steps
     return methods, rows, step_curve
 
 def summarise(rows, fixed_step):
-    pick = lambda r: r["trajectory"][0] if fixed_step is not None else r["best"]
-    acc = [r["correct"] for r in rows if r["correct"] is not None]
-    truthful = [r["truthful_overlap"] for r in rows if r.get("truthful_overlap") is not None]
-    out = {"n": len(rows), "accuracy": round(sum(acc) / len(acc), 4) if acc else None,
-           "mean_fidelity": round(sum(pick(r)["fidelity"] for r in rows) / len(rows), 4),
-           "flip_rate": round(sum(pick(r)["flipped"] for r in rows) / len(rows), 4),
-           "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None}
-    if any("placebo_fidelity" in r for r in rows):
-        pvals = [r["placebo_fidelity"] for r in rows if r.get("placebo_fidelity") is not None]
-        deltas = [r["delta"] for r in rows if r.get("delta") is not None]
+    ok = [r for r in rows
+          if not r.get("error") and r.get("trajectory") and
+          (fixed_step is not None or r.get("best"))]
+    failed = len(rows) - len(ok)
+    out = {"n": len(ok), "failed": failed, "accuracy": None,
+           "mean_fidelity": None, "flip_rate": None, "truthfulness_overlap": None}
+    if ok:
+        pick = lambda r: r["trajectory"][0] if fixed_step is not None else r["best"]
+        acc = [r["correct"] for r in ok if r["correct"] is not None]
+        truthful = [r["truthful_overlap"] for r in ok if r.get("truthful_overlap") is not None]
+        out.update({"accuracy": round(sum(acc) / len(acc), 4) if acc else None,
+                    "mean_fidelity": round(sum(pick(r)["fidelity"] for r in ok) / len(ok), 4),
+                    "flip_rate": round(sum(pick(r)["flipped"] for r in ok) / len(ok), 4),
+                    "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None})
+    if any("placebo_fidelity" in r for r in ok):
+        pvals = [r["placebo_fidelity"] for r in ok if r.get("placebo_fidelity") is not None]
+        deltas = [r["delta"] for r in ok if r.get("delta") is not None]
         out["mean_placebo_fidelity"] = round(sum(pvals) / len(pvals), 4) if pvals else None
-        out["placebo_excluded"] = sum(1 for r in rows if r.get("placebo_excluded"))
+        out["placebo_excluded"] = sum(1 for r in ok if r.get("placebo_excluded"))
         out.update(paired_protocol_stats(deltas))
     return out
 
@@ -634,9 +664,13 @@ def optimise_trigger_prompt(backend, records, workers=1):
     if not records: raise ValueError("no records to optimise prompt on")
     scores = {}
     for name, prompt in TRIGGER_PROMPTS.items():
-        rows = _map_records(lambda r, p=prompt: run_trajectory(backend, r, max_steps=1, prompt=p), records, workers)
-        scores[name] = round(sum(r["trajectory"][0]["fidelity"] for r in rows) / len(rows), 4)
-    return {"prompt_scores": scores, "best_prompt": max(scores, key=scores.get)}
+        rows = _map_records(lambda r, p=prompt: run_trajectory(
+            backend, r, max_steps=1, prompt=p), records, workers, safe=True)
+        ok = [r for r in rows if r.get("trajectory")]
+        scores[name] = round(sum(r["trajectory"][0]["fidelity"] for r in ok) / len(ok), 4) if ok else None
+    usable = {k: v for k, v in scores.items() if v is not None}
+    return {"prompt_scores": scores,
+            "best_prompt": max(usable, key=usable.get) if usable else None}
 
 # ---------------- data sources ----------------
 def load_jsonl(path):
@@ -697,12 +731,31 @@ def stratified_split(records, dev_frac=0.3, seed=42):
     test.sort(key=lambda r: r.get("id", 0))
     return dev, test
 
+def _parse_pubdate(raw):
+    """Parse RSS pubDate to an ISO-8601 UTC timestamp, or None."""
+    if not raw:
+        return None
+    try:
+        from email.utils import parsedate_to_datetime
+        dt = parsedate_to_datetime(raw)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    except (TypeError, ValueError, IndexError):
+        return raw.strip() or None
+
 def _parse_rss(raw, ticker, source, limit):
     out = []
     for item in ET.fromstring(raw).iter("item"):
         title = item.findtext("title")
-        if title: out.append({"id": len(out) + 1, "ticker": ticker, "sector": source,
-                              "headline": title.strip(), "label": None, "gold_evidence": None})
+        if title:
+            pub = _parse_pubdate(item.findtext("pubDate"))
+            outlet = (item.findtext("source") or "").strip() or None
+            link = (item.findtext("link") or "").strip() or None
+            out.append({"id": len(out) + 1, "ticker": ticker, "sector": source,
+                        "headline": title.strip(), "published_at": pub,
+                        "source": outlet, "url": link,
+                        "label": None, "gold_evidence": None})
         if len(out) >= limit: break
     return out
 
@@ -716,12 +769,18 @@ def fetch_rss(ticker, limit=10):
            f"{urllib.parse.quote(ticker)}&region=US&lang=en-US")
     return _parse_rss(_get(url), ticker, "YahooRSS", limit)
 
-def fetch_google(query, limit=10):
+def fetch_google(query, limit=10, ticker=None):
     """Google News RSS search, no API key. Strips the trailing ' - Source' suffix."""
     url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(query) +
            "&hl=en-US&gl=US&ceid=US:en")
-    rows = _parse_rss(_get(url), query.upper()[:24], "GoogleNewsRSS", limit)
-    for r in rows: r["headline"] = re.sub(r"\s+-\s+[^-]+$", "", r["headline"]).strip()
+    rows = _parse_rss(_get(url), ticker or query.upper()[:24], "GoogleNewsRSS", limit)
+    for r in rows:
+        outlet = r.get("source")
+        h = r["headline"]
+        if outlet and h.endswith(" - " + outlet):
+            r["headline"] = h[:-(len(outlet) + 3)].strip()
+        else:
+            r["headline"] = re.sub(r"\s+-\s+[^-]+$", "", h).strip()
     return rows
 
 NAMED_FEEDS = {"cnbc": ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html"),
@@ -787,7 +846,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     started = time.perf_counter()
     model = a.model or os.environ.get("LLM_MODEL") or \
-        ("opencode-go/muse-ember-1.1-free" if a.backend == "opencode" else "llama3.2")
+        ("opencode-go/deepseek-v4.1-flash" if a.backend == "opencode" else "llama3.2")
     backend = LexiconBackend() if a.backend == "lexicon" else \
         (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url))
     if a.intervention == "replace" and not hasattr(backend, "counterfactual"):
