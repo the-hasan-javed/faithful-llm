@@ -20,7 +20,7 @@ Usage
   python3 src/finfaith.py --backend opencode --ids 1,3,11 --out results/llm.json
   # (local OpenCode CLI; default model opencode-go/deepseek-v4.1-flash)
 """
-import argparse, csv, json, math, os, random, re, subprocess, sys, time, urllib.error, urllib.request, urllib.parse
+import argparse, csv, json, math, os, random, re, subprocess, sys, threading, time, urllib.error, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import xml.etree.ElementTree as ET
@@ -297,18 +297,43 @@ class LexiconBackend:
         opp = "negative" if label == "positive" else "positive"
         return f"Contrary hint: " + "; ".join(f"'{f}'" for f in flips) + f" -- the opposite, {opp} direction for {t}."
 
+def _extract_label_logprobs(choice):
+    """Extract calibrated softmax distribution over LABELS from OpenAI-style logprobs, if present."""
+    lp_content = ((choice.get("logprobs") or {}).get("content")) or []
+    scores = {}
+    for entry in lp_content:
+        for cand in entry.get("top_logprobs") or []:
+            tok = cand.get("token", "").strip().strip('"\'.,:').lower()
+            if tok in LABELS and tok not in scores:
+                scores[tok] = float(cand["logprob"])
+        if len(scores) == len(LABELS):
+            break
+    if not scores:
+        return None
+    min_lp = min(scores.values()) - 10.0
+    probs = softmax([scores.get(l, min_lp) for l in LABELS])
+    dist = dict(zip(LABELS, probs))
+    return max(dist, key=dist.get), dist
+
+
 class LLMBackend:
     """Real FaithLM with an OpenAI-compatible chat API (Ollama / OpenAI / Groq...)."""
     retries = 3
-    def __init__(self, model, base_url, api_key=None):
+    def __init__(self, model, base_url, api_key=None, use_logprobs=False):
         self.model, self.base_url = model, base_url.rstrip("/")
         self.key = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.name = f"llm:{model}@{base_url}"
         self._pcache = {}
+        self._lock = threading.Lock()
+        self.use_logprobs = use_logprobs
         self.mode = "append"  # intervention: "append" hint to X, or "replace" cited evidence in X
-    def _chat(self, prompt):
-        body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}],
-                           "temperature": 0}).encode()
+    def _post_chat(self, prompt, temperature=0, logprobs=False):
+        payload = {"model": self.model, "messages": [{"role": "user", "content": prompt}],
+                   "temperature": temperature}
+        if logprobs:
+            payload["logprobs"] = True
+            payload["top_logprobs"] = 5
+        body = json.dumps(payload).encode()
         headers = {"Content-Type": "application/json",
                    **({"Authorization": f"Bearer {self.key}"} if self.key else {})}
         last = None
@@ -316,31 +341,46 @@ class LLMBackend:
             try:
                 req = urllib.request.Request(f"{self.base_url}/chat/completions", data=body, headers=headers)
                 with urllib.request.urlopen(req, timeout=120) as r:
-                    return json.load(r)["choices"][0]["message"]["content"]
+                    return json.load(r)["choices"][0]
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError,
                     KeyError, IndexError, TypeError) as e:
                 last = e
                 if attempt + 1 < self.retries:
                     time.sleep(0.5 * (2 ** attempt))
         raise RuntimeError(f"llm request failed after {self.retries} attempts: {last}")
+    def _chat(self, prompt, temperature=0):
+        return self._post_chat(prompt, temperature=temperature)["message"]["content"]
     def predict(self, text, hint=None):
         key = (text, hint)
-        if key in self._pcache: return self._pcache[key]
+        with self._lock:
+            if key in self._pcache:
+                return self._pcache[key]
         p = ("Classify the sentiment of this financial headline as negative, neutral or positive. "
              "Reply ONLY JSON {\"label\": ..., \"confidence\": 0-100}.\n"
              + (f"Additional context to consider: {hint}\n" if hint else "") + f"Headline: {text}")
-        lab, c = parse_prediction_reply(self._chat(p))
-        dist = {l: (1 - c) / 2 for l in LABELS}; dist[lab] = c
-        self._pcache[key] = (lab, dist)
+        if self.use_logprobs:
+            choice = self._post_chat(p, temperature=0, logprobs=True)
+            lp_res = _extract_label_logprobs(choice)
+            if lp_res is not None:
+                lab, dist = lp_res
+            else:
+                lab, c = parse_prediction_reply(choice["message"]["content"])
+                dist = {l: (1 - c) / 2 for l in LABELS}; dist[lab] = c
+        else:
+            lab, c = parse_prediction_reply(self._chat(p))
+            dist = {l: (1 - c) / 2 for l in LABELS}; dist[lab] = c
+        with self._lock:
+            self._pcache[key] = (lab, dist)
         return lab, dist
-    def explain(self, rec, label, level, trajectory=None, prompt=None):
+    def explain(self, rec, label, level, trajectory=None, prompt=None, temperature=0):
         fmt = lambda t: (t["explanation"], t["fidelity"]) if isinstance(t, dict) else t
         hist = "\n".join(f"- [fidelity {s}] {e}" for e, s in map(fmt, trajectory or []))
         p = (f"{prompt or 'Cite the exact words that drove the decision.'}\n"
              f"The model classified this headline as {label}: \"{rec['headline']}\"\n"
              + (f"Previous explanations (improve fidelity):\n{hist}\n" if hist else "")
              + "One sentence only. Reply ONLY the explanation; do not mention prior explanations or scores.")
-        out = self._chat(p).strip().strip('"')
+        raw = self._chat(p) if temperature == 0 else self._chat(p, temperature=temperature)
+        out = raw.strip().strip('"')
         return re.sub(r"^(explanation\s*:\s*)", "", out, flags=re.I).strip()
     def counterfactual(self, rec, explanation, hint, level):
         """Replace-mode intervention: rewrite headline with cited evidence flipped (semantic masking).
@@ -377,6 +417,38 @@ class LLMBackend:
         return "Contrary hint: " + self._chat(
             f"Rewrite this explanation stating the opposite meaning, keeping the same style AND the same "
             f"financial keywords with opposite direction (e.g. beat->miss, raise->cut).\nExplanation: {explanation}").strip()
+
+class CompositeBackend:
+    """Decouples target classifier f from explainer/intervenor g."""
+    def __init__(self, target, explainer):
+        self.target = target
+        self.explainer = explainer
+        self.name = f"{target.name}+explainer:{explainer.name}"
+    @property
+    def mode(self):
+        return getattr(self.target, "mode", "append")
+    @mode.setter
+    def mode(self, value):
+        self.target.mode = value
+        self.explainer.mode = value
+    def predict(self, text, hint=None):
+        return self.target.predict(text, hint=hint)
+    def explain(self, rec, label, level, trajectory=None, prompt=None, temperature=0):
+        if temperature != 0:
+            try:
+                return self.explainer.explain(rec, label, level, trajectory=trajectory, prompt=prompt, temperature=temperature)
+            except TypeError:
+                pass
+        return self.explainer.explain(rec, label, level, trajectory=trajectory, prompt=prompt)
+    def negate(self, explanation, rec, label, level):
+        return self.explainer.negate(explanation, rec, label, level)
+    def counterfactual(self, rec, explanation, hint, level):
+        return self.explainer.counterfactual(rec, explanation, hint, level)
+    def placebo_negate(self, explanation, rec, label, level):
+        return self.explainer.placebo_negate(explanation, rec, label, level)
+    def placebo_counterfactual(self, rec, explanation, hint, level):
+        return self.explainer.placebo_counterfactual(rec, explanation, hint, level)
+
 
 class OpenCodeBackend(LLMBackend):
     """Local OpenCode CLI backend: shells out to `opencode run --model <provider/model>`.
@@ -422,25 +494,78 @@ def fidelity(backend, rec, label, prob, explanation, level):
         lab2, dist2 = backend.predict(rec["headline"], hint=hint)
     return prob - dist2[label], lab2 != label, hint, lab2, text2
 
-def placebo_fidelity(backend, rec, label, prob, explanation, level):
+_STOP_WORDS = {"a", "an", "the", "and", "or", "of", "to", "on", "in", "for", "with",
+               "its", "as", "at", "by", "is", "are", "was", "were", "that", "this",
+               "hint", "placebo", "contrary", "contradictory", "because", "decided"}
+
+def validate_placebo(headline, explanation, hint, placebo_text, mode="append"):
+    """Validate unmentioned-content and length-parity properties of a placebo intervention."""
+    ptoks = [t for t in tokenize(placebo_text or "") if t not in _STOP_WORDS]
+    etoks = set(t for t in tokenize(explanation or "") if t not in _STOP_WORDS)
+    htoks = [t for t in tokenize(hint or "") if t not in _STOP_WORDS]
+    ref = etoks | (set(t for t in tokenize(headline or "") if t not in _STOP_WORDS) if mode == "append" else set())
+    overlap = (len(set(ptoks) & ref) / len(set(ptoks))) if ptoks else 0.0
+    len_ratio = len(ptoks) / max(1, len(htoks))
+    unmentioned_ok = overlap < 0.5
+    length_ok = 0.3 <= len_ratio <= 3.5
+    return {"unmentioned_ok": unmentioned_ok, "length_ok": length_ok,
+            "overlap": round(overlap, 3), "length_ratio": round(len_ratio, 3),
+            "valid": unmentioned_ok and length_ok}
+
+
+def occlusion_fidelity(backend, rec, label, prob, explanation):
+    """Convergent perturbation measure: mask/remove cited headline tokens and measure probability drop."""
+    headline = rec["headline"]
+    htoks = tokenize(headline)
+    etoks = set(t for t in tokenize(explanation or "") if t not in _STOP_WORDS)
+    cited = [t for t in htoks if t in etoks]
+    if not cited:
+        return 0.0
+    pattern = re.compile(r"\b(" + "|".join(re.escape(t) for t in set(cited)) + r")\b", re.I)
+    occluded = re.sub(r"\s+", " ", pattern.sub("[MASK]", headline)).strip()
+    _, dist2 = backend.predict(occluded)
+    return round(prob - dist2[label], 4)
+
+
+def holm_bonferroni(p_values):
+    """Holm-Bonferroni step-down adjusted p-values for multiple comparisons."""
+    indexed = [(k, v) for k, v in p_values.items() if v is not None]
+    m = len(indexed)
+    if m == 0:
+        return {}
+    indexed.sort(key=lambda kv: kv[1])
+    adj = {}
+    running_max = 0.0
+    for rank, (k, p) in enumerate(indexed):
+        val = min(1.0, p * (m - rank))
+        running_max = max(running_max, val)
+        adj[k] = round(running_max, 6)
+    return adj
+
+
+def placebo_fidelity(backend, rec, label, prob, explanation, level, hint=None):
     """Matched placebo contradiction: content NOT mentioned in X or E.
 
     Returns a dict mirroring ``fidelity``. In replace mode the case is marked
     excluded when no unmentioned headline evidence exists.
     """
-    hint = backend.placebo_negate(explanation, rec, label, level)
-    if getattr(backend, "mode", "append") == "replace":
-        text2 = backend.placebo_counterfactual(rec, explanation, hint, level)
+    mode = getattr(backend, "mode", "append")
+    phint = backend.placebo_negate(explanation, rec, label, level)
+    if mode == "replace":
+        text2 = backend.placebo_counterfactual(rec, explanation, phint, level)
         if text2 is None:
-            return {"fidelity": None, "flipped": None, "contrary_hint": hint,
-                    "label_after_hint": None, "intervened_text": None, "excluded": True}
+            return {"fidelity": None, "flipped": None, "contrary_hint": phint,
+                    "label_after_hint": None, "intervened_text": None, "excluded": True,
+                    "validation": None}
         lab2, dist2 = backend.predict(text2)
+        val = validate_placebo(rec["headline"], explanation, hint, text2, mode="replace")
     else:
-        text2 = rec["headline"] + " | placebo hint: " + hint
-        lab2, dist2 = backend.predict(rec["headline"], hint=hint)
+        text2 = rec["headline"] + " | placebo hint: " + phint
+        lab2, dist2 = backend.predict(rec["headline"], hint=phint)
+        val = validate_placebo(rec["headline"], explanation, hint, phint, mode="append")
     return {"fidelity": prob - dist2[label], "flipped": lab2 != label,
-            "contrary_hint": hint, "label_after_hint": lab2,
-            "intervened_text": text2, "excluded": False}
+            "contrary_hint": phint, "label_after_hint": lab2,
+            "intervened_text": text2, "excluded": False, "validation": val}
 
 
 def bootstrap_ci(values, n_boot=2000, seed=42, alpha=0.05):
@@ -544,7 +669,8 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None, with_placebo=False):
            "correct": (rec.get("label") == label) if rec.get("label") else None,
            "trajectory": traj, "best": best, "truthful_overlap": truthful}
     if with_placebo:
-        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"])
+        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"],
+                              hint=best.get("contrary_hint"))
         out["placebo"] = pf
         out["placebo_excluded"] = pf["excluded"]
         out["placebo_fidelity"] = None if pf["fidelity"] is None else round(pf["fidelity"], 4)
@@ -552,7 +678,7 @@ def run_trajectory(backend, rec, max_steps=3, prompt=None, with_placebo=False):
     return out
 
 
-def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False):
+def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False, explain_temperature=0.7):
     """Best-of-K self-explanation baseline: K attempts, no feedback, same selection score."""
     if k < 1:
         raise ValueError("k must be >= 1")
@@ -561,7 +687,10 @@ def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False):
     label, dist = backend.predict(rec["headline"]); prob = dist[label]
     attempts = []
     for i in range(k):
-        expl = backend.explain(rec, label, lv, trajectory=None, prompt=prompt)
+        try:
+            expl = backend.explain(rec, label, lv, trajectory=None, prompt=prompt, temperature=explain_temperature)
+        except TypeError:
+            expl = backend.explain(rec, label, lv, trajectory=None, prompt=prompt)
         s, flipped, hint, lab2, text2 = fidelity(backend, rec, label, prob, expl, lv)
         attempts.append({"step": i, "level": lv, "explanation": expl, "fidelity": round(s, 4),
                          "flipped": flipped, "contrary_hint": hint, "label_after_hint": lab2,
@@ -574,7 +703,8 @@ def run_best_of_k(backend, rec, k=3, prompt=None, with_placebo=False):
            "correct": (rec.get("label") == label) if rec.get("label") else None,
            "trajectory": attempts, "best": best, "truthful_overlap": truthful}
     if with_placebo:
-        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"])
+        pf = placebo_fidelity(backend, rec, label, prob, best["explanation"], best["level"],
+                              hint=best.get("contrary_hint"))
         out["placebo"] = pf
         out["placebo_excluded"] = pf["excluded"]
         out["placebo_fidelity"] = None if pf["fidelity"] is None else round(pf["fidelity"], 4)
@@ -629,6 +759,11 @@ def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=Fals
         workers, safe=True)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
     valid = [r for r in rows if r.get("trajectory")]
+    if with_placebo:
+        raw_p = {name: m.get("wilcoxon_p") for name, m in methods.items()}
+        adj_p = holm_bonferroni(raw_p)
+        for name, p_adj in adj_p.items():
+            methods[name]["wilcoxon_p_adj"] = p_adj
     if valid:
         step_curve = [round(sum(r["trajectory"][min(i, len(r["trajectory"]) - 1)]["fidelity"]
                                 for r in valid) / len(valid), 4) for i in range(max_steps)]
@@ -831,6 +966,9 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=10)
     ap.add_argument("--backend", choices=["lexicon", "llm", "opencode"], default="lexicon")
     ap.add_argument("--model", default=None, help="LLM model id (default depends on backend)")
+    ap.add_argument("--explainer-model", default=None, help="optional separate explainer model id (decouples g from f)")
+    ap.add_argument("--logprobs", action="store_true", help="use token logprobs for calibrated p(Y|X) when supported")
+    ap.add_argument("--convergent", action="store_true", help="compute convergent Spearman correlation vs occlusion faithfulness")
     ap.add_argument("--base-url", default=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1"))
     ap.add_argument("--ids", default=None, help="comma-separated record ids, file source only (e.g. 1,3,11)")
     ap.add_argument("--intervention", choices=["append", "replace"], default=None,
@@ -848,7 +986,10 @@ def main(argv=None):
     model = a.model or os.environ.get("LLM_MODEL") or \
         ("opencode-go/deepseek-v4.1-flash" if a.backend == "opencode" else "llama3.2")
     backend = LexiconBackend() if a.backend == "lexicon" else \
-        (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url))
+        (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url, use_logprobs=a.logprobs))
+    if a.explainer_model and a.backend != "lexicon":
+        explainer = OpenCodeBackend(a.explainer_model) if a.backend == "opencode" else LLMBackend(a.explainer_model, a.base_url)
+        backend = CompositeBackend(backend, explainer)
     if a.intervention == "replace" and not hasattr(backend, "counterfactual"):
         ap.error("--intervention replace requires --backend llm or --backend opencode")
     if a.max_steps < 1:
@@ -885,6 +1026,11 @@ def main(argv=None):
               "examples": rows}
     if a.optimise_prompt:
         result["trigger_prompt_optimisation"] = optimise_trigger_prompt(backend, records, workers=a.workers)
+    if a.convergent:
+        ok_rows = [r for r in rows if not r.get("error") and r.get("best")]
+        occ = [occlusion_fidelity(backend, r, r["predicted"], r["prob"], r["best"]["explanation"]) for r in ok_rows]
+        flm = [r["best"]["fidelity"] for r in ok_rows]
+        result["convergent_spearman"] = spearman_rank(flm, occ)
     result["elapsed_seconds"] = round(time.perf_counter() - started, 2)
     outp = Path(a.out); outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(result, indent=2))

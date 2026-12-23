@@ -331,5 +331,77 @@ class TestFinFaithLM(unittest.TestCase):
         b._chat = lambda p: "Apple misses expectations as weak demand drags results"
         self.assertIn("misses", b.placebo_counterfactual(self.records[0], "citation", hint, 2))
 
+    def test_extract_label_logprobs_calibrates_distribution(self):
+        choice = {
+            "message": {"content": '{"label": "positive", "confidence": 99}'},
+            "logprobs": {"content": [{"top_logprobs": [
+                {"token": "positive", "logprob": -0.2},
+                {"token": "neutral", "logprob": -2.0},
+                {"token": "negative", "logprob": -4.0},
+            ]}]}
+        }
+        lab, dist = F._extract_label_logprobs(choice)
+        self.assertEqual(lab, "positive")
+        self.assertAlmostEqual(sum(dist.values()), 1.0, places=5)
+        self.assertGreater(dist["positive"], dist["neutral"])
+        self.assertGreater(dist["neutral"], dist["negative"])
+
+    def test_composite_backend_decouples_target_and_explainer(self):
+        target = F.LexiconBackend()
+        explainer = F.LLMBackend("explainer-m", "http://localhost:9/v1")
+        explainer._chat = lambda p: "Decided positive because beats expectations."
+        comp = F.CompositeBackend(target, explainer)
+        lab, _ = comp.predict(self.records[0]["headline"])
+        self.assertEqual(lab, "positive")
+        exp = comp.explain(self.records[0], lab, 1)
+        self.assertIn("beats expectations", exp)
+
+    def test_validate_placebo_checks_overlap_and_length(self):
+        ok = F.validate_placebo(
+            "Apple beats expectations", "positive because beats expectations",
+            "Contrary hint: misses expectations", "an unrelated regional index weakens"
+        )
+        self.assertTrue(ok["valid"])
+        bad = F.validate_placebo(
+            "Apple beats expectations", "positive because beats expectations",
+            "Contrary hint: misses expectations", "Apple beats expectations"
+        )
+        self.assertFalse(bad["unmentioned_ok"])
+        self.assertFalse(bad["valid"])
+
+    def test_holm_bonferroni_adjusts_p_values(self):
+        adj = F.holm_bonferroni({"m1": 0.003, "m2": 0.01, "m3": 0.04})
+        self.assertEqual(adj["m1"], 0.009)
+        self.assertEqual(adj["m2"], 0.02)
+        self.assertEqual(adj["m3"], 0.04)
+
+    def test_occlusion_fidelity_masks_cited_tokens(self):
+        b = F.LexiconBackend()
+        rec = self.records[0]
+        lab, dist = b.predict(rec["headline"])
+        occ = F.occlusion_fidelity(b, rec, lab, dist[lab], "Decided positive because 'beats' and 'surges'")
+        self.assertGreater(occ, 0.0)
+
+    def test_best_of_k_uses_stochastic_temperature_when_supported(self):
+        temps = []
+        b = F.LLMBackend("m", "http://localhost:9/v1")
+        def fake_chat(prompt, temperature=0):
+            temps.append(temperature)
+            if "Classify" in prompt:
+                return '{"label": "positive", "confidence": 85}'
+            return "positive because beats expectations"
+        b._chat = fake_chat
+        F.run_best_of_k(b, self.records[0], k=2, explain_temperature=0.7)
+        self.assertIn(0.7, temps)
+        self.assertIn(0, temps)
+
+    def test_cli_convergent_and_holm_bonferroni(self):
+        with tempfile.TemporaryDirectory() as td:
+            outp = Path(td) / "conv.json"
+            res = F.main(["--backend", "lexicon", "--placebo", "--convergent",
+                          "--ids", "1,3,4,11,14,16", "--out", str(outp)])
+            self.assertIn("convergent_spearman", res)
+            self.assertIn("wilcoxon_p_adj", res["methods"]["FaithLM (trajectory)"])
+
 if __name__ == "__main__":
     unittest.main()
