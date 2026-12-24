@@ -59,7 +59,8 @@
 \begin{center}
 {\LARGE\bfseries Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness of LLM Explanations for Financial News Sentiment\par}
 \vspace{8pt}
-{\large FinFaithLM Project, GenAI Semester III\par}
+{\large Hasan Javed (MS), Armish (MS), and Nida (PhD)\par}
+{\normalsize FinFaithLM Project, GenAI Semester III\par}
 {\normalsize\itshape Department of Artificial Intelligence, Air University, Islamabad, Pakistan\par}
 \vspace{10pt}
 \end{center}
@@ -82,7 +83,7 @@ S_E = p(Y \mid X) - p(Y \mid X_{\neg E}),
 \end{equation}
 where $X_{\neg E}$ denotes the input intervened with $\neg E$. If $E$ captures decision-relevant evidence, contradicting it should substantially reduce $p(Y \mid X)$ and potentially flip the discrete label ($Y' \neq Y$); if $E$ is merely decorative, $S_E \approx 0$.
 
-Yet a raw shift $S_E > 0$ admits an alternative explanation: the model may simply be susceptible to any contradictory text, regardless of whether the contradicted content was cited in $E$ or drove the original decision. Furthermore, appending $\neg E$ to a short financial headline differs fundamentally from rewriting the headline to flip the cited evidence. To investigate these questions rigorously, we build \textbf{FinFaithLM} and address three research questions:
+Yet a raw shift $S_E > 0$ admits an alternative explanation: the model may simply be susceptible to any contradictory text, regardless of whether the contradicted content was cited in $E$ or drove the original decision. Appending $\neg E$ to a short financial headline is a different operation from rewriting the headline to flip the cited evidence. We build \textbf{FinFaithLM} to test both points and address three research questions:
 \begin{itemize}
     \item \textbf{RQ1 (Transfer):} To what extent does FaithLM's contrary-hint intervention transfer to three-class financial-news sentiment?
     \item \textbf{RQ2 (Placebo Control):} Do contradictions of explained content shift predictions significantly more than matched placebo contradictions of unmentioned content ($\Delta = S_{\text{explained}} - S_{\text{placebo}} > 0$)?
@@ -99,7 +100,7 @@ Our contributions are threefold:
 \section{Related Work}
 \label{sec:related}
 \subsection{Faithfulness of Natural-Language Explanations}
-Approaches to evaluating explanation faithfulness span several methodological families: input counterfactuals and feature edits~\cite{atanasova2023counterfactual}, biasing-hint tests in CoT~\cite{turpin2023cot}, rationale removal and sufficiency/comprehensiveness in ERASER~\cite{deyoung2020eraser}, consistency-based attribution alignment such as CC-SHAP~\cite{parcalabescu2024ccshap}, and causal frameworks for faithfulness metrics~\cite{zaman2025causal}. Madsen et al.~\cite{madsen2024selfexp} showed that self-explanation faithfulness varies substantially across models, tasks, and explanation forms, while Wang et al.~\cite{wang2023selfconsistency} established that self-consistency improves reasoning accuracy---an accuracy gain that by itself says nothing about explanation faithfulness. FaithLM~\cite{chuang2026faithlm} bridges post-hoc free-text explanations and counterfactual testing by optimizing both explanations and trigger prompts against the contrary-hint shift $S_E$. Our work extends FaithLM with a matched placebo control and separates input-preserving (\textit{append}) from input-rewriting (\textit{replace}) interventions.
+Approaches to evaluating explanation faithfulness span several methodological families: input counterfactuals and feature edits~\cite{atanasova2023counterfactual}, biasing-hint tests in CoT~\cite{turpin2023cot}, rationale removal and sufficiency/comprehensiveness in ERASER~\cite{deyoung2020eraser}, consistency-based attribution alignment such as CC-SHAP~\cite{parcalabescu2024ccshap}, and causal frameworks for faithfulness metrics~\cite{zaman2025causal}. Madsen et al.~\cite{madsen2024selfexp} showed that self-explanation faithfulness varies substantially across models, tasks, and explanation forms, while Wang et al.~\cite{wang2023selfconsistency} established that self-consistency improves reasoning accuracy. That gain says nothing about explanation faithfulness. FaithLM~\cite{chuang2026faithlm} bridges post-hoc free-text explanations and counterfactual testing by optimizing both explanations and trigger prompts against the contrary-hint shift $S_E$. Our work extends FaithLM with a matched placebo control and separates input-preserving (\textit{append}) from input-rewriting (\textit{replace}) interventions.
 
 \subsection{Financial Sentiment Analysis and Explainability}
 Financial NLP relies on domain benchmarks such as Financial PhraseBank~\cite{malo2014phrasebank}, domain lexicons such as Loughran--McDonald~\cite{loughranmcdonald2011}, and domain-pretrained encoders such as FinBERT~\cite{araci2019finbert}. Rather than auditing token attributions of encoder classifiers, we evaluate free-text post-hoc explanations of generative LLMs under controlled contrary-hint interventions.
@@ -109,6 +110,7 @@ Financial NLP relies on domain benchmarks such as Financial PhraseBank~\cite{mal
 
 \begin{figure}[t]
 \centering
+\resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[
     node distance=0.56cm and 0.38cm,
     box/.style={draw=black!50, line width=0.65pt, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4.5pt, fill=gray!6, minimum height=0.64cm},
@@ -137,10 +139,11 @@ Financial NLP relies on domain benchmarks such as Financial PhraseBank~\cite{mal
 \draw[arr] (int) -- node[left, font=\tiny, text=black!65]{re-query} (f2);
 \draw[arr] (f2) -- (met);
 \draw[arr, dashed, rounded corners=4pt, blue!65!black] let \p1 = (g.east), \p2 = (met.east) in
-    (met.east) -- ({max(\x1,\x2)+0.34cm}, \y2) -- ({max(\x1,\x2)+0.34cm}, \y1)
-    node[midway, right, font=\tiny, align=left, text=blue!65!black]{Alg.\ 1\\refine\\if no flip}
+    (met.east) -- ({max(\x1,\x2)+0.5cm}, \y2) -- ({max(\x1,\x2)+0.5cm}, \y1)
+    node[midway, right, font=\tiny, align=left, text=blue!65!black]{Alg.\ 1 refine\\if no flip}
     -- (g.east);
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{FinFaithLM evaluation loop. Target $f$ predicts $Y$ and $p(Y\mid X)$; explainer $g$ generates $E$; a contrary hint $\neg E$ (or matched placebo $P$) is applied via \textit{append} or \textit{replace}; $f$ is re-queried to compute $S_E$, flip rate, and $\Delta$.}
 \label{fig:pipeline}
 \end{figure}
@@ -166,7 +169,7 @@ We compare four explanation methods under a unified interface:
 We also implement FaithLM's~\cite{chuang2026faithlm} trigger-prompt optimization (Alg.~2), scoring three candidate prompts: $P_0$ (generic, level~0), $P_1$ (exact words, level~1), and $P_2$ (exact words, direction, and combined magnitude, level~2).
 
 \subsection{Intervention Modes and Matched Placebo Control}
-A central methodological finding in FinFaithLM is that how $\neg E$ is applied fundamentally alters the test:
+How $\neg E$ is applied changes what the test measures:
 \begin{itemize}
     \item \textbf{Append (paper-literal):} $f$ is conditioned on the original headline $X$ together with $\neg E$ as additional context. The input text $X$ itself is unchanged.
     \item \textbf{Replace (semantic counterfactual):} The headline $X$ is rewritten by replacing the sentiment evidence cited in $E$ with opposite evidence described by $\neg E$, preserving company/ticker and style. Because \textit{replace} modifies $X$ directly, high $S_E$ under \textit{replace} is a sensitivity stress test rather than standalone proof of faithfulness.
@@ -278,13 +281,13 @@ Set ($n$) & Method & Interv. & $S_E$ & Flip & Overlap \\
 \subsection{100-Day Stratified Study: GPT-6 Luna}
 Table~\ref{tab:gpt6} presents the full controlled-protocol evaluation on GPT-6 Luna over \texttt{eval\_100d.jsonl} ($n=40$). Under \textit{replace} with placebo and equal-budget controls, FaithLM achieves the highest raw fidelity ($S_E = 0.807$) and flip rate ($97.5\%$), outperforming Best-of-$K$ ($0.738$, $90.0\%$), CoT-style ($0.715$, $87.5\%$), and SelfExp ($0.692$, $85.0\%$). Per-entity FaithLM fidelity is $0.780$ on NVDA ($95.0\%$ flips) and $0.834$ on SpaceX ($100.0\%$ flips).
 
-Crucially, replace-placebo exclusions are substantial: 24/40 for SelfExp, 30/40 for CoT-style, 36/40 for Best-of-$K$, and 28/40 for FaithLM. This occurs because high-fidelity explanations on short headlines often cite every sentiment-bearing phrase, leaving no unmentioned detail for a replace-placebo rewrite. On the valid paired subsets, $\Delta$ remains positive and statistically significant for FaithLM ($\Delta = 0.603$, 95\% CI $[0.383, 0.782]$, Holm-adjusted $p = 0.021$; the exact Wilcoxon $p = 0.005$ recomputed from the stored per-instance $\Delta$ values), CoT-style ($\Delta = 0.508$, Holm $p = 0.021$), and SelfExp ($\Delta = 0.417$, Holm $p = 0.012$), whereas Best-of-$K$ ($n=4$ valid pairs) is underpowered: at $n=4$ the exact Wilcoxon test cannot reach $p < 0.05$ (minimum achievable $p = 0.125$).
+Replace-placebo exclusions are large: 24/40 for SelfExp, 30/40 for CoT-style, 36/40 for Best-of-$K$, and 28/40 for FaithLM. This occurs because high-fidelity explanations on short headlines often cite every sentiment-bearing phrase, leaving no unmentioned detail for a replace-placebo rewrite. On the valid paired subsets, $\Delta$ remains positive and statistically significant for FaithLM ($\Delta = 0.603$, 95\% CI $[0.383, 0.782]$, Holm-adjusted $p = 0.021$; the exact Wilcoxon $p = 0.005$ recomputed from the stored per-instance $\Delta$ values), CoT-style ($\Delta = 0.508$, Holm $p = 0.021$), and SelfExp ($\Delta = 0.417$, Holm $p = 0.012$), whereas Best-of-$K$ ($n=4$ valid pairs) is underpowered: at $n=4$ the exact Wilcoxon test cannot reach $p < 0.05$ (minimum achievable $p = 0.125$).
 
 Under the paper-literal \textit{append} intervention on the same 40 headlines, scores drop sharply across all methods: SelfExp $S_E = 0.159$ (25.0\% flips), CoT-style $0.060$ (12.5\% flips), and FaithLM $0.306$ (40.0\% flips). Fig.~\ref{fig:append_replace} visualizes this intervention gap, and Fig.~\ref{fig:trajectories} shows trajectory progression across refinement steps.
 
 \begin{table}[t]
 \centering
-\caption{GPT-6 Luna on 100-Day Sample ($n=40$): \textit{Replace} Protocol vs.\ \textit{Append}. $p$ = Holm-adjusted Wilcoxon $p$ over the four replace methods (Best-of-$K$: $n=4$ valid pairs, exact test minimum $p=0.125$, shown as ---).}
+\caption{GPT-6 Luna on 100-Day Sample ($n=40$): \textit{Replace} Protocol vs.\ \textit{Append}. $p$ = Holm-adjusted Wilcoxon $p$ over the four replace methods (Best-of-$K$: $n=4$ valid pairs, exact test minimum $p=0.125$, shown as n/a).}
 \label{tab:gpt6}
 \scriptsize
 \setlength{\tabcolsep}{2.1pt}
@@ -295,7 +298,7 @@ Mode & Method & $S_E$ & Flip & Valid & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 \multirow{4}{*}{\textit{Replace}}
  & SelfExp & .692 & 85.0\% & 16 & .259 & .417 $[.215,.617]$ & .012 \\
  & CoT-style & .715 & 87.5\% & 10 & .121 & .508 $[.296,.712]$ & .021 \\
- & Best-of-$K$ & .738 & 90.0\% & 4 & .120 & .445 $[.045,.845]$ & --- \\
+ & Best-of-$K$ & .738 & 90.0\% & 4 & .120 & .445 $[.045,.845]$ & n/a \\
  & FaithLM & \textbf{.807} & \textbf{97.5\%} & 12 & .190 & \textbf{.603} $[.383,.782]$ & \textbf{.021} \\
 \midrule
 \multirow{3}{*}{\textit{Append}}
@@ -371,25 +374,25 @@ Mode & Method & $S_E$ & Flip & Valid & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 \label{sec:discussion}
 
 \subsection{Key Findings}
-Three practical insights emerge from our experiments:
+Three findings:
 \begin{enumerate}[leftmargin=*,nosep]
     \item \textbf{Accuracy is not faithfulness:} Muse Ember achieved 12/12 (100\%) sentiment accuracy on the labelled pilot while scoring $S_E \approx 0$ under \textit{append}. High classification accuracy cannot validate post-hoc rationales.
     \item \textbf{Intervention choice dominates $S_E$:} Under \textit{append}, real LLMs anchor on the original headline and discount appended contradictions ($S_E \le 0.306$ on GPT-6 Luna; $\approx 0$ on Muse Ember). Under \textit{replace}, rewriting cited evidence yields $S_E \approx 0.79$--$0.81$, but because \textit{replace} alters the input itself, it should be interpreted strictly as a sensitivity stress test rather than standalone proof of faithfulness.
-    \item \textbf{Placebo controls and feedback matter:} Subtracting a matched placebo ($\Delta$) separates decision-relevant evidence ($\Delta = +0.603$ for FaithLM on GPT-6 Luna) from generic persuasion. Furthermore, on GPT-6 Luna \textit{replace}, FaithLM with trajectory feedback ($0.807$, $97.5\%$ flips) outperforms equal-budget Best-of-$K$ without feedback ($0.738$, $90.0\%$ flips).
+    \item \textbf{Placebo controls and feedback matter:} Subtracting a matched placebo ($\Delta$) separates decision-relevant evidence ($\Delta = +0.603$ for FaithLM on GPT-6 Luna) from generic persuasion. On GPT-6 Luna under \textit{replace}, FaithLM with trajectory feedback ($0.807$, $97.5\%$ flips) outperforms equal-budget Best-of-$K$ without feedback ($0.738$, $90.0\%$ flips).
 \end{enumerate}
 
 \subsection{Limitations and Future Work}
-Several limitations bound these findings and define our roadmap:
+Limitations and future work:
 (i) \texttt{news\_100d} and \texttt{eval\_100d} are unlabelled, precluding accuracy and gold-evidence overlap claims on the 100-day study;
 (ii) replace-placebo exclusions reduce valid paired sample sizes (e.g., $n=4$ for Best-of-$K$), motivating softer placebo generation or append-only placebo designs;
 (iii) target and explainer share the same model per run, whereas a decoupled explainer would isolate explainer effects;
 (iv) real-LLM experiments cover two models (Muse Ember 1.1 Free and GPT-6 Luna), leaving broader open-weight model coverage to future work;
 (v) the offline lexicon surrogate is circular by construction; and
-(vi) full Financial PhraseBank dev/test evaluations across $\ge 2$ open-weight LLMs, true CC-SHAP alignment (beyond our implemented \texttt{spearman\_rank}/occlusion helper, opt-in via \texttt{--convergent}), and human truthfulness evaluations remain future work; and (vii) the committed GPT-6 Luna artifact predates the exact-Wilcoxon/placebo-validation/per-method-series code (its FaithLM rows carry no placebo validation), so those upgrades apply to regenerated offline artifacts and future LLM runs --- the Holm-adjusted $p$-values above are recomputed from its stored raw $p$-values. Nothing in this study constitutes investment advice.
+(vi) full Financial PhraseBank dev/test evaluations across $\ge 2$ open-weight LLMs, true CC-SHAP alignment (beyond our implemented \texttt{spearman\_rank}/occlusion helper, opt-in via \texttt{--convergent}), and human truthfulness evaluations remain future work. (vii) The committed GPT-6 Luna artifact predates the exact-Wilcoxon, placebo-validation, and per-method-series code (its FaithLM rows carry no placebo validation), so those upgrades apply to regenerated offline artifacts and future LLM runs. The Holm-adjusted $p$-values above are recomputed from its stored raw $p$-values. Nothing in this study constitutes investment advice.
 
 \section{Conclusion}
 \label{sec:conclusion}
-We presented FinFaithLM, a placebo-controlled, equal-budget evaluation framework for contrary-hint faithfulness in financial-news sentiment explanations, along with a 4,350-headline 100-day NVDA/SpaceX corpus and stratified evaluation sample. Experiments across an offline lexicon surrogate and two real LLMs (Muse Ember 1.1 Free and GPT-6 Luna) show that FaithLM's iterative trajectory refinement achieves the highest fidelity and flip rates, yields positive placebo-adjusted $\Delta$, and outperforms Best-of-$K$ on GPT-6 Luna. At the same time, the stark gap between \textit{append} and \textit{replace} underscores that intervention design is inseparable from interpreting faithfulness scores.
+We presented FinFaithLM, a placebo-controlled, equal-budget evaluation framework for contrary-hint faithfulness in financial-news sentiment explanations, along with a 4,350-headline 100-day NVDA/SpaceX corpus and stratified evaluation sample. Experiments across an offline lexicon surrogate and two real LLMs (Muse Ember 1.1 Free and GPT-6 Luna) show that FaithLM's iterative trajectory refinement achieves the highest fidelity and flip rates, yields positive placebo-adjusted $\Delta$, and outperforms Best-of-$K$ on GPT-6 Luna. The gap between \textit{append} and \textit{replace} is large. Scores from the two modes therefore cannot be interpreted in the same way.
 
 \begin{thebibliography}{99}
 \bibitem{chuang2026faithlm}
