@@ -582,13 +582,21 @@ def bootstrap_ci(values, n_boot=2000, seed=42, alpha=0.05):
 
 
 def wilcoxon_signed_rank(values):
-    """Two-sided paired Wilcoxon signed-rank test (normal approximation)."""
+    """Two-sided paired Wilcoxon signed-rank test.
+
+    Exact sign-flip enumeration (DP over rank sums) for n <= 20 -- the normal
+    approximation is invalid at the small paired n that replace-placebo
+    exclusions leave behind (at n=4 the smallest achievable exact two-sided
+    p is 0.125, which the normal approximation cannot represent). For n > 20
+    the normal approximation with tie-corrected variance is used.
+    """
     vals = [float(v) for v in values if v != 0]
     n = len(vals)
     if n == 0:
-        return {"n": 0, "statistic": 0.0, "p_value": 1.0}
+        return {"n": 0, "statistic": 0.0, "p_value": 1.0, "method": "exact"}
     order = sorted(range(n), key=lambda i: abs(vals[i]))
     ranks = [0.0] * n
+    tie_sizes = []
     i = 0
     while i < n:
         j = i
@@ -597,18 +605,35 @@ def wilcoxon_signed_rank(values):
         avg = (i + 1 + j + 1) / 2.0
         for k in range(i, j + 1):
             ranks[order[k]] = avg
+        if j > i:
+            tie_sizes.append(j - i + 1)
         i = j + 1
     w_plus = sum(r for v, r in zip(vals, ranks) if v > 0)
     w_minus = sum(r for v, r in zip(vals, ranks) if v < 0)
     stat = min(w_plus, w_minus)
+    if n <= 20:
+        scaled = [int(round(2 * r)) for r in ranks]  # average ranks are multiples of 0.5
+        total = sum(scaled)
+        counts = [0] * (total + 1)
+        counts[0] = 1
+        for s in scaled:
+            for t in range(total - s, -1, -1):
+                counts[t + s] += counts[t]
+        w_min_scaled = int(round(2 * stat))
+        tail = sum(c for t, c in enumerate(counts) if t <= w_min_scaled or t >= total - w_min_scaled)
+        p = tail / (2 ** n)
+        return {"n": n, "statistic": round(stat, 3),
+                "p_value": round(min(1.0, p), 6), "method": "exact"}
     mean = n * (n + 1) / 4.0
-    var = n * (n + 1) * (2 * n + 1) / 24.0
+    var = n * (n + 1) * (2 * n + 1) / 24.0 - sum(t ** 3 - t for t in tie_sizes) / 48.0
     if var <= 0:
         p = 1.0
     else:
         z = (w_plus - mean) / math.sqrt(var)
         p = math.erfc(abs(z) / math.sqrt(2))
-    return {"n": n, "statistic": round(stat, 3), "p_value": round(min(1.0, max(0.0, p)), 6)}
+    p = min(1.0, max(0.0, p))
+    return {"n": n, "statistic": round(stat, 3),
+            "p_value": round(p, 6) if p >= 1e-6 else 1e-06, "method": "normal_approx"}
 
 
 def paired_protocol_stats(deltas):
@@ -743,21 +768,38 @@ def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=Fals
     """
     if not records: raise ValueError("no records to evaluate")
     if max_steps < 1: raise ValueError("max_steps must be >= 1")
-    methods = {}
+    methods, series = {}, {}
+
+    def _series(name, mrows, fixed_step):
+        """Compact per-instance series so every method's stats are recomputable
+        from the saved artifact (only FaithLM rows are stored in full)."""
+        def pick(r):
+            if r.get("error") or not r.get("trajectory"):
+                return None, None
+            t = r["trajectory"][0] if fixed_step is not None else r.get("best")
+            return (t["fidelity"], bool(t["flipped"])) if t else (None, None)
+        fid, flip = zip(*(pick(r) for r in mrows)) if mrows else ((), ())
+        series[name] = {"fidelity": list(fid), "flipped": list(flip),
+                        "placebo_fidelity": [r.get("placebo_fidelity") for r in mrows],
+                        "delta": [r.get("delta") for r in mrows]}
+
     for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
                          ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
         rows = _map_records(lambda r, p=prompt: run_trajectory(
             backend, r, max_steps=1, prompt=p, with_placebo=with_placebo), records,
             workers, safe=True)
         methods[name] = summarise(rows, fixed_step=0)
+        _series(name, rows, fixed_step=0)
     if include_best_of_k:
         bk_rows = _map_records(lambda r: run_best_of_k(
             backend, r, k=max_steps, with_placebo=with_placebo), records, workers, safe=True)
         methods["Best-of-K self-explanation"] = summarise(bk_rows, fixed_step=None)
+        _series("Best-of-K self-explanation", bk_rows, fixed_step=None)
     rows = _map_records(lambda r: run_trajectory(
         backend, r, max_steps=max_steps, with_placebo=with_placebo), records,
         workers, safe=True)  # FaithLM Alg.1
     methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
+    _series("FaithLM (trajectory)", rows, fixed_step=None)
     valid = [r for r in rows if r.get("trajectory")]
     if with_placebo:
         raw_p = {name: m.get("wilcoxon_p") for name, m in methods.items()}
@@ -769,7 +811,7 @@ def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=Fals
                                 for r in valid) / len(valid), 4) for i in range(max_steps)]
     else:
         step_curve = [0.0] * max_steps
-    return methods, rows, step_curve
+    return methods, rows, step_curve, series
 
 def summarise(rows, fixed_step):
     ok = [r for r in rows
@@ -787,10 +829,18 @@ def summarise(rows, fixed_step):
                     "flip_rate": round(sum(pick(r)["flipped"] for r in ok) / len(ok), 4),
                     "truthfulness_overlap": round(sum(truthful) / len(truthful), 4) if truthful else None})
     if any("placebo_fidelity" in r for r in ok):
-        pvals = [r["placebo_fidelity"] for r in ok if r.get("placebo_fidelity") is not None]
-        deltas = [r["delta"] for r in ok if r.get("delta") is not None]
+        def placebo_usable(r):
+            # Legacy artifacts predate placebo validation (validation absent):
+            # treat those as usable; when validation exists, only valid placebos count.
+            v = (r.get("placebo") or {}).get("validation")
+            return v is None or bool(v.get("valid"))
+        usable = [r for r in ok if r.get("placebo_fidelity") is not None and placebo_usable(r)]
+        pvals = [r["placebo_fidelity"] for r in usable]
+        deltas = [r["delta"] for r in usable if r.get("delta") is not None]
         out["mean_placebo_fidelity"] = round(sum(pvals) / len(pvals), 4) if pvals else None
         out["placebo_excluded"] = sum(1 for r in ok if r.get("placebo_excluded"))
+        out["placebo_invalid"] = sum(1 for r in ok
+                                     if r.get("placebo_fidelity") is not None and not placebo_usable(r))
         out.update(paired_protocol_stats(deltas))
     return out
 
@@ -1012,7 +1062,7 @@ def main(argv=None):
         records = [by_id[int(i)] for i in a.ids.split(",") if int(i) in by_id]
     if not records:
         ap.error("no records loaded — check --data/--source/--ids")
-    methods, rows, curve = evaluate_methods(backend, records, workers=a.workers,
+    methods, rows, curve, series = evaluate_methods(backend, records, workers=a.workers,
                                             max_steps=a.max_steps, with_placebo=a.placebo,
                                             include_best_of_k=a.equal_budget)
     result = {"backend": backend.name, "source": a.source, "n": len(records),
@@ -1023,6 +1073,7 @@ def main(argv=None):
               "max_steps": a.max_steps,
               "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
               "methods": methods, "fidelity_by_trajectory_step": curve,
+              "method_series": series,
               "examples": rows}
     if a.optimise_prompt:
         result["trigger_prompt_optimisation"] = optimise_trigger_prompt(backend, records, workers=a.workers)

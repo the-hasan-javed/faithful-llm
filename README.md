@@ -118,9 +118,9 @@ Contrary-Hint Faithfulness in Explanations of Financial News Sentiment*:
 - **RQ2 — placebo control:** append, replace and matched placebo conditions; paired
   within-instance design; `Δ` as the primary contrast; paired Wilcoxon signed-rank tests,
   bootstrap 95% CIs and multiple-comparison corrections.
-- **RQ3 — convergent measure:** Spearman rank correlation between `S_E` and **CC-SHAP**
-  (consistency-based measure). A `spearman_rank` helper is implemented; the full CC-SHAP
-  pipeline remains to be implemented.
+- **RQ3 — convergent measure:** Spearman rank correlation between `S_E` and an occlusion
+  perturbation measure (`occlusion_fidelity`, opt-in via `--convergent`, stored as
+  `convergent_spearman`). True CC-SHAP remains to be implemented.
 - **Equal budget:** `--equal-budget` adds a **Best-of-K self-explanation** baseline with
   no feedback; the last two methods use the same K attempts and selection score. The
   offline surrogate is deterministic, so Best-of-K and FaithLM tie there by construction;
@@ -134,8 +134,10 @@ bootstrap CI + Wilcoxon test, Best-of-K equal-attempt baseline, Financial Phrase
 loader + stratified split, Spearman helper, and the existing trajectory / trigger-prompt
 search. **Still to run for the full study:** Financial PhraseBank dev/test runs on ≥2
 open-weight LLMs, validated LLM placebos, true CC-SHAP, CoT-style self-consistency sampling
-with controlled temperature, final multiple-comparison-corrected tests and the human
-truthfulness study. The pilot numbers below are not the controlled study.
+with controlled temperature and the human truthfulness study. (Holm correction, exact
+small-n Wilcoxon and placebo validation are implemented in code; the committed GPT-6 Luna
+artifact predates them — see Reproducibility.) The pilot numbers below are not the
+controlled study.
 
 ## Data
 
@@ -242,7 +244,8 @@ make sample100               # data/eval_100d.jsonl (40 headlines: 20 NVDA + 20 
 python3 src/finfaith.py --data data/news_100d.jsonl --backend lexicon \
     --placebo --equal-budget --out results/news100_lexicon.json
 
-# 8) Two-model real-LLM study on the 100-day sample (DeepSeek + GPT-6 Luna)
+# 8) Real-LLM study on the 100-day sample (GPT-6 Luna artifact saved;
+#    DeepSeek commands below are to-run — no saved artifact exists yet)
 python3 src/finfaith.py --backend opencode --model opencode-go/deepseek-v4.1-flash \
     --data data/eval_100d.jsonl --placebo --equal-budget --workers 4 \
     --out results/llm_news100_deepseek_replace.json
@@ -286,7 +289,7 @@ Offline lexicon surrogate, `--placebo --equal-budget`, n = 30, append interventi
 | Method | Mean S_E | Mean placebo S_E | Mean Δ | Δ 95% CI | Wilcoxon p |
 |---|---:|---:|---:|---|---:|
 | SelfExp (generic) | 0.000 | 0.082 | −0.082 | [−0.087, −0.077] | <0.001 |
-| CoT-style rationale | 0.100 | 0.082 | 0.017 | [0.002, 0.033] | 0.044 |
+| CoT-style rationale | 0.100 | 0.082 | 0.017 | [0.002, 0.033] | 0.040 |
 | Best-of-K self-explanation | 0.209 | 0.082 | 0.127 | [0.110, 0.145] | <0.001 |
 | **FaithLM trajectory** | **0.209** | 0.082 | **0.127** | [0.110, 0.145] | <0.001 |
 
@@ -390,11 +393,13 @@ backend's ladder is 0.000 → 0.058 → 0.264, flipping at step 2.)
 ```
 faithful-llm/
 ├── README.md                  # this file
-├── Makefile                   # demo / test / live / report / slides / clean
+├── Makefile                   # demo / test / live / report / svgpdf / slides / clean
 ├── requirements.txt           # stdlib-only note (+ optional backend requirements)
 ├── .gitignore                 # LaTeX intermediates ignored; presentation.pdf tracked on purpose
 ├── presentation.tex           # blackboard Beamer deck (single file, pdfLaTeX)
 ├── presentation.pdf           # compiled deck — ready to present, no LaTeX needed
+├── research_paper.tex         # short single-column paper draft (GPT-6 Luna 100d tables)
+├── ResearchPaper/main.tex     # canonical IEEE-style paper (pilot + 100d results)
 ├── assets/
 │   └── air-university-logo.png# title-page logo (includegraphics in presentation.tex)
 ├── src/
@@ -410,7 +415,8 @@ faithful-llm/
 │   ├── sample_eval.py         # reproducible entity/date-stratified evaluation sample
 │   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
-│                              # includes protocol_lexicon.json (placebo Δ + equal budget)
+│   ├── pdf/*.pdf              # SVG renders embedded by presentation.tex (make svgpdf)
+│   └── protocol_lexicon.json  # placebo Δ + equal budget probe
 └── tests/
     ├── test_finfaith.py       # mocked backends, retries, protocol helpers, CLI guards
     └── test_dataset_scripts.py# date windows, capping, stratified sampling
@@ -436,10 +442,13 @@ pdflatex presentation.tex                      # pass 2: frame numbers settle
 **On Overleaf**
 
 1. Create a blank project (or upload this repo as a zip).
-2. Upload `presentation.tex` **and** `assets/air-university-logo.png` (keep the `assets/` path).
+2. Upload `presentation.tex`, `assets/air-university-logo.png` (keep the `assets/` path),
+   **and `results/pdf/*.pdf`** (keep the `results/pdf/` path) — the "Actual Generated
+   Result Plots" slide embeds these rendered SVGs. Regenerate them anytime with
+   `make svgpdf` (needs `rsvg-convert`); `make slides` runs this automatically.
 3. Set **Compiler: pdfLaTeX** and **Main document: presentation.tex**
    (the file also carries a `% !TEX program = pdflatex` magic comment).
-4. Recompile — 23 slides, dark board guaranteed by the canvas color.
+4. Recompile — 18 slides, dark board guaranteed by the canvas color.
 
 A prebuilt `presentation.pdf` is committed for instant presenting without any TeX install;
 rebuild it after editing the `.tex` and commit the updated PDF.
@@ -449,7 +458,9 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 - Offline backend: fully deterministic (lexicon weights in `src/finfaith.py`); `python3 src/finfaith.py --optimise-prompt` reproduces the labelled tables exactly.
 - Protocol probe: `python3 src/finfaith.py --placebo --equal-budget --out results/protocol_lexicon.json` reproduces the placebo-Δ / equal-budget pilot table; `python3 scripts/summarise_results.py results/protocol_lexicon.json` prints it.
 - Financial PhraseBank runs require the user-supplied data file (`--source phrasebank --phrasebank <file> --split dev|test`); no corpus is bundled. Prompts/thresholds are to be fixed on dev before touching test.
-- Tests need no network/key (LLM backend mocked): `make test` (38 tests, including placebo, bootstrap/Wilcoxon, equal-budget, phrasebank loader/split, Spearman helpers, RSS date parsing, date windows, capping and stratified sampling).
+- Tests need no network/key (LLM backend mocked): `make test` (47 tests, including placebo, bootstrap/Wilcoxon, equal-budget, phrasebank loader/split, Spearman helpers, RSS date parsing, date windows, capping and stratified sampling).
+- Statistics: Wilcoxon is exact (sign-flip enumeration) for paired n ≤ 20 and a tie-corrected normal approximation above that (`method` is stored per test); Holm-adjusted p-values (`wilcoxon_p_adj`) are computed across methods, and `scripts/summarise_results.py` recomputes them for legacy artifacts that predate the adjustment. Placebo validation (`validate_placebo`) is now applied in `summarise()`: invalid placebos are excluded from Δ and counted as `placebo_invalid` (legacy artifacts without validation remain usable and show `n/a`). Every run also stores compact per-method series (`method_series`: fidelity/flip/placebo/Δ per instance) so all methods' headline stats are recomputable from the artifact, not just FaithLM's.
+- The committed GPT-6 Luna artifact (`llm_news100_gpt6luna_replace.json`) predates the exact-Wilcoxon/validation/series upgrades: its stored raw p-values are normal-approximation values (Holm-adjusted FaithLM p = 0.021; FaithLM exact p = 0.005 recomputable from its stored Δ values; Best-of-K at n=4 cannot reach p < 0.05 under the exact test, minimum p = 0.125). Regenerated lexicon artifacts carry the new schema.
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
 - The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.
@@ -468,12 +479,16 @@ rebuild it after editing the `.tex` and commit the updated PDF.
   comparable in length, placement and sentiment strength. The offline placebo is a
   deterministic clause-bank scaffold; LLM-generated placebos still need semantic-opposition,
   length and unmentioned-content validation. Replace-placebo exclusions are reported.
-- **Optimised score / equal budget:** FaithLM optimises against the same score it reports;
-  baselines receive no comparable search. Offline deterministic Best-of-K ties FaithLM at
-  0.209, so the value of feedback is untested until stochastic LLM runs exist.
+- **Optimised score / equal budget:** FaithLM optimises against the same score it reports.
+  The equal-attempt Best-of-K baseline now receives the same K=3 attempts and selection
+  score: offline it deterministically ties FaithLM (0.209), and on GPT-6 Luna replace it
+  reaches 0.738 vs FaithLM 0.807 raw fidelity — but its placebo Δ rests on only n=4 valid
+  pairs, so the feedback advantage is suggestive, not established.
 - **Main study still pending:** Financial PhraseBank dev/test runs with ≥2 open-weight
   LLMs, true CC-SHAP implementation and Spearman comparison, CoT-style self-consistency
-  sampling, multiple-comparison corrections and human truthfulness study remain to be run.
+  sampling and human truthfulness study remain to be run. (Holm multiple-comparison
+  correction, exact small-n Wilcoxon and placebo validation are implemented; the committed
+  GPT-6 Luna artifact predates them — see Reproducibility.)
 - **Legacy LLM artifact:** committed `replace` LLM result JSONs predate the level-0
   counterfactual fix (SelfExp/step-0 zeros were no-ops); steps 1–2 are unaffected.
 - **No trading claim / no internal access:** behavioural scores cannot establish which

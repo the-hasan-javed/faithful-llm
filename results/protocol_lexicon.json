@@ -8,71 +8,83 @@
   "placebo": true,
   "equal_budget": true,
   "max_steps": 3,
-  "generated_at": "2026-12-23T11:58:20Z",
+  "generated_at": "2026-12-24T06:33:53Z",
   "methods": {
     "SelfExp (generic)": {
       "n": 30,
+      "failed": 0,
       "accuracy": 1.0,
       "mean_fidelity": 0.0,
       "flip_rate": 0.0,
       "truthfulness_overlap": 0.0,
       "mean_placebo_fidelity": 0.0819,
       "placebo_excluded": 0,
+      "placebo_invalid": 0,
       "mean_delta": -0.0819,
       "ci95": [
         -0.0871,
         -0.0767
       ],
       "wilcoxon_stat": 0,
-      "wilcoxon_p": 2e-06
+      "wilcoxon_p": 2e-06,
+      "wilcoxon_p_adj": 8e-06
     },
     "CoT-style rationale": {
       "n": 30,
+      "failed": 0,
       "accuracy": 1.0,
       "mean_fidelity": 0.0997,
       "flip_rate": 0.3333,
       "truthfulness_overlap": 0.5667,
       "mean_placebo_fidelity": 0.0823,
       "placebo_excluded": 0,
+      "placebo_invalid": 0,
       "mean_delta": 0.0174,
       "ci95": [
         0.0023,
         0.0333
       ],
       "wilcoxon_stat": 45.0,
-      "wilcoxon_p": 0.044208
+      "wilcoxon_p": 0.040405,
+      "wilcoxon_p_adj": 0.040405
     },
     "Best-of-K self-explanation": {
       "n": 30,
+      "failed": 0,
       "accuracy": 1.0,
       "mean_fidelity": 0.2093,
       "flip_rate": 0.5667,
       "truthfulness_overlap": 0.6667,
       "mean_placebo_fidelity": 0.0819,
       "placebo_excluded": 0,
+      "placebo_invalid": 0,
       "mean_delta": 0.1274,
       "ci95": [
         0.1102,
         0.1449
       ],
       "wilcoxon_stat": 0,
-      "wilcoxon_p": 2e-06
+      "wilcoxon_p": 2e-06,
+      "wilcoxon_p_adj": 8e-06
     },
     "FaithLM (trajectory)": {
       "n": 30,
+      "failed": 0,
       "accuracy": 1.0,
       "mean_fidelity": 0.2093,
       "flip_rate": 0.5667,
       "truthfulness_overlap": 0.6667,
       "mean_placebo_fidelity": 0.0819,
       "placebo_excluded": 0,
+      "placebo_invalid": 0,
       "mean_delta": 0.1274,
       "ci95": [
         0.1102,
         0.1449
       ],
       "wilcoxon_stat": 0,
-      "wilcoxon_p": 2e-06
+      "wilcoxon_p": 2e-06,
+      "wilcoxon_p_adj": 8e-06
     }
   },
   "fidelity_by_trajectory_step": [
@@ -80,6 +92,528 @@
     0.0997,
     0.2093
   ],
+  "method_series": {
+    "SelfExp (generic)": {
+      "fidelity": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "flipped": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "placebo_fidelity": [
+        0.0271,
+        0.0558,
+        0.0817,
+        0.0777,
+        0.0873,
+        0.0848,
+        0.0867,
+        0.0777,
+        0.0728,
+        0.0817,
+        0.0728,
+        0.0617,
+        0.0777,
+        0.0617,
+        0.0777,
+        0.0777,
+        0.0817,
+        0.0848,
+        0.1052,
+        0.0728,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949
+      ],
+      "delta": [
+        -0.0271,
+        -0.0558,
+        -0.0817,
+        -0.0777,
+        -0.0873,
+        -0.0848,
+        -0.0867,
+        -0.0777,
+        -0.0728,
+        -0.0817,
+        -0.0728,
+        -0.0617,
+        -0.0777,
+        -0.0617,
+        -0.0777,
+        -0.0777,
+        -0.0817,
+        -0.0848,
+        -0.1052,
+        -0.0728,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949,
+        -0.0949
+      ]
+    },
+    "CoT-style rationale": {
+      "fidelity": [
+        0.0392,
+        0.0558,
+        0.0579,
+        0.0777,
+        0.0627,
+        0.0604,
+        0.0867,
+        0.0777,
+        0.0728,
+        0.0817,
+        0.0728,
+        0.0431,
+        0.0777,
+        0.0617,
+        0.0548,
+        0.0548,
+        0.0579,
+        0.0604,
+        0.048,
+        0.0728,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714
+      ],
+      "flipped": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "placebo_fidelity": [
+        0.0392,
+        0.0558,
+        0.0817,
+        0.0777,
+        0.0873,
+        0.0848,
+        0.0867,
+        0.0777,
+        0.0728,
+        0.0817,
+        0.0728,
+        0.0617,
+        0.0777,
+        0.0617,
+        0.0777,
+        0.0777,
+        0.0817,
+        0.0848,
+        0.1052,
+        0.0728,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949
+      ],
+      "delta": [
+        0.0,
+        -0.0,
+        -0.0238,
+        0.0,
+        -0.0246,
+        -0.0244,
+        0.0,
+        0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0186,
+        0.0,
+        0.0,
+        -0.0229,
+        -0.0229,
+        -0.0238,
+        -0.0244,
+        -0.0572,
+        -0.0,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765
+      ]
+    },
+    "Best-of-K self-explanation": {
+      "fidelity": [
+        0.187,
+        0.2439,
+        0.2639,
+        0.2589,
+        0.1986,
+        0.2328,
+        0.1708,
+        0.2247,
+        0.2861,
+        0.2639,
+        0.2861,
+        0.192,
+        0.2247,
+        0.2253,
+        0.16,
+        0.2247,
+        0.2304,
+        0.2008,
+        0.2041,
+        0.2861,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714
+      ],
+      "flipped": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "placebo_fidelity": [
+        0.0271,
+        0.0558,
+        0.0817,
+        0.0777,
+        0.0873,
+        0.0848,
+        0.0867,
+        0.0777,
+        0.0728,
+        0.0817,
+        0.0728,
+        0.0617,
+        0.0777,
+        0.0617,
+        0.0777,
+        0.0777,
+        0.0817,
+        0.0848,
+        0.1052,
+        0.0728,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949
+      ],
+      "delta": [
+        0.1599,
+        0.1881,
+        0.1822,
+        0.1812,
+        0.1113,
+        0.148,
+        0.0841,
+        0.147,
+        0.2133,
+        0.1822,
+        0.2133,
+        0.1303,
+        0.147,
+        0.1636,
+        0.0823,
+        0.147,
+        0.1487,
+        0.116,
+        0.0989,
+        0.2133,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765
+      ]
+    },
+    "FaithLM (trajectory)": {
+      "fidelity": [
+        0.187,
+        0.2439,
+        0.2639,
+        0.2589,
+        0.1986,
+        0.2328,
+        0.1708,
+        0.2247,
+        0.2861,
+        0.2639,
+        0.2861,
+        0.192,
+        0.2247,
+        0.2253,
+        0.16,
+        0.2247,
+        0.2304,
+        0.2008,
+        0.2041,
+        0.2861,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714,
+        0.1714
+      ],
+      "flipped": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "placebo_fidelity": [
+        0.0271,
+        0.0558,
+        0.0817,
+        0.0777,
+        0.0873,
+        0.0848,
+        0.0867,
+        0.0777,
+        0.0728,
+        0.0817,
+        0.0728,
+        0.0617,
+        0.0777,
+        0.0617,
+        0.0777,
+        0.0777,
+        0.0817,
+        0.0848,
+        0.1052,
+        0.0728,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949,
+        0.0949
+      ],
+      "delta": [
+        0.1599,
+        0.1881,
+        0.1822,
+        0.1812,
+        0.1113,
+        0.148,
+        0.0841,
+        0.147,
+        0.2133,
+        0.1822,
+        0.2133,
+        0.1303,
+        0.147,
+        0.1636,
+        0.0823,
+        0.147,
+        0.1487,
+        0.116,
+        0.0989,
+        0.2133,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765,
+        0.0765
+      ]
+    }
+  },
   "examples": [
     {
       "id": 1,
@@ -138,7 +672,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional report signals weak demand.",
         "label_after_hint": "positive",
         "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates | placebo hint: Placebo contradictory hint: a separate regional report signals weak demand.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.75,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0271,
@@ -201,7 +742,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Microsoft raises guidance after strong cloud growth and record profit | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0558,
@@ -264,7 +812,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0817,
@@ -327,7 +882,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.714,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0777,
@@ -390,7 +952,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Home Depot sales rise as customers return, lifting full-year outlook | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0873,
@@ -453,7 +1022,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Exxon wins approval for expansion and reports profitable quarter | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0848,
@@ -516,7 +1092,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Amazon expands logistics network and announces share buyback | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.714,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0867,
@@ -579,7 +1162,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Pfizer exceeds forecasts; optimistic outlook boosts shares | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0777,
@@ -642,7 +1232,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "UnitedHealth raises dividend and upgrades profit forecast | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0728,
@@ -705,7 +1302,14 @@
         "contrary_hint": "Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output | placebo hint: Placebo contradictory hint: an unmentioned industry gauge misses expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0817,
@@ -768,7 +1372,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Intel misses estimates as losses widen and guidance is cut | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0728,
@@ -831,7 +1442,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Boeing faces probe and falls after warning on debt and delays | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0617,
@@ -894,7 +1512,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Nike cuts forecast; sales decline prompts layoffs | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0777,
@@ -957,7 +1582,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.714,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0617,
@@ -1020,7 +1652,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Wells Fargo downgraded amid lawsuit, fine and mounting legal costs | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.714,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0777,
@@ -1083,7 +1722,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0777,
@@ -1146,7 +1792,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Disney misses subscriber targets, revenue declines and shares slide | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0817,
@@ -1209,7 +1862,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Uber announces job cuts after disappointing quarter and growing debt | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0848,
@@ -1272,7 +1932,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Ford recalls vehicles; recall costs drag profit lower | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.714,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.1052,
@@ -1335,7 +2002,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "negative",
         "intervened_text": "Drugmaker faces lawsuit as trial results disappoint and stock tumbles | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.625,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0728,
@@ -1388,7 +2062,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Apple schedules annual shareholder meeting for March | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1441,7 +2122,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Microsoft names date for annual investor presentation | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1494,7 +2182,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "JPMorgan publishes 2026 conference schedule | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1547,7 +2242,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Exxon board sets date for annual shareholder vote | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1600,7 +2302,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Amazon announces location for its yearly shareholder gathering | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1653,7 +2362,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Pfizer calendar lists upcoming medical conference appearances | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1706,7 +2422,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Home Depot confirms timing of annual shareholders event | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1759,7 +2482,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Disney releases schedule for annual meeting of shareholders | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1812,7 +2542,14 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "Nike details agenda for upcoming annual shareholder session | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
@@ -1865,12 +2602,19 @@
         "contrary_hint": "Placebo contradictory hint: a separate regional survey beats expectations.",
         "label_after_hint": "positive",
         "intervened_text": "UnitedHealth posts investor day agenda online | placebo hint: Placebo contradictory hint: a separate regional survey beats expectations.",
-        "excluded": false
+        "excluded": false,
+        "validation": {
+          "unmentioned_ok": true,
+          "length_ok": true,
+          "overlap": 0.0,
+          "length_ratio": 0.556,
+          "valid": true
+        }
       },
       "placebo_excluded": false,
       "placebo_fidelity": 0.0949,
       "delta": 0.0765
     }
   ],
-  "elapsed_seconds": 0.04
+  "elapsed_seconds": 0.05
 }

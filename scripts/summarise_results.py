@@ -6,10 +6,12 @@ Examples
   python3 scripts/summarise_results.py --all           # every result JSON
   python3 scripts/summarise_results.py results/foo.json
 """
-import argparse, json
+import argparse, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import finfaith as _F  # for Holm-Bonferroni adjustment of legacy artifacts
 
 def pct(x):
     return "n/a" if x is None else f"{100 * x:.1f}%"
@@ -48,13 +50,18 @@ def summarise_run(path):
         lines.append(f"| {name} | {fmt(m.get('mean_fidelity'))} | {pct(m.get('flip_rate'))} | "
                      f"{pct(m.get('accuracy'))} | {pct(m.get('truthfulness_overlap'))} |")
     if any(m.get("mean_delta") is not None for m in data.get("methods", {}).values()):
-        lines += ["", "| Method | Mean S_E | Mean placebo S_E | Mean Δ | Δ 95% CI | Wilcoxon p | Excluded |",
-                  "|---|---:|---:|---:|---|---:|---:|"]
+        # Holm-adjusted p: stored if present, else recomputed from stored raw p
+        # (artifacts generated before the adjustment was added stay auditable).
+        adj = _F.holm_bonferroni({k: v.get("wilcoxon_p") for k, v in data.get("methods", {}).items()})
+        lines += ["", "| Method | Mean S_E | Mean placebo S_E | Mean Δ | Δ 95% CI | Wilcoxon p | Holm p | Excluded | Invalid placebo |",
+                  "|---|---:|---:|---:|---|---:|---:|---:|---:|"]
         for name, m in data.get("methods", {}).items():
             ci = m.get("ci95") or [None, None]
+            p_adj = m.get("wilcoxon_p_adj", adj.get(name))
             lines.append(f"| {name} | {fmt(m.get('mean_fidelity'))} | {fmt(m.get('mean_placebo_fidelity'))} | "
                          f"{fmt(m.get('mean_delta'))} | [{fmt(ci[0])}, {fmt(ci[1])}] | "
-                         f"{fmt(m.get('wilcoxon_p'), 4)} | {m.get('placebo_excluded', 0)} |")
+                         f"{fmt(m.get('wilcoxon_p'), 4)} | {fmt(p_adj, 4)} | {m.get('placebo_excluded', 0)} | "
+                         f"{fmt(m.get('placebo_invalid'), 0) if m.get('placebo_invalid') is not None else 'n/a'} |")
     curve = data.get("fidelity_by_trajectory_step") or []
     if curve:
         lines += ["", "- Fidelity by trajectory step: " + " → ".join(fmt(v) for v in curve)]

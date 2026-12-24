@@ -62,8 +62,10 @@ _minted-*/
 !ResearchPaper/main.pdf
 !FaithfulorMerelyPersuasive.pdf
 
-# --- Generated result renders (keep results/*.json and results/*.svg tracked) ---
-results/pdf/
+# --- Generated result renders (keep results/*.json, *.svg and pdf/*.pdf tracked:
+#     presentation.tex embeds results/pdf/*.pdf, so they must be committable) ---
+results/pdf/*
+!results/pdf/*.pdf
 
 # --- Misc temp files ---
 *.tmp

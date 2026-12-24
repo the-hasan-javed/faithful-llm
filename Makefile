@@ -1,4 +1,4 @@
-.PHONY: demo test slides live report protocol clean news100 sample100
+.PHONY: demo test slides live report protocol clean news100 sample100 svgpdf
 
 demo: ## offline lexicon run on the 30 labelled headlines (+ Alg.2 search)
 	python3 src/finfaith.py --optimise-prompt
@@ -21,7 +21,11 @@ sample100: ## draw the reproducible 40-headline stratified evaluation sample
 report: ## summarise the newest results/*.json run (use --all for every run)
 	python3 scripts/summarise_results.py
 
-slides: ## build the blackboard deck locally (single file, pdfLaTeX)
+svgpdf: ## render results/*.svg to results/pdf/*.pdf for the deck (needs rsvg-convert)
+	mkdir -p results/pdf
+	for f in results/*.svg; do rsvg-convert -f pdf -o "results/pdf/$$(basename $$f .svg).pdf" "$$f"; done
+
+slides: svgpdf ## build the blackboard deck locally (single file, pdfLaTeX)
 	pdflatex -interaction=nonstopmode -halt-on-error presentation.tex
 	pdflatex -interaction=nonstopmode -halt-on-error presentation.tex
 

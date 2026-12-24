@@ -496,14 +496,14 @@
 
 \column{0.39\textwidth}
 \begin{tcolorbox}[kpi, height=1.4cm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} +0.603} \quad {\scriptsize\color{muted} FaithLM $\Delta$ ($p=0.008$)}
+  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} +0.603} \quad {\scriptsize\color{muted} FaithLM $\Delta$ (Holm $p=0.021$)}
 \end{tcolorbox}
 \vspace{2.5mm}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
   \cardtitle{cpink}{Replace-Placebo Exclusions}
   \begin{itemize}\setlength{\itemsep}{1.2mm}
     \item Short headlines leave few unmentioned details (24--36/40 excluded).
-    \item Best-of-$K$ ($n=4$) is underpowered ($p=0.068$).
+    \item Best-of-$K$ ($n=4$) is underpowered (exact Wilcoxon min.\ $p=0.125$).
     \item FaithLM 95\% CI: $[0.383, 0.782]$.
   \end{itemize}
 \end{tcolorbox}
@@ -653,12 +653,12 @@
 \column{0.32\textwidth}
 \begin{tcolorbox}[kpi, height=2.4cm]
   {\fontsize{26}{28}\selectfont\bfseries\color{cgreen} +0.603}\\[2mm]
-  {\scriptsize\color{muted} Placebo-Adjusted $\Delta$ ($p=0.008$)}
+  {\scriptsize\color{muted} Placebo-Adjusted $\Delta$ (Holm $p=0.021$)}
 \end{tcolorbox}
 \end{columns}
 \vspace{5mm}
 \begin{tcolorbox}[cardg, halign=center, fontupper=\small]
-  \textbf{Reproduce:} \texttt{make demo} \;\textbar\; \texttt{make protocol} \;\textbar\; \texttt{make test} (40 unit tests passing)
+  \textbf{Reproduce:} \texttt{make demo} \;\textbar\; \texttt{make protocol} \;\textbar\; \texttt{make test} (47 unit tests passing)
 \end{tcolorbox}
 \end{frame}
 

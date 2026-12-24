@@ -153,7 +153,7 @@ class TestFinFaithLM(unittest.TestCase):
             self.assertIn("Do not use tools", prompt)
 
     def test_evaluate_methods_respects_max_steps_and_guards_empty(self):
-        _, rows, curve = F.evaluate_methods(self.backend, self.records[:2], max_steps=2)
+        _, rows, curve, _series = F.evaluate_methods(self.backend, self.records[:2], max_steps=2)
         self.assertEqual(len(curve), 2)
         self.assertTrue(all(len(r["trajectory"]) <= 2 for r in rows))
         with self.assertRaises(ValueError):
@@ -182,7 +182,7 @@ class TestFinFaithLM(unittest.TestCase):
 
     def test_unlabelled_truthfulness_is_none_not_zero(self):
         rec = {"id": 1, "ticker": "AAPL", "headline": "Apple schedules annual shareholder meeting for March"}
-        methods, rows, _ = F.evaluate_methods(self.backend, [rec], max_steps=2)
+        methods, rows, _, _series = F.evaluate_methods(self.backend, [rec], max_steps=2)
         self.assertIsNone(rows[0]["truthful_overlap"])
         for m in methods.values():
             self.assertIsNone(m["accuracy"])
@@ -245,7 +245,7 @@ class TestFinFaithLM(unittest.TestCase):
         row = F._safe_run(boom, self.records[0])
         self.assertIn("error", row)
         self.assertEqual(row["error"].split(":")[0], "RuntimeError")
-        methods, rows, curve = F.evaluate_methods(Boom(), self.records[:1], max_steps=2,
+        methods, rows, curve, _series = F.evaluate_methods(Boom(), self.records[:1], max_steps=2,
                                                    with_placebo=True, include_best_of_k=True)
         self.assertEqual(len(curve), 2)
         for m in methods.values():
@@ -282,7 +282,7 @@ class TestFinFaithLM(unittest.TestCase):
         row = F.run_best_of_k(self.backend, self.records[0], k=3)
         self.assertEqual(len(row["trajectory"]), 3)
         self.assertEqual(row["best"]["fidelity"], max(t["fidelity"] for t in row["trajectory"]))
-        methods, _, _ = F.evaluate_methods(self.backend, self.records[:2], max_steps=2,
+        methods, _, _, _series = F.evaluate_methods(self.backend, self.records[:2], max_steps=2,
                                            include_best_of_k=True)
         self.assertIn("Best-of-K self-explanation", methods)
         self.assertEqual(methods["Best-of-K self-explanation"]["n"], 2)
