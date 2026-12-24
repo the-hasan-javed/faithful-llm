@@ -1,12 +1,70 @@
-# NOTE: presentation.pdf is intentionally tracked (ready-to-present deck).
+# FinFaithLM — .gitignore
+# Tracked deliverables that must stay in git (never delete these rules' subjects):
+#   presentation.pdf, ResearchPaper/main.pdf, FaithfulorMerelyPersuasive.pdf  (built PDFs)
+#   results/*.json, results/*.svg                                            (run outputs)
+#   data/*.jsonl                                                             (corpora)
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Secrets / local environment (e.g. NEWSAPI_KEY) ---
+.env
+.env.*
+!.env.example
+*.local
+
+# --- Python (stdlib-only project: src/, scripts/, tests/) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# --- LaTeX build artifacts (presentation.tex, research_paper.tex, ResearchPaper/) ---
 *.aux
 *.log
-*.nav
 *.out
-*.snm
 *.toc
-*.fdb_latexmk
+*.nav
+*.snm
 *.fls
+*.fdb_latexmk
 *.synctex.gz
-__pycache__/
-*.pyc
+*.synctex(busy)
+*.bbl
+*.blg
+*.brf
+*.lof
+*.lot
+*.lol
+*.bcf
+*.run.xml
+*.xdv
+_minted-*/
+
+# PDFs: ignore generated output, but keep the tracked deliverable PDFs.
+# (Covers e.g. research_paper.pdf, built next to research_paper.tex.)
+*.pdf
+!presentation.pdf
+!ResearchPaper/main.pdf
+!FaithfulorMerelyPersuasive.pdf
+
+# --- Generated result renders (keep results/*.json and results/*.svg tracked) ---
+results/pdf/
+
+# --- Misc temp files ---
+*.tmp
+*.bak

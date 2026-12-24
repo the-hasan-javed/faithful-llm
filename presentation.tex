@@ -229,11 +229,11 @@
   \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.5mm, text width=4.4cm, align=center] at (-2.9, 1.3)
     {\textbf{\color{cblue}Self-Consistency \& Hints}\\{\tiny Wang et al.\ (2023), Madsen et al.\ (2024), Turpin et al.\ (2023)}};
   \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.5mm, text width=4.4cm, align=center] at (-2.9, -1.3)
-    {\textbf{\color{muted}Financial Benchmarks \& Audits}\\{\tiny PhraseBank (2014), FinBERT (2019), CC-SHAP (2024)}};
-  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.5mm, text width=4.4cm, align=center] at (2.9, -1.3)
-    {\textbf{\color{cyellow}Deletion \& Counterfactuals}\\{\tiny ERASER (2020), Atanasova et al.\ (2023)}};
+    {\textbf{\color{muted}Financial Benchmarks \& Models}\\{\tiny Malo et al.\ (2014), Araci (2019)}};
+  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.2mm, text width=4.4cm, align=center] at (2.9, -1.3)
+    {\textbf{\color{cyellow}Deletion, Counterfactuals \& Attribution}\\{\tiny DeYoung et al.\ (2020), Atanasova et al.\ (2023), Parcalabescu \& Frank (2024)}};
   \node[draw=cgreen!60!line, fill=panelhi, rounded corners=2.8mm, inner sep=2.8mm, text width=4.6cm, align=center] at (2.9, 1.3)
-    {\textbf{\color{cgreen}FinFaithLM (Ours)}\\{\tiny FaithLM (2026) + Placebo Control ($\Delta$) + Append/Replace}};
+    {\textbf{\color{cgreen}FinFaithLM (Ours)}\\{\tiny Chuang et al.\ (2026) + Placebo Control ($\Delta$) + Append/Replace}};
 \end{tikzpicture}
 \end{center}
 \end{frame}
@@ -510,7 +510,52 @@
 \end{columns}
 \end{frame}
 
-% --- 13. Worked Example --------------------------------------------------
+% --- 13. Actual Generated Result SVGs -----------------------------------
+\begin{frame}{Actual Generated Result Plots}{Direct SVG outputs from \texttt{results/*.svg} (embedded as rendered artifacts)}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
+  \cardtitle{cblue}{\scriptsize Pilot Lexicon (protocol)}
+  \includegraphics[width=\linewidth]{results/pdf/protocol_lexicon.pdf}\\[-0.5mm]
+  {\color{muted}$0.000 \rightarrow 0.100 \rightarrow 0.209$}
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
+  \cardtitle{cblue}{\scriptsize 100-Day Lexicon}
+  \includegraphics[width=\linewidth]{results/pdf/news100_lexicon.pdf}\\[-0.5mm]
+  {\color{muted}$0.000 \rightarrow 0.155 \rightarrow 0.157$}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
+  \cardtitle{cgreen}{\scriptsize GPT-6 Luna Append}
+  \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_append.pdf}\\[-0.5mm]
+  {\color{muted}$0.110 \rightarrow 0.045 \rightarrow 0.233$}
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardy, halign=center, fontupper=\tiny]
+  \cardtitle{cyellow}{\scriptsize GPT-6 Luna Replace}
+  \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_replace.pdf}\\[-0.5mm]
+  {\color{muted}$0.711 \rightarrow 0.679 \rightarrow 0.716$}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
+  \cardtitle{cpink}{\scriptsize Muse Ember Append (labelled)}
+  \includegraphics[width=\linewidth]{results/pdf/llm_labelled_append.pdf}\\[-0.5mm]
+  {\color{muted}$-0.008 \rightarrow -0.012 \rightarrow -0.011$}
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
+  \cardtitle{cgreen}{\scriptsize Muse Ember Replace (labelled)}
+  \includegraphics[width=\linewidth]{results/pdf/llm_labelled_replace.pdf}\\[-0.5mm]
+  {\color{muted}$0.000 \rightarrow 0.667 \rightarrow 0.766$}
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 14. Worked Example --------------------------------------------------
 \begin{frame}{Worked Example: From Decoration to Label Flip}{Live trace on a positive NVDA headline}
 \vspace{0.2em}
 \begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
@@ -615,6 +660,29 @@
 \begin{tcolorbox}[cardg, halign=center, fontupper=\small]
   \textbf{Reproduce:} \texttt{make demo} \;\textbar\; \texttt{make protocol} \;\textbar\; \texttt{make test} (40 unit tests passing)
 \end{tcolorbox}
+\end{frame}
+
+% --- 17. References -------------------------------------------------------
+\begin{frame}{References}{Every work cited in this deck, with venue and identifier}
+\vspace{0.35em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1.8mm}
+  \item \footnotesize \textbf{Chuang et al. (2026).} \emph{FaithLM: Towards Faithful Explanations for Large Language Models.} EACL 2026, 3802--3824. arXiv:2402.04678.
+  \item \footnotesize \textbf{Turpin et al. (2023).} \emph{Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting.} NeurIPS 36. arXiv:2305.04388.
+  \item \footnotesize \textbf{Madsen, Chandar \& Reddy (2024).} \emph{Are Self-Explanations from Large Language Models Faithful?} Findings of ACL 2024, 295--337. arXiv:2401.07927.
+  \item \footnotesize \textbf{Wang et al. (2023).} \emph{Self-Consistency Improves Chain of Thought Reasoning in Language Models.} ICLR 2023. arXiv:2203.11171.
+  \item \footnotesize \textbf{Atanasova et al. (2023).} \emph{Faithfulness Tests for Natural Language Explanations.} ACL 2023, 283--294. arXiv:2305.18029.
+\end{itemize}
+
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1.8mm}
+  \item \footnotesize \textbf{DeYoung et al. (2020).} \emph{ERASER: A Benchmark to Evaluate Rationalized NLP Models.} ACL 2020, 4443--4458. arXiv:1911.03429.
+  \item \footnotesize \textbf{Parcalabescu \& Frank (2024).} \emph{On Measuring Faithfulness or Self-Consistency of Natural Language Explanations} (introduces CC-SHAP). ACL 2024, 6048--6089. arXiv:2311.07466.
+  \item \footnotesize \textbf{Malo et al. (2014).} \emph{Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts} (Financial PhraseBank). JASIST 65(4), 782--796.
+  \item \footnotesize \textbf{Araci (2019).} \emph{FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.} arXiv:1908.10063 (preprint).
+\end{itemize}
+\end{columns}
 \end{frame}
 
 \end{document}
