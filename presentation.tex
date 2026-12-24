@@ -336,7 +336,7 @@
 \end{frame}
 
 % --- 9. Results I: Offline Surrogate -------------------------------------
-\begin{frame}{Results I: Offline Surrogate Baseline}{Evidence-citing explanations cleanly separate from generic SelfExp}
+\begin{frame}{Results I: Offline Surrogate Baseline}{Evidence-citing explanations score much higher than generic SelfExp}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
@@ -381,7 +381,7 @@
 \end{frame}
 
 % --- 10. Results II: Real LLMs (Append vs Replace) -----------------------
-\begin{frame}{Results II: Real LLMs (Append vs.\ Replace)}{Intervention mode dominates $S_E$}
+\begin{frame}{Results II: Real LLMs (Append vs.\ Replace)}{Scores depend more on append vs.\ replace than on the method}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
@@ -510,52 +510,72 @@
 \end{columns}
 \end{frame}
 
-% --- 13. Actual Generated Result SVGs -----------------------------------
-\begin{frame}{Actual Generated Result Plots}{Direct SVG outputs from \texttt{results/*.svg} (embedded as rendered artifacts)}
+% --- 13a. Saved Trajectory Plots (1 of 2) --------------------------------
+\begin{frame}{Saved Trajectory Plots (1 of 2)}{Lexicon surrogate and GPT-6 Luna append}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
   \cardtitle{cblue}{\scriptsize Pilot Lexicon (protocol)}
   \includegraphics[width=\linewidth]{results/pdf/protocol_lexicon.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.100 \rightarrow 0.209$}
+  {\color{muted}$0.000 \rightarrow 0.100 \rightarrow 0.209$}\\[1mm]
+  {\scriptsize Offline pilot ($n=30$): generic level stays at 0; citing exact words raises $S_E$.}
 \end{tcolorbox}
-\vspace{2mm}
+
+\column{0.32\textwidth}
 \begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
   \cardtitle{cblue}{\scriptsize 100-Day Lexicon}
   \includegraphics[width=\linewidth]{results/pdf/news100_lexicon.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.155 \rightarrow 0.157$}
+  {\color{muted}$0.000 \rightarrow 0.155 \rightarrow 0.157$}\\[1mm]
+  {\scriptsize Full corpus ($n=4{,}350$): same pattern, smaller gain after step 1.}
 \end{tcolorbox}
 
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
   \cardtitle{cgreen}{\scriptsize GPT-6 Luna Append}
   \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_append.pdf}\\[-0.5mm]
-  {\color{muted}$0.110 \rightarrow 0.045 \rightarrow 0.233$}
+  {\color{muted}$0.110 \rightarrow 0.045 \rightarrow 0.233$}\\[1mm]
+  {\scriptsize Append stays low even after refinement; the final step reaches only $0.233$.}
 \end{tcolorbox}
-\vspace{2mm}
+\end{columns}
+\end{frame}
+
+% --- 13b. Saved Trajectory Plots (2 of 2) --------------------------------
+\begin{frame}{Saved Trajectory Plots (2 of 2)}{GPT-6 Luna replace and Muse Ember pilot}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
 \begin{tcolorbox}[cardy, halign=center, fontupper=\tiny]
   \cardtitle{cyellow}{\scriptsize GPT-6 Luna Replace}
   \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.711 \rightarrow 0.679 \rightarrow 0.716$}
+  {\color{muted}$0.711 \rightarrow 0.679 \rightarrow 0.716$}\\[1mm]
+  {\scriptsize Replace starts high: the LLM cites evidence from level 0 already.}
 \end{tcolorbox}
 
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
   \cardtitle{cpink}{\scriptsize Muse Ember Append (labelled)}
   \includegraphics[width=\linewidth]{results/pdf/llm_labelled_append.pdf}\\[-0.5mm]
-  {\color{muted}$-0.008 \rightarrow -0.012 \rightarrow -0.011$}
+  {\color{muted}$-0.008 \rightarrow -0.012 \rightarrow -0.011$}\\[1mm]
+  {\scriptsize Append on the labelled pilot: near zero at every step, no flips.}
 \end{tcolorbox}
-\vspace{2mm}
+
+\column{0.32\textwidth}
 \begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
   \cardtitle{cgreen}{\scriptsize Muse Ember Replace (labelled)}
   \includegraphics[width=\linewidth]{results/pdf/llm_labelled_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.667 \rightarrow 0.766$}
+  {\color{muted}$0.000 \rightarrow 0.667 \rightarrow 0.766$}\\[1mm]
+  {\scriptsize Replace (labelled): steps 1--2 rise as explanations cite more evidence.}
 \end{tcolorbox}
 \end{columns}
+\vspace{3mm}
+\begin{tcolorbox}[cardp, fontupper=\footnotesize]
+  \cardtitle{cpink}{\scriptsize Note on step 0}
+  The Muse Ember \textit{replace} step-0 value ($0.000$) predates a counterfactual fix in the pipeline. It is not a measured score; steps 1--2 are unaffected.
+\end{tcolorbox}
 \end{frame}
 
-% --- 14. Worked Example --------------------------------------------------
+% --- 15. Worked Example --------------------------------------------------
 \begin{frame}{Worked Example: From Decoration to Label Flip}{Live trace on a positive NVDA headline}
 \vspace{0.2em}
 \begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
@@ -580,7 +600,7 @@
 \end{columns}
 \end{frame}
 
-% --- 14. Key Takeaways ---------------------------------------------------
+% --- 16. Key Takeaways ---------------------------------------------------
 \begin{frame}{Key Takeaways}{Four lessons for auditing LLM explanations in finance}
 \vspace{0.4em}
 \begin{columns}[T,onlytextwidth]
@@ -597,19 +617,19 @@
 
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardy, height=2.35cm]
-  \cardtitle{cyellow}{3. Mode Dominates Measurement}
+  \cardtitle{cyellow}{3. Report Append and Replace Separately}
   \textit{Append} vs.\ \textit{replace} must be reported separately; \textit{replace} is a stress test.
 \end{tcolorbox}
 \vspace{3mm}
 \begin{tcolorbox}[cardp, height=2.35cm]
   \cardtitle{cpink}{4. Placebos Guard Against Persuasion}
-  Only placebo-adjusted $\Delta > 0$ isolates true decision relevance.
+  Only the placebo-adjusted $\Delta$ shows whether the cited evidence, rather than any contradiction, moved the prediction.
 \end{tcolorbox}
 \end{columns}
 \end{frame}
 
-% --- 15. Limitations & Roadmap -------------------------------------------
-\begin{frame}{Limitations \& Future Roadmap}{Honest boundaries and next steps}
+% --- 17. Limitations & Next Steps -----------------------------------------
+\begin{frame}{Limitations \& Next Steps}{What this study does not show, and what to do next}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
@@ -636,7 +656,7 @@
 \end{columns}
 \end{frame}
 
-% --- 16. Conclusion ------------------------------------------------------
+% --- 18. Conclusion ------------------------------------------------------
 \begin{frame}{Conclusion}{Reproducible contrary-hint evaluation for financial sentiment}
 \vspace{0.4em}
 \begin{columns}[T,onlytextwidth]
@@ -662,7 +682,7 @@
 \end{tcolorbox}
 \end{frame}
 
-% --- 17. References -------------------------------------------------------
+% --- 19. References -------------------------------------------------------
 \begin{frame}{References}{Every work cited in this deck, with venue and identifier}
 \vspace{0.35em}
 \begin{columns}[T,onlytextwidth]
