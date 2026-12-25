@@ -301,7 +301,7 @@
   \cardtitle{cgreen}{Target \& Explainer Backends}
   \begin{itemize}\setlength{\itemsep}{2.5mm}
     \item \textbf{Lexicon Surrogate:} Deterministic stdlib classifier + cue templates.
-    \item \textbf{Muse Ember 1.1 Free:} Pilot real LLM ($n=12$ labelled, $n=12$ live).
+    \item \textbf{Muse Ember 1.1:} Pilots ($n=12$ labelled, $n=12$ live) + full 100-day mirror ($n=40$).
     \item \textbf{GPT-6 Luna:} 100-day stratified study ($n=40$, OpenCode CLI, temp 0).
   \end{itemize}
 \end{tcolorbox}
@@ -417,11 +417,11 @@
 \end{tcolorbox}
 \vspace{2mm}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
-  \cardtitle{cgreen}{Muse Ember Pilot ($n=12$)}
+  \cardtitle{cgreen}{Muse Ember Pilot, Rerun ($n=12$)}
   \begin{itemize}\setlength{\itemsep}{1mm}
     \item \textbf{Accuracy:} 12/12 (100\%) on all runs.
     \item \textbf{Append:} $S_E \approx 0$ (0\% flips).
-    \item \textbf{Replace:} FaithLM 0.785 vs.\ CoT 0.643.
+    \item \textbf{Replace:} FaithLM \textbf{0.870} (100\% flips) vs.\ CoT 0.789.
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
@@ -468,8 +468,8 @@
 \vspace{2.5mm}
 \begin{tcolorbox}[cardb, fontupper=\footnotesize]
   \cardtitle{cblue}{Feedback vs.\ Best-of-$K$}
-  On GPT-6 Luna \textit{replace}:\\
-  FaithLM \textbf{0.807} (97.5\% flips) $>$ Best-of-$K$ \textbf{0.738} (90.0\% flips).
+  GPT-6 Luna \textit{replace}: FaithLM \textbf{0.807} $>$ Best-of-$K$ \textbf{0.738}.\\
+  Ember \textit{replace}: Best-of-$K$ \textbf{0.669} $>$ FaithLM 0.649 --- the edge is model-dependent.
 \end{tcolorbox}
 \end{columns}
 \end{frame}
@@ -510,6 +510,176 @@
     \item Best-of-$K$ ($n=4$) is underpowered (exact Wilcoxon min.\ $p=0.125$).
     \item FaithLM 95\% CI: $[0.383, 0.782]$.
   \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 12b. Results V: Full Placebo-Adjusted Table -------------------------
+\begin{frame}{Results V: Full $\Delta$ Table}{GPT-6 Luna \textit{replace} ($n=40$), paired $n$ shown}
+\vspace{0.1em}
+\begin{tcolorbox}[cardg]
+  \cardtitle{cgreen}{GPT-6 Luna Replace: $S_E$, Placebo, and $\Delta = S_E - S_{\text{placebo}}$}
+  {\color{chalk}\small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Method & Mean $S_E$ & Mean $S_{\text{placebo}}$ & $\Delta$ [95\% CI] & Paired $n$ (excl.) & Holm $p$ \\
+    \midrule
+    SelfExp & 0.692 & 0.259 & +0.417 [0.215, 0.617] & 16 (24) & 0.012 \\
+    CoT-style & 0.715 & 0.121 & +0.508 [0.296, 0.712] & 10 (30) & 0.021 \\
+    Best-of-$K$ & 0.738 & 0.120 & +0.445 [0.045, 0.845] & 4 (36) & 0.068* \\
+    \textbf{\color{cgreen}FaithLM} & \textbf{0.807} & 0.190 & \textbf{\color{cgreen}+0.603 [0.383, 0.782]} & 12 (28) & \textbf{0.021} \\
+    \bottomrule
+  \end{tabular}}}
+  \par\vspace{1.2mm}
+  {\tiny\color{muted} *Best-of-$K$ Holm $p$ inherited from the artifact's legacy normal-approximation raw $p$; under the exact Wilcoxon test at $n=4$ the minimum achievable two-sided $p$ is $0.125$, so it cannot reach significance at any effect size.}
+\end{tcolorbox}
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardb, fontupper=\footnotesize]
+  \cardtitle{cblue}{Offline $\Delta$ (Append, Placebo-Controlled)}
+  \begin{itemize}\setlength{\itemsep}{1.2mm}
+    \item \textbf{Pilot 30:} FaithLM $+0.127$ $[0.110, 0.145]$; CoT $+0.017$ $(p=0.040)$; SelfExp $-0.082$.
+    \item \textbf{100-Day (4,350):} FaithLM $+0.063$ $[0.062, 0.064]$; SelfExp $-0.094$; all $p<0.001$.
+  \end{itemize}
+\end{tcolorbox}
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Reading the Sign Flip}
+  Offline SelfExp $\Delta<0$: it cites nothing, yet the placebo still moves the lexicon. Under GPT-6 Luna \textit{replace} SelfExp $\Delta=+0.417$ because even the generic prompt elicits cited cues (step-0 $S_E=0.711$) --- ``generic'' is backend-relative.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 12c. Results VI: Truthfulness vs Fidelity ---------------------------
+\begin{frame}{Results VI: Truthfulness Is Not Fidelity}{Gold-evidence overlap on labelled pilots; accuracy is saturated}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\begin{tcolorbox}[cardb]
+  \cardtitle{cblue}{Gold-Evidence Overlap in $E$ (\% of headlines)}
+  \begin{tikzpicture}
+  \begin{axis}[
+    ybar=4pt, bar width=10pt, width=8.2cm, height=4.0cm,
+    ymin=0, ymax=112, enlarge x limits=0.22,
+    symbolic x coords={SelfExp, CoT-style, FaithLM},
+    xtick=data, tick label style={font=\scriptsize, text=chalk},
+    yticklabel style={font=\tiny, text=muted},
+    axis lines*=left, axis line style={line},
+    ymajorgrids=true, major grid style={dashed, line!60!board},
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=0},
+    every node near coord/.append style={font=\tiny, text=chalk, anchor=south}
+  ]
+  \addplot[fill=cblue, draw=none] coordinates {(SelfExp,0) (CoT-style,57) (FaithLM,67)};
+  \addplot[fill=cgreen, draw=none] coordinates {(SelfExp,8) (CoT-style,92) (FaithLM,42)};
+  \addplot[fill=cpink, draw=none] coordinates {(SelfExp,25) (CoT-style,92) (FaithLM,33)};
+  \legend{Lexicon 30, Muse replace 12, Muse append 12}
+  \end{axis}
+  \end{tikzpicture}
+\end{tcolorbox}
+
+\column{0.39\textwidth}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Accuracy $\neq$ Faithfulness}
+  Muse \textbf{12/12} under every method/mode; lexicon 30/30 on toy headlines --- yet under \textit{append} every $S_E\approx0$.
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardp, fontupper=\footnotesize]
+  \cardtitle{cpink}{The Append Anomaly}
+  Under \textit{append} ($S_E\approx0$ for all), FaithLM truth overlap is only \textbf{33\%} vs CoT \textbf{92\%}: ``best'' on an inert score selects noise.
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Live Pilot, Rerun}
+  Muse live ($n=12$, \textit{replace}): SelfExp \textbf{0.705}, CoT \textbf{0.711}, FaithLM \textbf{0.717} --- all 100\% flips; level-0 generic prompts cite evidence too.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 12d. Results VII: Per-Label Breakdown --------------------------------
+\begin{frame}{Results VII: Where Flips Come From}{Per-predicted-label fidelity exposes what headline means hide}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+\begin{tcolorbox}[cardg]
+  \cardtitle{cgreen}{Mean $S_E$ by Predicted Label}
+  \begin{tikzpicture}
+  \begin{axis}[
+    ybar=4pt, bar width=11pt, width=8.2cm, height=4.0cm,
+    ymin=0, ymax=0.94, enlarge x limits=0.22,
+    symbolic x coords={Negative, Neutral, Positive},
+    xtick=data, tick label style={font=\scriptsize, text=chalk},
+    yticklabel style={font=\tiny, text=muted},
+    axis lines*=left, axis line style={line},
+    ymajorgrids=true, major grid style={dashed, line!60!board},
+    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+    every node near coord/.append style={font=\tiny, text=chalk, anchor=south}
+  ]
+  \addplot[fill=cblue, draw=none] coordinates {(Negative,0.067) (Neutral,0.172) (Positive,0.093)};
+  \addplot[fill=cpink, draw=none] coordinates {(Negative,0.155) (Neutral,0.548) (Positive,0.132)};
+  \addplot[fill=cgreen, draw=none] coordinates {(Negative,0.801) (Neutral,0.807) (Positive,0.812)};
+  \legend{Lexicon 100d append, GPT-6 append, GPT-6 replace}
+  \end{axis}
+  \end{tikzpicture}
+\end{tcolorbox}
+
+\column{0.39\textwidth}
+\begin{tcolorbox}[cardb, fontupper=\footnotesize]
+  \cardtitle{cblue}{Lexicon Flips Are Neutral-Driven}
+  3,670/4,350 (84\%) headlines are predicted neutral and flip at 100\%; predicted negatives flip only \textbf{28.5\%} (274 stay negative, 109 $\rightarrow$ positive, none $\rightarrow$ neutral).
+\end{tcolorbox}
+\vspace{2.5mm}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{GPT-6 Luna Replace Is Uniform}
+  $S_E\approx0.80$ for every predicted label; per entity NVDA \textbf{0.780} (95\% flips) vs SpaceX \textbf{0.834} (100\%).
+\end{tcolorbox}
+\vspace{2.5mm}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Sample Check}
+  Lexicon eval-40 mirrors the full corpus: FaithLM $0.158$, $\Delta=+0.065$ vs $0.157$, $+0.063$ on 4,350 --- the stratified sample is representative.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 12e. Results VIII: Ember vs Luna Head-to-Head ------------------------
+\begin{frame}{Results VIII: Ember vs Luna}{Same protocol, different behaviour ($n=40$, \textit{replace})}
+\vspace{0.1em}
+\begin{tcolorbox}[cardy]
+  \cardtitle{cyellow}{100-Day Replace: Fidelity and Placebo-Adjusted $\Delta$}
+  {\color{chalk}\small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    Method & Ember $S_E$ & Luna $S_E$ & Ember flips & Luna flips & Ember $\Delta$ (paired $n$) & Luna $\Delta$ (paired $n$) \\
+    \midrule
+    SelfExp & 0.605 & 0.692 & 87.5\% & 85.0\% & +0.538 (5) & +0.417 (16) \\
+    CoT-style & 0.450 & 0.715 & 65.0\% & 87.5\% & +0.486 (4) & +0.508 (10) \\
+    Best-of-$K$ & 0.669 & 0.738 & 95.0\% & 90.0\% & +0.675 (1)* & +0.445 (4) \\
+    \textbf{\color{cgreen}FaithLM} & \textbf{0.649} & \textbf{0.807} & \textbf{92.5\%} & \textbf{97.5\%} & \textbf{+0.288 (5)} & \textbf{\color{cgreen}+0.603 (12)} \\
+    \bottomrule
+  \end{tabular}}}
+  \par\vspace{1.2mm}
+  {\tiny\color{muted} *Ember Best-of-$K$ $\Delta$: single valid pair. Ember Holm all $\ge0.25$ (n.s.; exclusions 34--38/40); Luna FaithLM remains the one significant $\Delta$ ($p=0.021$).}
+\end{tcolorbox}
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardb, height=3.0cm, fontupper=\footnotesize]
+  \cardtitle{cblue}{Append Divergence}
+  FaithLM \textit{append}: Ember \textbf{+0.034} (10\%) vs Luna \textbf{+0.306} (40\%) --- Ember anchors harder.
+\end{tcolorbox}
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardp, height=3.0cm, fontupper=\footnotesize]
+  \cardtitle{cpink}{Feedback Edge Is Model-Dependent}
+  Luna: FaithLM $>$ Best-of-$K$. Ember: Best-of-$K$ \textbf{0.669} $>$ FaithLM \textbf{0.649}; CoT trails SelfExp.
+\end{tcolorbox}
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, height=3.0cm, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Ember Replace Is Still Uniform}
+  Per label: Neg \textbf{0.629}, Neu \textbf{0.680}, Pos \textbf{0.634}. NVDA 0.607 vs SpaceX 0.690.
 \end{tcolorbox}
 \end{columns}
 \end{frame}
@@ -560,46 +730,76 @@
 \begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
   \cardtitle{cpink}{\scriptsize Muse Ember Append (labelled)}
   \includegraphics[width=\linewidth]{results/pdf/llm_labelled_append.pdf}\\[-0.5mm]
-  {\color{muted}$-0.008 \rightarrow -0.012 \rightarrow -0.011$}\\[1mm]
-  {\scriptsize Append on the labelled pilot: near zero at every step, no flips.}
+  {\color{muted}$-0.009 \rightarrow -0.018 \rightarrow -0.005$}\\[1mm]
+  {\scriptsize Append on the labelled pilot (rerun): near zero at every step, no flips.}
 \end{tcolorbox}
 
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
   \cardtitle{cgreen}{\scriptsize Muse Ember Replace (labelled)}
   \includegraphics[width=\linewidth]{results/pdf/llm_labelled_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.667 \rightarrow 0.766$}\\[1mm]
-  {\scriptsize Replace (labelled): steps 1--2 rise as explanations cite more evidence.}
+  {\color{muted}$0.783 \rightarrow 0.750 \rightarrow 0.870$}\\[1mm]
+  {\scriptsize Replace (labelled, rerun): level-0 is now measured (0.783); best step reaches 0.870.}
 \end{tcolorbox}
 \end{columns}
 \vspace{3mm}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
-  \cardtitle{cpink}{\scriptsize Note on step 0}
-  The Muse Ember \textit{replace} step-0 value ($0.000$) predates a counterfactual fix in the pipeline. It is not a measured score; steps 1--2 are unaffected.
+  \cardtitle{cpink}{\scriptsize Note on step 0 (resolved)}
+  All Muse Ember pilots were rerun (2026-12-25, \texttt{opencode-go/muse-ember-1.1}) after the counterfactual fix: the old forced-zero step-0 no-op no longer exists --- level-0 ``generic'' prompts cite evidence and score $0.783$.
 \end{tcolorbox}
 \end{frame}
 
+% --- 13c. Saved Trajectory Plots (3 of 3) --------------------------------
+\begin{frame}{Saved Trajectory Plots (3 of 3)}{Muse Ember 100-day and live runs (rerun artifacts)}
+\vspace{0.1em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardy, halign=center, fontupper=\tiny]
+  \cardtitle{cyellow}{\scriptsize Ember 100-Day Replace}
+  \includegraphics[width=\linewidth]{results/pdf/llm_news100_museember_replace.pdf}\\[-0.5mm]
+  {\color{muted}$0.563 \rightarrow 0.458 \rightarrow 0.599$}\\[1mm]
+  {\scriptsize Ember replace ($n=40$): non-monotonic trajectory; best-step FaithLM $0.649$, below Best-of-$K$ $0.669$.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
+  \cardtitle{cpink}{\scriptsize Ember 100-Day Append}
+  \includegraphics[width=\linewidth]{results/pdf/llm_news100_museember_append.pdf}\\[-0.5mm]
+  {\color{muted}$-0.043 \rightarrow -0.068 \rightarrow 0.007$}\\[1mm]
+  {\scriptsize Ember append stays at or below zero at every step (best $+0.034$, 10\% flips) --- harder anchoring than Luna.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
+  \cardtitle{cgreen}{\scriptsize Ember Live Replace}
+  \includegraphics[width=\linewidth]{results/pdf/llm_live_replace.pdf}\\[-0.5mm]
+  {\color{muted}$0.705 \rightarrow 0.711 \rightarrow 0.711$}\\[1mm]
+  {\scriptsize Live pilot ($n=12$, rerun): level-0 already at $0.705$; all methods flip 100\%.}
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
 % --- 15. Worked Example --------------------------------------------------
-\begin{frame}{Worked Example: From Decoration to Label Flip}{Live trace on a positive NVDA headline}
+\begin{frame}{Worked Example: From Decoration to Label Flip}{Same NVDA headline, lexicon vs Ember trace}
 \vspace{0.2em}
 \begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
-  \textbf{Headline:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Gold: Positive, $p=0.95$)}
+  \textbf{Headline:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Gold: Positive, $p=0.93$)}
 \end{tcolorbox}
 \vspace{3mm}
 \begin{columns}[T,onlytextwidth]
 \column{0.48\textwidth}
 \begin{tcolorbox}[cardp, height=3.8cm, fontupper=\small]
-  \cardtitle{cpink}{Step 0: Generic Template}
+  \cardtitle{cpink}{Step 0: Generic Template (Lexicon)}
   \emph{``Reflects overall market tone.''}\\[3mm]
-  No cited words $\rightarrow$ headline unchanged.\\[3mm]
+  Lexicon cites no cue $\rightarrow$ headline unchanged.\\[3mm]
   {\fontsize{18}{20}\selectfont\bfseries\color{cpink} $S_E = 0.000$} \quad {\footnotesize\color{muted}(No flip)}
 \end{tcolorbox}
 \column{0.48\textwidth}
 \begin{tcolorbox}[cardg, height=3.8cm, fontupper=\small]
-  \cardtitle{cgreen}{Step 1: Evidence-Citing (Real LLM)}
-  Cites \emph{``jumps, robust demand, upgraded outlook''}.\\[3mm]
+  \cardtitle{cgreen}{Step 1: Evidence-Citing (Ember)}
+  Cites \emph{``stock jumps, robust demand, upgraded outlook''}.\\[3mm]
   Replace $\rightarrow$ \emph{``falls on weak demand, downgraded outlook''}\\[3mm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} $S_E = 0.925$} \quad {\footnotesize\color{cgreen}\bfseries Flips to Negative}
+  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} $S_E = 0.905$} \quad {\footnotesize\color{cgreen}\bfseries Flips to Negative}
 \end{tcolorbox}
 \end{columns}
 \end{frame}
@@ -611,7 +811,7 @@
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardg, height=2.35cm]
   \cardtitle{cgreen}{1. Cited Evidence Drives Sensitivity}
-  Generic explanations score $0$; citing decision cues raises $S_E$ to $0.807$ (97.5\% flips).
+  Offline generic scores $0$; citing cues reaches $S_E=0.807$ on Luna \textit{replace} (97.5\% flips).
 \end{tcolorbox}
 \vspace{3mm}
 \begin{tcolorbox}[cardb, height=2.35cm]
@@ -630,6 +830,39 @@
   Only the placebo-adjusted $\Delta$ shows whether the cited evidence, rather than any contradiction, moved the prediction.
 \end{tcolorbox}
 \end{columns}
+\end{frame}
+
+% --- 16b. Execution Layer: Cost, Failure Modes & Fixes --------------------
+\begin{frame}{Execution Layer: Cost, Failure Modes \& Fixes}{What the saved artifacts reveal about running this pipeline}
+\vspace{0.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardp, fontupper=\footnotesize]
+  \cardtitle{cpink}{Measured Cost (Saved Artifacts)}
+  \begin{itemize}\setlength{\itemsep}{1.5mm}
+    \item \textbf{Lexicon, 4,350:} 8.9s ($\approx$2\,ms/headline).
+    \item \textbf{GPT-6, $n=40$:} \textit{append} 697s; \textit{replace}+placebo+Best-of-$K$ 2,028s.
+    \item \textbf{Ember mirror, $n=40$:} \textit{append} 473s; \textit{replace}+placebo+Best-of-$K$ 1,258s (0 failures).
+    \item \textbf{DeepSeek 100-day run:} quota-aborted \textbf{before any artifact was written}.
+  \end{itemize}
+\end{tcolorbox}
+
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Implemented in \texttt{finfaith.py}}
+  \begin{itemize}\setlength{\itemsep}{1.5mm}
+    \item \textbf{Temp-0 chat cache:} duplicate step-0 calls no longer re-billed; sampling bypasses it.
+    \item \textbf{\texttt{--checkpoint}/\texttt{--resume}:} atomic per-method checkpoint; resume skips finished methods.
+    \item \textbf{\texttt{--timeout}/\texttt{--retries}:} per-call limits, backoff, stderr progress.
+    \item \textbf{Bug fixes:} OpenCode temperature kwarg; \texttt{n\_paired} split from \texttt{n}.
+  \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\vspace{3mm}
+\begin{tcolorbox}[cardb, fontupper=\footnotesize]
+  \cardtitle{cblue}{Still Open in the Execution Layer}
+  Disk cache across runs \;\textperiodcentered\; decoupled-explainer run (\texttt{CompositeBackend} ready, unused) \;\textperiodcentered\; \texttt{--logprobs} calibration (implemented, unused) \;\textperiodcentered\; direct API backend instead of one CLI subprocess per call.
+\end{tcolorbox}
 \end{frame}
 
 % --- 17. Limitations & Next Steps -----------------------------------------
@@ -677,7 +910,7 @@
 \column{0.32\textwidth}
 \begin{tcolorbox}[kpi, height=2.4cm]
   {\fontsize{26}{28}\selectfont\bfseries\color{cgreen} +0.603}\\[2mm]
-  {\scriptsize\color{muted} Placebo-Adjusted $\Delta$ (Holm $p=0.021$)}
+  {\scriptsize\color{muted} GPT-6 Luna $\Delta$ (Holm $p=0.021$)}
 \end{tcolorbox}
 \end{columns}
 \vspace{5mm}

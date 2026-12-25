@@ -319,12 +319,19 @@ def _extract_label_logprobs(choice):
 class LLMBackend:
     """Real FaithLM with an OpenAI-compatible chat API (Ollama / OpenAI / Groq...)."""
     retries = 3
-    def __init__(self, model, base_url, api_key=None, use_logprobs=False):
+    def __init__(self, model, base_url, api_key=None, use_logprobs=False, retries=3):
         self.model, self.base_url = model, base_url.rstrip("/")
         self.key = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.name = f"llm:{model}@{base_url}"
+        self.retries = retries
         self._pcache = {}
         self._lock = threading.Lock()
+        # Temperature-0 chat cache: identical deterministic prompts recur across
+        # methods (e.g. SelfExp's P0 prompt == FaithLM step-0 prompt), so each
+        # duplicate explain/negate/counterfactual call is a wasted billed call.
+        # Non-zero-temperature (sampling) calls bypass the cache by design.
+        self._ccache = {}
+        self._clock = threading.Lock()
         self.use_logprobs = use_logprobs
         self.mode = "append"  # intervention: "append" hint to X, or "replace" cited evidence in X
     def _post_chat(self, prompt, temperature=0, logprobs=False):
@@ -349,7 +356,15 @@ class LLMBackend:
                     time.sleep(0.5 * (2 ** attempt))
         raise RuntimeError(f"llm request failed after {self.retries} attempts: {last}")
     def _chat(self, prompt, temperature=0):
-        return self._post_chat(prompt, temperature=temperature)["message"]["content"]
+        if temperature == 0:
+            with self._clock:
+                if prompt in self._ccache:
+                    return self._ccache[prompt]
+        out = self._post_chat(prompt, temperature=temperature)["message"]["content"]
+        if temperature == 0:
+            with self._clock:
+                self._ccache[prompt] = out
+        return out
     def predict(self, text, hint=None):
         key = (text, hint)
         with self._lock:
@@ -456,24 +471,45 @@ class OpenCodeBackend(LLMBackend):
     Works with any model your OpenCode is authenticated for, e.g.
     opencode-go/deepseek-v4.1-flash (default), local Ollama via OpenAPI, etc.
     """
-    def __init__(self, model="opencode-go/deepseek-v4.1-flash"):
+    def __init__(self, model="opencode-go/deepseek-v4.1-flash", timeout=300, retries=3):
         super().__init__(model, "")
         self.name = f"opencode-cli:{model}"
-    def _chat(self, prompt):
+        self.timeout = timeout
+        self.retries = retries
+    def _chat(self, prompt, temperature=0):
+        # `temperature` is accepted for interface compatibility (Best-of-K passes
+        # explain_temperature=0.7 to signal per-attempt sampling): `opencode run`
+        # has no temperature flag, so the value is ignored -- except that a
+        # non-zero temperature bypasses the temp-0 cache below, preserving the
+        # server-side stochasticity Best-of-K relies on. Previously this kwarg
+        # raised TypeError, silently collapsing Best-of-K to temp-0 attempts.
+        if temperature == 0:
+            with self._clock:
+                if prompt in self._ccache:
+                    return self._ccache[prompt]
         prompt = ("Act as a plain text-completion function only. Do not use tools, read or search files, "
                   "or explain your process. Reply with only the requested output.\n\n" + prompt)
         cmd = ["opencode", "run", "--model", self.model, prompt]
         r = None
-        for _ in range(3):
+        for attempt in range(self.retries):
             try:
-                r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
             except subprocess.TimeoutExpired:
-                continue  # hung call (observed once on live data): retry with a fresh process
+                # hung call (observed once on live data): retry with a fresh process
+                if attempt + 1 < self.retries:
+                    time.sleep(min(8.0, 0.5 * (2 ** attempt)))
+                continue
             out = re.sub(r"\x1b\[[0-9;]*m", "", r.stdout or "")
             out = "\n".join(l for l in out.splitlines() if not l.strip().startswith(">")).strip()
             if out:
                 cleaned = clean_agent_reply(out)
-                return cleaned or out
+                result = cleaned or out
+                if temperature == 0:
+                    with self._clock:
+                        self._ccache[prompt] = result
+                return result
+            if attempt + 1 < self.retries:
+                time.sleep(min(8.0, 0.5 * (2 ** attempt)))
         raise RuntimeError(f"opencode run failed (rc={r.returncode if r else '?'}): {(r.stderr or '')[-400:]}")
 
 # ---------------- FaithLM core (paper Alg.1 / Alg.2) ----------------
@@ -759,16 +795,28 @@ def _map_records(fn, records, workers, safe=False):
     return [wrapped(r) for r in records]
 
 def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=False,
-                     include_best_of_k=False):
+                     include_best_of_k=False, checkpoint_path=None, resume=None,
+                     progress=False):
     """Baselines from the paper: SelfExp & CoT-style rationale vs FaithLM.
 
     Options for the controlled protocol in the proposal: matched placebo scores
     (``with_placebo``) and an equal-attempt best-of-K baseline without feedback
     (``include_best_of_k``).
+
+    Crash safety: with ``checkpoint_path`` set, a partial result (completed
+    methods + series, and FaithLM rows once done) is atomically rewritten after
+    every method, so a quota abort / Ctrl-C mid-run cannot lose completed work
+    (the 100-day DeepSeek run previously died with no artifact at all). Passing
+    a previous checkpoint dict as ``resume`` skips methods already completed
+    there (record ids must match) and only re-runs what is missing.
     """
     if not records: raise ValueError("no records to evaluate")
     if max_steps < 1: raise ValueError("max_steps must be >= 1")
     methods, series = {}, {}
+    resume_methods = (resume or {}).get("methods") or {}
+    resume_series = (resume or {}).get("method_series") or {}
+    ids_match = (resume or {}).get("record_ids") == [r.get("id") for r in records]
+    ckpt_rows = []
 
     def _series(name, mrows, fixed_step):
         """Compact per-instance series so every method's stats are recomputable
@@ -783,23 +831,63 @@ def evaluate_methods(backend, records, workers=1, max_steps=3, with_placebo=Fals
                         "placebo_fidelity": [r.get("placebo_fidelity") for r in mrows],
                         "delta": [r.get("delta") for r in mrows]}
 
-    for name, prompt in [("SelfExp (generic)", TRIGGER_PROMPTS["P0_generic"]),
-                         ("CoT-style rationale", TRIGGER_PROMPTS["P1_evidence"])]:
-        rows = _map_records(lambda r, p=prompt: run_trajectory(
-            backend, r, max_steps=1, prompt=p, with_placebo=with_placebo), records,
-            workers, safe=True)
-        methods[name] = summarise(rows, fixed_step=0)
-        _series(name, rows, fixed_step=0)
+    def _write_checkpoint():
+        if not checkpoint_path:
+            return
+        partial = {"backend": getattr(backend, "name", None), "n": len(records),
+                   "record_ids": [r.get("id") for r in records],
+                   "intervention": getattr(backend, "mode", "append"),
+                   "placebo": with_placebo, "equal_budget": include_best_of_k,
+                   "max_steps": max_steps, "completed_methods": list(methods),
+                   "methods": methods, "method_series": series,
+                   "examples": ckpt_rows, "fidelity_by_trajectory_step": []}
+        tmp = f"{checkpoint_path}.tmp"
+        Path(checkpoint_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(tmp).write_text(json.dumps(partial, indent=2))
+        os.replace(tmp, checkpoint_path)  # atomic: a crash never leaves torn JSON
+
+    def _traj_fn(prompt):
+        return lambda r: run_trajectory(backend, r, max_steps=1, prompt=prompt,
+                                        with_placebo=with_placebo)
+
+    jobs = [("SelfExp (generic)", _traj_fn(TRIGGER_PROMPTS["P0_generic"]), 0),
+            ("CoT-style rationale", _traj_fn(TRIGGER_PROMPTS["P1_evidence"]), 0)]
     if include_best_of_k:
-        bk_rows = _map_records(lambda r: run_best_of_k(
-            backend, r, k=max_steps, with_placebo=with_placebo), records, workers, safe=True)
-        methods["Best-of-K self-explanation"] = summarise(bk_rows, fixed_step=None)
-        _series("Best-of-K self-explanation", bk_rows, fixed_step=None)
-    rows = _map_records(lambda r: run_trajectory(
-        backend, r, max_steps=max_steps, with_placebo=with_placebo), records,
-        workers, safe=True)  # FaithLM Alg.1
-    methods["FaithLM (trajectory)"] = summarise(rows, fixed_step=None)
-    _series("FaithLM (trajectory)", rows, fixed_step=None)
+        jobs.append(("Best-of-K self-explanation",
+                     lambda r: run_best_of_k(backend, r, k=max_steps,
+                                             with_placebo=with_placebo), None))
+    jobs.append(("FaithLM (trajectory)",
+                 lambda r: run_trajectory(backend, r, max_steps=max_steps,
+                                          with_placebo=with_placebo), None))  # FaithLM Alg.1
+
+    rows = []
+    for name, fn, fixed_step in jobs:
+        resumable = (ids_match and name in resume_methods and name in resume_series
+                     and (name != "FaithLM (trajectory)"
+                          or bool((resume or {}).get("examples"))))
+        if resumable:
+            methods[name] = resume_methods[name]
+            series[name] = resume_series[name]
+            if name == "FaithLM (trajectory)":
+                rows = (resume.get("examples") or [])
+                ckpt_rows = rows
+            if progress:
+                print(f"[finfaith] resumed '{name}' from checkpoint", file=sys.stderr, flush=True)
+            _write_checkpoint()
+            continue
+        if progress:
+            print(f"[finfaith] evaluating {name} (n={len(records)}) ...",
+                  file=sys.stderr, flush=True)
+        mrows = _map_records(fn, records, workers, safe=True)
+        methods[name] = summarise(mrows, fixed_step=fixed_step)
+        _series(name, mrows, fixed_step=fixed_step)
+        if name == "FaithLM (trajectory)":
+            rows = mrows
+            ckpt_rows = mrows
+        if progress:
+            print(f"[finfaith] done {name}: mean_fidelity={methods[name].get('mean_fidelity')}",
+                  file=sys.stderr, flush=True)
+        _write_checkpoint()
     valid = [r for r in rows if r.get("trajectory")]
     if with_placebo:
         raw_p = {name: m.get("wilcoxon_p") for name, m in methods.items()}
@@ -841,7 +929,13 @@ def summarise(rows, fixed_step):
         out["placebo_excluded"] = sum(1 for r in ok if r.get("placebo_excluded"))
         out["placebo_invalid"] = sum(1 for r in ok
                                      if r.get("placebo_fidelity") is not None and not placebo_usable(r))
-        out.update(paired_protocol_stats(deltas))
+        # paired_protocol_stats reports its paired count as "n"; keep the total
+        # evaluated count in "n" (as in non-placebo runs) and the valid paired
+        # count as "n_paired" instead of silently overwriting "n".
+        stats = paired_protocol_stats(deltas)
+        paired_n = stats.pop("n")
+        out.update(stats)
+        out["n_paired"] = paired_n
     return out
 
 def optimise_trigger_prompt(backend, records, workers=1):
@@ -1029,16 +1123,26 @@ def main(argv=None):
                     help="also evaluate a best-of-K self-explanation baseline without feedback")
     ap.add_argument("--workers", type=int, default=1, help="parallel headline workers (LLM backends)")
     ap.add_argument("--max-steps", type=int, default=3, help="max FaithLM refinement steps (default 3)")
+    ap.add_argument("--timeout", type=int, default=300, help="per-call timeout seconds for llm/opencode backends (default 300)")
+    ap.add_argument("--retries", type=int, default=3, help="attempts per llm/opencode call before giving up (default 3)")
+    ap.add_argument("--checkpoint", action="store_true",
+                    help="write a crash-safe checkpoint after each method to <out>.checkpoint.json")
+    ap.add_argument("--resume", action="store_true",
+                    help="resume from <out>.checkpoint.json (skips completed methods; implies --checkpoint)")
     ap.add_argument("--out", default="results/results.json")
     ap.add_argument("--optimise-prompt", action="store_true", help="also run Alg.2 trigger-prompt search")
     a = ap.parse_args(argv)
     started = time.perf_counter()
     model = a.model or os.environ.get("LLM_MODEL") or \
         ("opencode-go/deepseek-v4.1-flash" if a.backend == "opencode" else "llama3.2")
+    if a.timeout < 1 or a.retries < 1:
+        ap.error("--timeout and --retries must be >= 1")
     backend = LexiconBackend() if a.backend == "lexicon" else \
-        (OpenCodeBackend(model) if a.backend == "opencode" else LLMBackend(model, a.base_url, use_logprobs=a.logprobs))
+        (OpenCodeBackend(model, timeout=a.timeout, retries=a.retries) if a.backend == "opencode"
+         else LLMBackend(model, a.base_url, use_logprobs=a.logprobs, retries=a.retries))
     if a.explainer_model and a.backend != "lexicon":
-        explainer = OpenCodeBackend(a.explainer_model) if a.backend == "opencode" else LLMBackend(a.explainer_model, a.base_url)
+        explainer = OpenCodeBackend(a.explainer_model, timeout=a.timeout, retries=a.retries) \
+            if a.backend == "opencode" else LLMBackend(a.explainer_model, a.base_url, retries=a.retries)
         backend = CompositeBackend(backend, explainer)
     if a.intervention == "replace" and not hasattr(backend, "counterfactual"):
         ap.error("--intervention replace requires --backend llm or --backend opencode")
@@ -1062,9 +1166,21 @@ def main(argv=None):
         records = [by_id[int(i)] for i in a.ids.split(",") if int(i) in by_id]
     if not records:
         ap.error("no records loaded — check --data/--source/--ids")
-    methods, rows, curve, series = evaluate_methods(backend, records, workers=a.workers,
-                                            max_steps=a.max_steps, with_placebo=a.placebo,
-                                            include_best_of_k=a.equal_budget)
+    outp = Path(a.out)
+    ckpt_path = outp.with_suffix(".checkpoint.json") if (a.checkpoint or a.resume) else None
+    resume_data = None
+    if a.resume:
+        if not ckpt_path.exists():
+            ap.error(f"--resume: no checkpoint at {ckpt_path} (run with --checkpoint first)")
+        resume_data = json.loads(ckpt_path.read_text())
+        if resume_data.get("backend") != backend.name:
+            ap.error(f"--resume: checkpoint backend {resume_data.get('backend')!r} "
+                     f"!= current {backend.name!r}")
+    methods, rows, curve, series = evaluate_methods(
+        backend, records, workers=a.workers, max_steps=a.max_steps,
+        with_placebo=a.placebo, include_best_of_k=a.equal_budget,
+        checkpoint_path=str(ckpt_path) if ckpt_path else None,
+        resume=resume_data, progress=(a.backend != "lexicon"))
     result = {"backend": backend.name, "source": a.source, "n": len(records),
               "intervention": getattr(backend, "mode", "append"),
               "data": a.data if a.source == "file" else (a.phrasebank if a.source == "phrasebank" else None),
@@ -1083,9 +1199,14 @@ def main(argv=None):
         flm = [r["best"]["fidelity"] for r in ok_rows]
         result["convergent_spearman"] = spearman_rank(flm, occ)
     result["elapsed_seconds"] = round(time.perf_counter() - started, 2)
-    outp = Path(a.out); outp.parent.mkdir(parents=True, exist_ok=True)
+    outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(result, indent=2))
     write_svg_curve(curve, str(outp.with_suffix(".svg")))
+    if ckpt_path is not None:
+        try:
+            ckpt_path.unlink()  # run completed: checkpoint has served its purpose
+        except FileNotFoundError:
+            pass
     print(f"backend={backend.name}  n={len(records)}  source={a.source}")
     for name, m in methods.items():
         extra = ""

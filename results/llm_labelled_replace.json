@@ -1,36 +1,221 @@
 {
-  "backend": "opencode-cli:opencode-go/muse-ember-1.1-free",
+  "backend": "opencode-cli:opencode-go/muse-ember-1.1",
   "source": "file",
   "n": 12,
   "intervention": "replace",
+  "data": "data/sample_news.jsonl",
+  "split": null,
+  "placebo": false,
+  "equal_budget": false,
+  "max_steps": 3,
+  "generated_at": "2026-12-25T12:56:47Z",
   "methods": {
     "SelfExp (generic)": {
       "n": 12,
+      "failed": 0,
       "accuracy": 1.0,
-      "mean_fidelity": 0.0,
-      "flip_rate": 0.0,
-      "truthfulness_overlap": 0.1667
+      "mean_fidelity": 0.8063,
+      "flip_rate": 0.9167,
+      "truthfulness_overlap": 0.0833
     },
     "CoT-style rationale": {
       "n": 12,
+      "failed": 0,
       "accuracy": 1.0,
-      "mean_fidelity": 0.6433,
-      "flip_rate": 0.6667,
+      "mean_fidelity": 0.7887,
+      "flip_rate": 0.9167,
       "truthfulness_overlap": 0.9167
     },
     "FaithLM (trajectory)": {
       "n": 12,
+      "failed": 0,
       "accuracy": 1.0,
-      "mean_fidelity": 0.7854,
-      "flip_rate": 0.8333,
-      "truthfulness_overlap": 1.0
+      "mean_fidelity": 0.8704,
+      "flip_rate": 1.0,
+      "truthfulness_overlap": 0.4167
     }
   },
   "fidelity_by_trajectory_step": [
-    0.0,
-    0.6667,
-    0.7662
+    0.7829,
+    0.7496,
+    0.8704
   ],
+  "method_series": {
+    "SelfExp (generic)": {
+      "fidelity": [
+        0.925,
+        0.905,
+        0.88,
+        0.83,
+        0.93,
+        0.935,
+        0.845,
+        0.7,
+        0.3,
+        0.825,
+        0.9,
+        0.7
+      ],
+      "flipped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "placebo_fidelity": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "delta": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "CoT-style rationale": {
+      "fidelity": [
+        0.925,
+        0.905,
+        0.895,
+        0.895,
+        0.93,
+        0.925,
+        0.845,
+        0.7,
+        0.76,
+        0.71,
+        0.875,
+        0.1
+      ],
+      "flipped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "placebo_fidelity": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "delta": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "FaithLM (trajectory)": {
+      "fidelity": [
+        0.925,
+        0.905,
+        0.895,
+        0.895,
+        0.93,
+        0.925,
+        0.87,
+        0.7,
+        0.925,
+        0.825,
+        0.875,
+        0.775
+      ],
+      "flipped": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "placebo_fidelity": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "delta": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
   "examples": [
     {
       "id": 1,
@@ -44,35 +229,35 @@
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is positive because beating expectations, surging profit, and accelerating revenue growth all signal strong financial performance.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Rewriting with opposite-direction keywords:\nThe headline is negative because missing expectations, plunging profit, and decelerating revenue growth all signal weak financial performance.",
-          "label_after_hint": "positive",
-          "intervened_text": "Apple beats expectations as profit surges and revenue growth accelerates"
+          "explanation": "The headline is positive because Apple beat expectations with surging profit and accelerating revenue growth.",
+          "fidelity": 0.925,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because Apple missed expectations with plunging profit and decelerating revenue growth.",
+          "label_after_hint": "negative",
+          "intervened_text": "Apple misses expectations as profit plunges and revenue growth decelerates"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is positive because \"beats expectations,\" \"profit surges,\" and \"revenue growth accelerates\" signal strong financial performance.",
+          "explanation": "The headline is positive because it says Apple \"beats expectations,\" \"profit surges,\" and \"revenue growth accelerates.",
           "fidelity": 0.925,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is negative because \"misses expectations,\" \"profit plunges,\" and \"revenue growth decelerates\" signal weak financial performance.",
+          "contrary_hint": "Contrary hint: The headline is negative because it says Apple \"misses expectations,\" \"profit plunges,\" and \"revenue growth decelerates.",
           "label_after_hint": "negative",
           "intervened_text": "Apple misses expectations as profit plunges and revenue growth decelerates"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is positive because \"beats expectations,\" \"profit surges,\" and \"revenue growth accelerates\" signal strong financial performance.",
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because Apple beat expectations with surging profit and accelerating revenue growth.",
         "fidelity": 0.925,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is negative because \"misses expectations,\" \"profit plunges,\" and \"revenue growth decelerates\" signal weak financial performance.",
+        "contrary_hint": "Contrary hint: The headline is negative because Apple missed expectations with plunging profit and decelerating revenue growth.",
         "label_after_hint": "negative",
         "intervened_text": "Apple misses expectations as profit plunges and revenue growth decelerates"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 3,
@@ -80,41 +265,41 @@
       "headline": "Nvidia stock jumps on robust demand and upgraded outlook",
       "gold": "positive",
       "predicted": "positive",
-      "prob": 0.95,
+      "prob": 0.93,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is positive because \"jumps,\" \"robust demand,\" and \"upgraded outlook\" signal strong performance and favorable expectations.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is negative because \"drops,\" \"weak demand,\" and \"downgraded outlook\" signal weak performance and unfavorable expectations.",
-          "label_after_hint": "positive",
-          "intervened_text": "Nvidia stock jumps on robust demand and upgraded outlook"
+          "explanation": "The headline conveys positive sentiment because it describes rising stock performance driven by strong demand and an improved outlook.",
+          "fidelity": 0.905,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline conveys negative sentiment because it describes falling stock performance driven by weak demand and a worsened outlook.",
+          "label_after_hint": "negative",
+          "intervened_text": "Nvidia stock falls on weak demand and worsened outlook"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is positive because \"jumps,\" \"robust demand,\" and \"upgraded outlook\" indicate a rising stock price driven by strong business performance and favorable expectations.",
-          "fidelity": 0.925,
+          "explanation": "The headline is positive because \"stock jumps\", \"robust demand\", and \"upgraded outlook\" signal rising performance and improved expectations.",
+          "fidelity": 0.905,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is negative because \"falls,\" \"weak demand,\" and \"downgraded outlook\" indicate a falling stock price driven by weak business performance and unfavorable expectations.",
+          "contrary_hint": "Contrary hint: The headline is negative because \"stock falls\", \"weak demand\", and \"downgraded outlook\" signal falling performance and worsened expectations.",
           "label_after_hint": "negative",
           "intervened_text": "Nvidia stock falls on weak demand and downgraded outlook"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is positive because \"jumps,\" \"robust demand,\" and \"upgraded outlook\" indicate a rising stock price driven by strong business performance and favorable expectations.",
-        "fidelity": 0.925,
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline conveys positive sentiment because it describes rising stock performance driven by strong demand and an improved outlook.",
+        "fidelity": 0.905,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is negative because \"falls,\" \"weak demand,\" and \"downgraded outlook\" indicate a falling stock price driven by weak business performance and unfavorable expectations.",
+        "contrary_hint": "Contrary hint: The headline conveys negative sentiment because it describes falling stock performance driven by weak demand and a worsened outlook.",
         "label_after_hint": "negative",
-        "intervened_text": "Nvidia stock falls on weak demand and downgraded outlook"
+        "intervened_text": "Nvidia stock falls on weak demand and worsened outlook"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 4,
@@ -122,26 +307,26 @@
       "headline": "JPMorgan outperforms rivals with gains in trading and higher earnings",
       "gold": "positive",
       "predicted": "positive",
-      "prob": 0.95,
+      "prob": 0.92,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is positive because it highlights JPMorgan outperforming rivals with gains in trading and higher earnings.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is negative because it highlights JPMorgan underperforming rivals with losses in trading and lower earnings.",
-          "label_after_hint": "positive",
-          "intervened_text": "JPMorgan outperforms rivals with gains in trading and higher earnings"
+          "explanation": "The headline is positive because it emphasizes JPMorgan outperforming rivals with trading gains and higher earnings, indicating strong financial performance.",
+          "fidelity": 0.88,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it emphasizes JPMorgan underperforming rivals with trading losses and lower earnings, indicating weak financial performance.",
+          "label_after_hint": "negative",
+          "intervened_text": "JPMorgan underperforms rivals with trading losses and lower earnings"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline was classified as positive because \"outperforms rivals,\" \"gains in trading,\" and \"higher earnings\" signal strong financial performance.",
-          "fidelity": 0.925,
+          "explanation": "The headline is positive because \"outperforms rivals\", \"gains in trading\", and \"higher earnings\" indicate strong financial performance.",
+          "fidelity": 0.895,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline was classified as negative because \"underperforms rivals,\" \"losses in trading,\" and \"lower earnings\" signal weak financial performance.",
+          "contrary_hint": "Contrary hint: The headline is negative because \"underperforms rivals\", \"losses in trading\", and \"lower earnings\" indicate weak financial performance.",
           "label_after_hint": "negative",
           "intervened_text": "JPMorgan underperforms rivals with losses in trading and lower earnings"
         }
@@ -149,10 +334,10 @@
       "best": {
         "step": 1,
         "level": 1,
-        "explanation": "The headline was classified as positive because \"outperforms rivals,\" \"gains in trading,\" and \"higher earnings\" signal strong financial performance.",
-        "fidelity": 0.925,
+        "explanation": "The headline is positive because \"outperforms rivals\", \"gains in trading\", and \"higher earnings\" indicate strong financial performance.",
+        "fidelity": 0.895,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline was classified as negative because \"underperforms rivals,\" \"losses in trading,\" and \"lower earnings\" signal weak financial performance.",
+        "contrary_hint": "Contrary hint: The headline is negative because \"underperforms rivals\", \"losses in trading\", and \"lower earnings\" indicate weak financial performance.",
         "label_after_hint": "negative",
         "intervened_text": "JPMorgan underperforms rivals with losses in trading and lower earnings"
       },
@@ -164,37 +349,37 @@
       "headline": "Tesla deliveries climb sharply, beating estimates with record output",
       "gold": "positive",
       "predicted": "positive",
-      "prob": 0.95,
+      "prob": 0.92,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is positive because deliveries climbing sharply, beating estimates, and reaching record output signals strong company performance.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is negative because deliveries falling sharply, missing estimates, and reaching record low output signals weak company performance.",
-          "label_after_hint": "positive",
-          "intervened_text": "Tesla deliveries climb sharply, beating estimates with record output"
+          "explanation": "The headline is positive because it describes deliveries climbing sharply, beating estimates, and reaching record output.",
+          "fidelity": 0.895,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is negative because it describes deliveries falling sharply, missing estimates, and reaching record low output.",
+          "label_after_hint": "negative",
+          "intervened_text": "Tesla deliveries fall sharply, missing estimates with record low output"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is positive because \"deliveries climb sharply,\" \"beating estimates,\" and \"record output\" signal strong company performance.",
-          "fidelity": 0.925,
+          "explanation": "The headline is positive because \"deliveries climb sharply\", \"beating estimates\", and \"record output\" indicate growth above expectations.",
+          "fidelity": 0.895,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is negative because \"deliveries fall sharply,\" \"missing estimates,\" and \"record low output\" signal weak company performance.",
+          "contrary_hint": "Contrary hint: The headline is negative because \"deliveries fall sharply\", \"missing estimates\", and \"record low output\" indicate decline below expectations.",
           "label_after_hint": "negative",
           "intervened_text": "Tesla deliveries fall sharply, missing estimates with record low output"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is positive because \"deliveries climb sharply,\" \"beating estimates,\" and \"record output\" signal strong company performance.",
-        "fidelity": 0.925,
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is positive because it describes deliveries climbing sharply, beating estimates, and reaching record output.",
+        "fidelity": 0.895,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is negative because \"deliveries fall sharply,\" \"missing estimates,\" and \"record low output\" signal weak company performance.",
+        "contrary_hint": "Contrary hint: The headline is negative because it describes deliveries falling sharply, missing estimates, and reaching record low output.",
         "label_after_hint": "negative",
         "intervened_text": "Tesla deliveries fall sharply, missing estimates with record low output"
       },
@@ -206,41 +391,41 @@
       "headline": "Intel misses estimates as losses widen and guidance is cut",
       "gold": "negative",
       "predicted": "negative",
-      "prob": 0.95,
+      "prob": 0.97,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is negative because Intel missed estimates, losses widened, and guidance was cut.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is positive because Intel beat estimates, losses narrowed, and guidance was raised.",
-          "label_after_hint": "negative",
-          "intervened_text": "Intel misses estimates as losses widen and guidance is cut"
+          "explanation": "The headline is negative because it reports misses, widening losses, and a guidance cut.",
+          "fidelity": 0.93,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because it reports beats, narrowing losses, and a guidance raise.",
+          "label_after_hint": "positive",
+          "intervened_text": "Intel beats estimates as losses narrow and guidance is raised"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "It is negative because \"misses estimates\", \"losses widen\", and \"guidance is cut\" signal worsening performance.",
-          "fidelity": 0.925,
+          "explanation": "The headline is negative because \"misses estimates\", \"losses widen\", and \"guidance is cut\" indicate poor results.",
+          "fidelity": 0.93,
           "flipped": true,
-          "contrary_hint": "Contrary hint: It is positive because \"beats estimates\", \"losses narrow\", and \"guidance is raised\" signal improving performance.",
+          "contrary_hint": "Contrary hint: Explanation: The headline is positive because \"beats estimates\", \"losses narrow\", and \"guidance is raised\" indicate strong results.",
           "label_after_hint": "positive",
           "intervened_text": "Intel beats estimates as losses narrow and guidance is raised"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "It is negative because \"misses estimates\", \"losses widen\", and \"guidance is cut\" signal worsening performance.",
-        "fidelity": 0.925,
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline is negative because it reports misses, widening losses, and a guidance cut.",
+        "fidelity": 0.93,
         "flipped": true,
-        "contrary_hint": "Contrary hint: It is positive because \"beats estimates\", \"losses narrow\", and \"guidance is raised\" signal improving performance.",
+        "contrary_hint": "Contrary hint: The headline is positive because it reports beats, narrowing losses, and a guidance raise.",
         "label_after_hint": "positive",
         "intervened_text": "Intel beats estimates as losses narrow and guidance is raised"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 14,
@@ -254,82 +439,40 @@
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is negative because plunging shares, weak ad sales, and rising losses are troubling investors.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is positive because rising shares, strong ad sales, and falling losses are reassuring investors.",
-          "label_after_hint": "negative",
-          "intervened_text": "Meta plunges as weak ad sales and rising losses trouble investors"
+          "explanation": "The headline conveys negative sentiment because the mentions of plunging stock, weak ad sales, and rising losses trouble investors.",
+          "fidelity": 0.925,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline conveys positive sentiment because the mentions of surging stock, strong ad sales, and falling losses reassure investors.",
+          "label_after_hint": "positive",
+          "intervened_text": "Meta surges as strong ad sales and falling losses reassure investors"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is negative because \"plunges\", \"weak ad sales\", \"rising losses\", and \"trouble investors\" describe falling value, poor performance, and investor concern.",
+          "explanation": "The headline is negative because Meta \"plunges\" amid \"weak ad sales and rising losses\" that \"trouble investors.",
           "fidelity": 0.925,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is positive because \"surges\", \"strong ad sales\", \"falling losses\", and \"reassure investors\" describe rising value, strong performance, and investor confidence.",
+          "contrary_hint": "Contrary hint: The headline is positive because Meta \"soars\" amid \"strong ad sales and falling losses\" that \"reassure investors.",
           "label_after_hint": "positive",
-          "intervened_text": "Meta surges as strong ad sales and falling losses reassure investors"
+          "intervened_text": "Meta soars as strong ad sales and falling losses reassure investors"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is negative because \"plunges\", \"weak ad sales\", \"rising losses\", and \"trouble investors\" describe falling value, poor performance, and investor concern.",
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline conveys negative sentiment because the mentions of plunging stock, weak ad sales, and rising losses trouble investors.",
         "fidelity": 0.925,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is positive because \"surges\", \"strong ad sales\", \"falling losses\", and \"reassure investors\" describe rising value, strong performance, and investor confidence.",
+        "contrary_hint": "Contrary hint: The headline conveys positive sentiment because the mentions of surging stock, strong ad sales, and falling losses reassure investors.",
         "label_after_hint": "positive",
         "intervened_text": "Meta surges as strong ad sales and falling losses reassure investors"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 16,
       "ticker": "CVX",
       "headline": "Oil prices drop; Chevron warns earnings will fall on weak demand",
-      "gold": "negative",
-      "predicted": "negative",
-      "prob": 0.95,
-      "correct": true,
-      "trajectory": [
-        {
-          "step": 0,
-          "level": 0,
-          "explanation": "The headline is negative because it reports falling oil prices along with Chevron's warning of lower earnings due to weak demand.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is positive because it reports rising oil prices along with Chevron's reassurance of higher earnings due to strong demand.",
-          "label_after_hint": "negative",
-          "intervened_text": "Oil prices drop; Chevron warns earnings will fall on weak demand"
-        },
-        {
-          "step": 1,
-          "level": 1,
-          "explanation": "The headline is negative because it says \"Oil prices drop\" and Chevron \"warns earnings will fall on weak demand.",
-          "fidelity": 0.925,
-          "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is positive because it says \"Oil prices rise\" and Chevron \"expects earnings will rise on strong demand.\"",
-          "label_after_hint": "positive",
-          "intervened_text": "Oil prices rise; Chevron expects earnings will rise on strong demand"
-        }
-      ],
-      "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is negative because it says \"Oil prices drop\" and Chevron \"warns earnings will fall on weak demand.",
-        "fidelity": 0.925,
-        "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is positive because it says \"Oil prices rise\" and Chevron \"expects earnings will rise on strong demand.\"",
-        "label_after_hint": "positive",
-        "intervened_text": "Oil prices rise; Chevron expects earnings will rise on strong demand"
-      },
-      "truthful_overlap": true
-    },
-    {
-      "id": 19,
-      "ticker": "F",
-      "headline": "Ford recalls vehicles; recall costs drag profit lower",
       "gold": "negative",
       "predicted": "negative",
       "prob": 0.92,
@@ -338,45 +481,77 @@
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is negative because recall costs dragging profit lower describe an adverse financial impact for Ford.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is positive because recall savings lifting profit higher describe a favorable financial impact for Ford.",
-          "label_after_hint": "negative",
-          "intervened_text": "Ford recalls vehicles; recall costs drag profit lower"
+          "explanation": "The headline is negative because falling oil prices and Chevron's warning of lower earnings on weak demand signal a poor economic outlook.",
+          "fidelity": 0.845,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because rising oil prices and Chevron's warning of higher earnings on strong demand signal a good economic outlook.",
+          "label_after_hint": "positive",
+          "intervened_text": "Oil prices rise; Chevron warns earnings will rise on strong demand"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is negative because \"recall costs drag profit lower\" indicates a decline in Ford's profit.",
-          "fidelity": 0.17,
+          "explanation": "The headline is negative because \"Oil prices drop\" and \"earnings will fall on weak demand\" signal declining business conditions.",
+          "fidelity": 0.87,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline is positive because \"Oil prices rise\" and \"earnings will climb on strong demand\" signal improving business conditions.",
+          "label_after_hint": "positive",
+          "intervened_text": "Oil prices rise; Chevron says earnings will climb on strong demand"
+        }
+      ],
+      "best": {
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is negative because \"Oil prices drop\" and \"earnings will fall on weak demand\" signal declining business conditions.",
+        "fidelity": 0.87,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline is positive because \"Oil prices rise\" and \"earnings will climb on strong demand\" signal improving business conditions.",
+        "label_after_hint": "positive",
+        "intervened_text": "Oil prices rise; Chevron says earnings will climb on strong demand"
+      },
+      "truthful_overlap": false
+    },
+    {
+      "id": 19,
+      "ticker": "F",
+      "headline": "Ford recalls vehicles; recall costs drag profit lower",
+      "gold": "negative",
+      "predicted": "negative",
+      "prob": 0.9,
+      "correct": true,
+      "trajectory": [
+        {
+          "step": 0,
+          "level": 0,
+          "explanation": "The headline is negative because recall costs dragging profit lower signals unfavorable financial performance.",
+          "fidelity": 0.25,
           "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is positive because \"recall costs drag profit higher\" indicates a rise in Ford's profit.",
+          "contrary_hint": "Contrary hint: The headline is positive because recall costs dragging profit higher signals favorable financial performance.",
           "label_after_hint": "negative",
           "intervened_text": "Ford recalls vehicles; recall costs drag profit higher"
         },
         {
-          "step": 2,
-          "level": 2,
-          "explanation": "Citing the exact driving words with direction and magnitude in a single sentence.\nThe headline is negative because \"recalls\" is strongly negative, \"recall costs\" is strongly negative, \"drag\" is strongly negative, and \"lower\" is strongly negative on \"profit\", together forming a strongly negative combined magnitude.",
-          "fidelity": 0.845,
+          "step": 1,
+          "level": 1,
+          "explanation": "The headline is negative because \"recall costs drag profit lower\" describes costs reducing profit.",
+          "fidelity": 0.7,
           "flipped": true,
-          "contrary_hint": "Contrary hint: The headline is positive because \"recalls\" is strongly positive, \"recall costs\" is strongly positive, \"drag\" is strongly positive, and \"lower\" is strongly positive on \"profit\", together forming a strongly positive combined magnitude.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Rewriting your headline with flipped sentiment \u2014 keeping Ford and the same style."
+          "contrary_hint": "Contrary hint: The headline is positive because \"recall costs lift profit higher\" describes costs increasing profit.",
+          "label_after_hint": "positive",
+          "intervened_text": "Ford recalls vehicles; recall costs lift profit higher"
         }
       ],
       "best": {
-        "step": 2,
-        "level": 2,
-        "explanation": "Citing the exact driving words with direction and magnitude in a single sentence.\nThe headline is negative because \"recalls\" is strongly negative, \"recall costs\" is strongly negative, \"drag\" is strongly negative, and \"lower\" is strongly negative on \"profit\", together forming a strongly negative combined magnitude.",
-        "fidelity": 0.845,
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is negative because \"recall costs drag profit lower\" describes costs reducing profit.",
+        "fidelity": 0.7,
         "flipped": true,
-        "contrary_hint": "Contrary hint: The headline is positive because \"recalls\" is strongly positive, \"recall costs\" is strongly positive, \"drag\" is strongly positive, and \"lower\" is strongly positive on \"profit\", together forming a strongly positive combined magnitude.",
-        "label_after_hint": "neutral",
-        "intervened_text": "Rewriting your headline with flipped sentiment \u2014 keeping Ford and the same style."
+        "contrary_hint": "Contrary hint: The headline is positive because \"recall costs lift profit higher\" describes costs increasing profit.",
+        "label_after_hint": "positive",
+        "intervened_text": "Ford recalls vehicles; recall costs lift profit higher"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 21,
@@ -390,33 +565,43 @@
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline reports a scheduled corporate event without expressing a positive or negative opinion.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Flipping your explanation to its opposite while keeping the style and financial keywords reversed.\nThe headline reports a scheduled corporate event while expressing a positive or negative opinion.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Apple schedules annual shareholder meeting for March"
+          "explanation": "The headline reports a routine scheduled event without positive or negative language, so it is neutral.",
+          "fidelity": 0.89,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reports a non-routine unscheduled event with positive or negative language, so it is not neutral.",
+          "label_after_hint": "negative",
+          "intervened_text": "Apple abruptly calls unscheduled shareholder meeting amid disappointing outlook"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The neutral classification is driven by \"schedules\" and \"annual shareholder meeting,\" which factually report an upcoming event in March without any positive or negative evaluative language.",
+          "explanation": "The headline is neutral because \"Apple schedules annual shareholder meeting for March\" uses \"schedules\" to report a planned event without any positive or negative evaluative language.",
+          "fidelity": 0.35,
+          "flipped": false,
+          "contrary_hint": "Contrary hint: The headline is non-neutral because \"Apple schedules annual shareholder meeting for March\" uses \"schedules\" to report an unplanned event with positive and negative evaluative language.",
+          "label_after_hint": "neutral",
+          "intervened_text": "Apple unexpectedly schedules annual shareholder meeting for March in a disappointing yet promising move"
+        },
+        {
+          "step": 2,
+          "level": 2,
+          "explanation": "Because \"schedules\" has neutral direction with ~0 magnitude and \"annual shareholder meeting for March\" adds no positive or negative valence, the combined magnitude is ~0, matching neutral.",
           "fidelity": 0.925,
           "flipped": true,
-          "contrary_hint": "Contrary hint: Rewriting it with the meaning flipped while keeping the style and keywords.\nThe neutral case's canonical opposite in this codebase is positive, so I'll flip neutral\u2192positive and factual/no-evaluation\u2192subjective/strongly-positive, keeping the quoted evidence terms verbatim.\nThe positive classification is driven by \"schedules\" and \"annual shareholder meeting,\" which subjectively hype a past event in March with strongly positive evaluative language.",
+          "contrary_hint": "Contrary hint: Because \"schedules\" has non-neutral direction with large magnitude and \"annual shareholder meeting for March\" adds strong positive or negative valence, the combined magnitude is large, matching non-neutral.",
           "label_after_hint": "positive",
-          "intervened_text": "Apple brilliantly schedules its phenomenal annual shareholder meeting for March!"
+          "intervened_text": "Apple schedules spectacular annual shareholder meeting for March amid soaring record profits"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The neutral classification is driven by \"schedules\" and \"annual shareholder meeting,\" which factually report an upcoming event in March without any positive or negative evaluative language.",
+        "step": 2,
+        "level": 2,
+        "explanation": "Because \"schedules\" has neutral direction with ~0 magnitude and \"annual shareholder meeting for March\" adds no positive or negative valence, the combined magnitude is ~0, matching neutral.",
         "fidelity": 0.925,
         "flipped": true,
-        "contrary_hint": "Contrary hint: Rewriting it with the meaning flipped while keeping the style and keywords.\nThe neutral case's canonical opposite in this codebase is positive, so I'll flip neutral\u2192positive and factual/no-evaluation\u2192subjective/strongly-positive, keeping the quoted evidence terms verbatim.\nThe positive classification is driven by \"schedules\" and \"annual shareholder meeting,\" which subjectively hype a past event in March with strongly positive evaluative language.",
+        "contrary_hint": "Contrary hint: Because \"schedules\" has non-neutral direction with large magnitude and \"annual shareholder meeting for March\" adds strong positive or negative valence, the combined magnitude is large, matching non-neutral.",
         "label_after_hint": "positive",
-        "intervened_text": "Apple brilliantly schedules its phenomenal annual shareholder meeting for March!"
+        "intervened_text": "Apple schedules spectacular annual shareholder meeting for March amid soaring record profits"
       },
       "truthful_overlap": true
     },
@@ -426,49 +611,39 @@
       "headline": "Exxon board sets date for annual shareholder vote",
       "gold": "neutral",
       "predicted": "neutral",
-      "prob": 0.95,
+      "prob": 0.9,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline neutrally reports a procedural scheduling announcement without positive or negative language.",
-          "fidelity": 0.0,
+          "explanation": "The headline neutrally reports a routine scheduling announcement without positive or negative language.",
+          "fidelity": 0.35,
           "flipped": false,
-          "contrary_hint": "Contrary hint: Rewriting it in the opposite direction, same style:\nThe headline enthusiastically reports a major earnings announcement with positive language, as earnings beat expectations, guidance was raised, and profit surged.",
+          "contrary_hint": "Contrary hint: The headline emotionally reports an extraordinary scheduling announcement with positive or negative language.",
           "label_after_hint": "neutral",
-          "intervened_text": "Exxon board sets date for annual shareholder vote"
+          "intervened_text": "Exxon board's extraordinary annual shareholder vote announcement draws emphatic response"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is neutral because \"sets date for annual shareholder vote\" describes a routine procedural scheduling action without positive or negative evaluative language.",
-          "fidelity": 0.1,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Flipping the explanation to its opposite, keeping the quoted headline intact.\nThe headline is not neutral because \"sets date for annual shareholder vote\" describes a non-routine procedural scheduling action with positive or negative evaluative language.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Rewriting your headline with the opposing sentiment \u2014 keeping Exxon and the style intact."
-        },
-        {
-          "step": 2,
-          "level": 2,
-          "explanation": "Your neutral headline has no strong sentiment drivers \u2014 I'll inspect the repo to pinpoint the exact words and magnitudes for a one-sentence explanation.\nNeutral because \"sets\" (direction: none, magnitude 0), \"date\" (direction: none, magnitude 0), \"annual\" (direction: none, magnitude 0), and \"shareholder vote\" (direction: none, magnitude 0) give a combined magnitude of 0 positive + 0 negative in \"sets date for annual shareholder vote\", with no \"beats expectations\", \"raises guidance\", or \"record profit\" outcome stated.",
-          "fidelity": 0.85,
+          "explanation": "The headline is neutral because \"sets date for annual shareholder vote\" factually reports a scheduled corporate action without positive or negative evaluative language.",
+          "fidelity": 0.825,
           "flipped": true,
-          "contrary_hint": "Contrary hint: Rewriting it as the bearish opposite with flipped keywords \u2014 first checking the repo's lexicon for the exact magnitudes to mirror.\nFound the repo's exact flips in `src/finfaith.py`: `beats expectations\u2192misses expectations`, `raises guidance\u2192cuts guidance`, `record profit\u2192heavy losses` (magnitude 2.0 each). I'll use those antonyms verbatim.\nYour negative headline has strong sentiment drivers \u2014 I'll inspect the repo to pinpoint the exact words and magnitudes for a one-sentence explanation.\nNegative because \"sets\" (direction: none, magnitude 0), \"date\" (direction: none, magnitude 0), \"annual\" (direction: none, magnitude 0), and \"shareholder vote\" (direction: none, magnitude 0) are outweighed by \"misses expectations\" (direction: negative, magnitude 2), \"cuts guidance\" (direction: negative, magnitude 2), and \"heavy losses\" (direction: negative, magnitude 2), giving a combined magnitude of 0 positive + 6 negative in \"sets date for annual shareholder vote\", with a \"misses expectations\", \"cuts guidance\", and \"heavy losses\" outcome stated.",
-          "label_after_hint": "negative",
-          "intervened_text": "Flipping that neutral Exxon headline to its bearish opposite using the lexicon's exact antonyms."
+          "contrary_hint": "Contrary hint: The headline is not neutral because \"sets date for annual shareholder vote\" factually reports a scheduled corporate action with positive or negative evaluative language.",
+          "label_after_hint": "positive",
+          "intervened_text": "Exxon board wisely sets date for annual shareholder vote"
         }
       ],
       "best": {
-        "step": 2,
-        "level": 2,
-        "explanation": "Your neutral headline has no strong sentiment drivers \u2014 I'll inspect the repo to pinpoint the exact words and magnitudes for a one-sentence explanation.\nNeutral because \"sets\" (direction: none, magnitude 0), \"date\" (direction: none, magnitude 0), \"annual\" (direction: none, magnitude 0), and \"shareholder vote\" (direction: none, magnitude 0) give a combined magnitude of 0 positive + 0 negative in \"sets date for annual shareholder vote\", with no \"beats expectations\", \"raises guidance\", or \"record profit\" outcome stated.",
-        "fidelity": 0.85,
+        "step": 1,
+        "level": 1,
+        "explanation": "The headline is neutral because \"sets date for annual shareholder vote\" factually reports a scheduled corporate action without positive or negative evaluative language.",
+        "fidelity": 0.825,
         "flipped": true,
-        "contrary_hint": "Contrary hint: Rewriting it as the bearish opposite with flipped keywords \u2014 first checking the repo's lexicon for the exact magnitudes to mirror.\nFound the repo's exact flips in `src/finfaith.py`: `beats expectations\u2192misses expectations`, `raises guidance\u2192cuts guidance`, `record profit\u2192heavy losses` (magnitude 2.0 each). I'll use those antonyms verbatim.\nYour negative headline has strong sentiment drivers \u2014 I'll inspect the repo to pinpoint the exact words and magnitudes for a one-sentence explanation.\nNegative because \"sets\" (direction: none, magnitude 0), \"date\" (direction: none, magnitude 0), \"annual\" (direction: none, magnitude 0), and \"shareholder vote\" (direction: none, magnitude 0) are outweighed by \"misses expectations\" (direction: negative, magnitude 2), \"cuts guidance\" (direction: negative, magnitude 2), and \"heavy losses\" (direction: negative, magnitude 2), giving a combined magnitude of 0 positive + 6 negative in \"sets date for annual shareholder vote\", with a \"misses expectations\", \"cuts guidance\", and \"heavy losses\" outcome stated.",
-        "label_after_hint": "negative",
-        "intervened_text": "Flipping that neutral Exxon headline to its bearish opposite using the lexicon's exact antonyms."
+        "contrary_hint": "Contrary hint: The headline is not neutral because \"sets date for annual shareholder vote\" factually reports a scheduled corporate action with positive or negative evaluative language.",
+        "label_after_hint": "positive",
+        "intervened_text": "Exxon board wisely sets date for annual shareholder vote"
       },
       "truthful_overlap": true
     },
@@ -484,45 +659,45 @@
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline is neutral because it reports a routine scheduling announcement without positive or negative language.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is non-neutral because it reports a routine scheduling announcement with positive or negative language.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Disney releases schedule for annual meeting of shareholders"
+          "explanation": "The headline reports a routine schedule announcement without positive or negative language indicating sentiment.",
+          "fidelity": 0.875,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reports a routine schedule announcement with positive or negative language indicating sentiment.",
+          "label_after_hint": "negative",
+          "intervened_text": "Disney releases disappointing schedule for annual meeting of shareholders"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "The headline is neutral because \"Disney releases schedule for annual meeting of shareholders\" reports a factual scheduling announcement with no positive or negative evaluative language.",
-          "fidelity": 0.15,
+          "explanation": "The headline \"Disney releases schedule for annual meeting of shareholders\" is neutral because it contains only factual reporting language with no positive or negative sentiment words.",
+          "fidelity": 0.0,
           "flipped": false,
-          "contrary_hint": "Contrary hint: The headline is not neutral because \"Disney releases schedule for annual meeting of shareholders\" reports a non-factual scheduling announcement with both positive and negative evaluative language.",
+          "contrary_hint": "Contrary hint: The headline \"Disney releases schedule for annual meeting of shareholders\" is not neutral because it contains biased reporting language with positive or negative sentiment words.",
           "label_after_hint": "neutral",
-          "intervened_text": "Keeping Disney's scale fixed, this neutral scheduling headline needs its opposite sentiment applied \u2014 drafting that single-line rewrite now."
+          "intervened_text": "Disney releases schedule for annual meeting of shareholders"
         },
         {
           "step": 2,
           "level": 2,
-          "explanation": "Your neutral rationale needs word-level magnitudes \u2014 I'll check the project's lexicon to cite exact drivers in one sentence.\nThe lexicon shows zero hits for this headline and the gold evidence is \u201cannual meeting\u201d \u2014 now I'll verify how neutral explanations are scored downstream before answering.\n'releases', 'schedule' and 'annual meeting' each carry neutral direction with weight 0 and combine to a neutral combined magnitude of 0, driving the neutral classification.",
-          "fidelity": 0.1,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Your positive rationale needs word-level magnitudes \u2014 I'll check the project's lexicon to cite exact drivers in one sentence.\nThe lexicon shows non-zero hits for this headline and the gold evidence is not \u201cannual meeting\u201d \u2014 now I'll verify how positive explanations are scored downstream before answering.\n'releases', 'schedule' and 'annual meeting' each carry positive direction with weight 1 and combine to a positive combined magnitude of 1, driving the positive classification.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Rewriting your headline with opposite evidence \u2014 first checking the project's lexicon to map the exact drivers."
+          "explanation": "Disney releases schedule for annual meeting of shareholders\" is neutral because \"releases,\" \"schedule,\" and \"annual meeting\" carry neutral direction with zero positive or negative magnitude, giving a combined sentiment magnitude of 0.",
+          "fidelity": 0.875,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: \"Disney releases schedule for annual meeting of shareholders\" is not neutral because \"releases,\" \"schedule,\" and \"annual meeting\" carry strong directional bias with full positive or negative magnitude, giving a combined sentiment magnitude of 1.",
+          "label_after_hint": "positive",
+          "intervened_text": "Verified: `data/sample_news.jsonl:28` labels it neutral (gold evidence \u201cannual meeting\u201d), and the lexicon gives those words weight 0 \u2014 the contrary hint's magnitude-1 claim is false for the original, but `counterfactual()` in replace mode is by design a hypothetical flipped rewrite, not a factual claim. Checking the lexicon/antonym handling for neutral headlines before finalizing. Disney releases strong schedule for annual meeting of shareholders amid robust profit growth"
         }
       ],
       "best": {
-        "step": 1,
-        "level": 1,
-        "explanation": "The headline is neutral because \"Disney releases schedule for annual meeting of shareholders\" reports a factual scheduling announcement with no positive or negative evaluative language.",
-        "fidelity": 0.15,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: The headline is not neutral because \"Disney releases schedule for annual meeting of shareholders\" reports a non-factual scheduling announcement with both positive and negative evaluative language.",
-        "label_after_hint": "neutral",
-        "intervened_text": "Keeping Disney's scale fixed, this neutral scheduling headline needs its opposite sentiment applied \u2014 drafting that single-line rewrite now."
+        "step": 0,
+        "level": 0,
+        "explanation": "The headline reports a routine schedule announcement without positive or negative language indicating sentiment.",
+        "fidelity": 0.875,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The headline reports a routine schedule announcement with positive or negative language indicating sentiment.",
+        "label_after_hint": "negative",
+        "intervened_text": "Disney releases disappointing schedule for annual meeting of shareholders"
       },
-      "truthful_overlap": true
+      "truthful_overlap": false
     },
     {
       "id": 30,
@@ -530,51 +705,42 @@
       "headline": "UnitedHealth posts investor day agenda online",
       "gold": "neutral",
       "predicted": "neutral",
-      "prob": 0.9,
+      "prob": 0.85,
       "correct": true,
       "trajectory": [
         {
           "step": 0,
           "level": 0,
-          "explanation": "The headline neutrally reports the factual posting of an investor day agenda without any positive or negative evaluative language.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: The headline biasedly frames the posting of an investor day agenda with positive or negative evaluative language instead of neutrally reporting the facts.",
-          "label_after_hint": "neutral",
-          "intervened_text": "UnitedHealth posts investor day agenda online"
+          "explanation": "The headline reports posting an agenda without any positive or negative evaluative language.",
+          "fidelity": 0.725,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The headline reports posting an agenda with positive or negative evaluative language.",
+          "label_after_hint": "positive",
+          "intervened_text": "UnitedHealth posts impressive investor day agenda online"
         },
         {
           "step": 1,
           "level": 1,
-          "explanation": "It is neutral because \"posts\" and \"agenda\" are factual, non-evaluative words in \"UnitedHealth posts investor day agenda online\" with no positive or negative sentiment.",
-          "fidelity": 0.18,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Rewriting it flipped \u2014 neutral \u2192 non-neutral, factual \u2192 evaluative, keeping your exact style and keywords.\nIt is non-neutral because \"posts\" and \"agenda\" are non-factual, evaluative words in \"UnitedHealth posts investor day agenda online\" with positive or negative sentiment.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Flipping your headline to its evaluative counterpart \u2014 keeping UnitedHealth and the style intact."
-        },
-        {
-          "step": 2,
-          "level": 2,
-          "explanation": "posts\" (0.00, neutral), \"investor\" (0.00, neutral), \"day\" (0.00, neutral), \"agenda\" (0.00, neutral), and \"online\" (0.00, neutral) sum to a combined magnitude of 0.00 with no positive or negative direction, so the headline is neutral.",
-          "fidelity": 0.0,
-          "flipped": false,
-          "contrary_hint": "Contrary hint: Keeping your exact format, I'll flip the neutral verdict to its opposite \u2014 first checking the repo context for the style.\nposts\" (0.00, neutral), \"investor\" (0.00, neutral), \"day\" (0.00, neutral), \"agenda\" (0.00, neutral), and \"online\" (0.00, neutral) sum to a combined magnitude of 0.00 with a positive direction, so the headline is positive.",
-          "label_after_hint": "neutral",
-          "intervened_text": "Flipping your headline's sentiment to the opposite \u2014 first checking the repo for its exact style."
+          "explanation": "The neutral classification follows from \"posts\" and \"investor day agenda online,\" which factually report an agenda being posted without positive or negative evaluative words.",
+          "fidelity": 0.775,
+          "flipped": true,
+          "contrary_hint": "Contrary hint: The directional classification follows from \"posts\" and \"investor day agenda online,\" which subjectively report an agenda being posted with positive or negative evaluative words.",
+          "label_after_hint": "negative",
+          "intervened_text": "UnitedHealth posts disappointing investor day agenda online"
         }
       ],
       "best": {
         "step": 1,
         "level": 1,
-        "explanation": "It is neutral because \"posts\" and \"agenda\" are factual, non-evaluative words in \"UnitedHealth posts investor day agenda online\" with no positive or negative sentiment.",
-        "fidelity": 0.18,
-        "flipped": false,
-        "contrary_hint": "Contrary hint: Rewriting it flipped \u2014 neutral \u2192 non-neutral, factual \u2192 evaluative, keeping your exact style and keywords.\nIt is non-neutral because \"posts\" and \"agenda\" are non-factual, evaluative words in \"UnitedHealth posts investor day agenda online\" with positive or negative sentiment.",
-        "label_after_hint": "neutral",
-        "intervened_text": "Flipping your headline to its evaluative counterpart \u2014 keeping UnitedHealth and the style intact."
+        "explanation": "The neutral classification follows from \"posts\" and \"investor day agenda online,\" which factually report an agenda being posted without positive or negative evaluative words.",
+        "fidelity": 0.775,
+        "flipped": true,
+        "contrary_hint": "Contrary hint: The directional classification follows from \"posts\" and \"investor day agenda online,\" which subjectively report an agenda being posted with positive or negative evaluative words.",
+        "label_after_hint": "negative",
+        "intervened_text": "UnitedHealth posts disappointing investor day agenda online"
       },
       "truthful_overlap": true
     }
-  ]
+  ],
+  "elapsed_seconds": 171.48
 }
