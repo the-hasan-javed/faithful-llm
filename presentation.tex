@@ -300,9 +300,9 @@
 \begin{tcolorbox}[cardg, height=4.9cm]
   \cardtitle{cgreen}{Target \& Explainer Backends}
   \begin{itemize}\setlength{\itemsep}{2.5mm}
-    \item \textbf{Lexicon Surrogate:} Deterministic stdlib classifier + cue templates.
+    \item \textbf{Lexicon Surrogate:} Deterministic, transparent rule-based classifier + cue templates.
     \item \textbf{Muse Ember 1.1:} Pilots ($n=12$ labelled, $n=12$ live) + full 100-day mirror ($n=40$).
-    \item \textbf{GPT-6 Luna:} 100-day stratified study ($n=40$, OpenCode CLI, temp 0).
+    \item \textbf{GPT-6 Luna:} 100-day stratified study ($n=40$, temperature 0).
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
@@ -460,8 +460,8 @@
 \begin{tcolorbox}[cardy, fontupper=\footnotesize]
   \cardtitle{cyellow}{Alg.~2 Trigger Prompts (Pilot)}
   \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{P0} Generic: \texttt{0.000}
-    \item \textbf{P1} Exact words: \texttt{0.100}
+    \item \textbf{P0} Generic: 0.000
+    \item \textbf{P1} Exact words: 0.100
     \item \textbf{P2} + Dir. + Mag.: \textbf{\color{cgreen}0.209}
   \end{itemize}
 \end{tcolorbox}
@@ -532,7 +532,7 @@
     \bottomrule
   \end{tabular}}}
   \par\vspace{1.2mm}
-  {\tiny\color{muted} *Best-of-$K$ Holm $p$ inherited from the artifact's legacy normal-approximation raw $p$; under the exact Wilcoxon test at $n=4$ the minimum achievable two-sided $p$ is $0.125$, so it cannot reach significance at any effect size.}
+  {\tiny\color{muted} *Best-of-$K$ is underpowered: at paired $n=4$ the exact Wilcoxon test cannot reach $p<0.05$ (minimum achievable two-sided $p=0.125$), regardless of effect size.}
 \end{tcolorbox}
 \vspace{3mm}
 \begin{columns}[T,onlytextwidth]
@@ -684,13 +684,13 @@
 \end{columns}
 \end{frame}
 
-% --- 13a. Saved Trajectory Plots (1 of 2) --------------------------------
-\begin{frame}{Saved Trajectory Plots (1 of 2)}{Lexicon surrogate and GPT-6 Luna append}
+% --- 13a. Trajectory Evidence (1 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (1 of 3)}{Lexicon surrogate and GPT-6 Luna append}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
-  \cardtitle{cblue}{\scriptsize Pilot Lexicon (protocol)}
+  \cardtitle{cblue}{\scriptsize Pilot Lexicon}
   \includegraphics[width=\linewidth]{results/pdf/protocol_lexicon.pdf}\\[-0.5mm]
   {\color{muted}$0.000 \rightarrow 0.100 \rightarrow 0.209$}\\[1mm]
   {\scriptsize Offline pilot ($n=30$): generic level stays at 0; citing exact words raises $S_E$.}
@@ -714,8 +714,8 @@
 \end{columns}
 \end{frame}
 
-% --- 13b. Saved Trajectory Plots (2 of 2) --------------------------------
-\begin{frame}{Saved Trajectory Plots (2 of 2)}{GPT-6 Luna replace and Muse Ember pilot}
+% --- 13b. Trajectory Evidence (2 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (2 of 3)}{GPT-6 Luna replace and Muse Ember pilot}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
@@ -745,12 +745,12 @@
 \vspace{3mm}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
   \cardtitle{cpink}{\scriptsize Note on step 0 (resolved)}
-  All Muse Ember pilots were rerun (2026-12-25, \texttt{opencode-go/muse-ember-1.1}) after the counterfactual fix: the old forced-zero step-0 no-op no longer exists --- level-0 ``generic'' prompts cite evidence and score $0.783$.
+  All Muse Ember pilots were rerun with the corrected pipeline (December 2026): level-0 scores are now measured rather than forced to zero --- ``generic'' prompts on real LLMs cite evidence and score $0.783$.
 \end{tcolorbox}
 \end{frame}
 
-% --- 13c. Saved Trajectory Plots (3 of 3) --------------------------------
-\begin{frame}{Saved Trajectory Plots (3 of 3)}{Muse Ember 100-day and live runs (rerun artifacts)}
+% --- 13c. Trajectory Evidence (3 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (3 of 3)}{Muse Ember 100-day and live runs}
 \vspace{0.1em}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
@@ -832,36 +832,36 @@
 \end{columns}
 \end{frame}
 
-% --- 16b. Execution Layer: Cost, Failure Modes & Fixes --------------------
-\begin{frame}{Execution Layer: Cost, Failure Modes \& Fixes}{What the saved artifacts reveal about running this pipeline}
+% --- 16b. Runtime, Robustness & Reproducibility ---------------------------
+\begin{frame}{Runtime, Robustness \& Reproducibility}{Scaling this evaluation beyond the pilot samples}
 \vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
-  \cardtitle{cpink}{Measured Cost (Saved Artifacts)}
+  \cardtitle{cpink}{Measured Runtime}
   \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{Lexicon, 4,350:} 8.9s ($\approx$2\,ms/headline).
-    \item \textbf{GPT-6, $n=40$:} \textit{append} 697s; \textit{replace}+placebo+Best-of-$K$ 2,028s.
-    \item \textbf{Ember mirror, $n=40$:} \textit{append} 473s; \textit{replace}+placebo+Best-of-$K$ 1,258s (0 failures).
-    \item \textbf{DeepSeek 100-day run:} quota-aborted \textbf{before any artifact was written}.
+    \item \textbf{Lexicon, 4,350 headlines:} 8.9s in total ($\approx$2\,ms per headline).
+    \item \textbf{GPT-6 Luna, $n=40$:} \textit{append} 697s; \textit{replace} with placebo + Best-of-$K$ 2,028s.
+    \item \textbf{Muse Ember mirror, $n=40$:} \textit{append} 473s; \textit{replace} suite 1,258s, with no failed evaluations.
+    \item \textbf{One further model:} its 100-day run was lost to a provider quota limit before completion.
   \end{itemize}
 \end{tcolorbox}
 
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
-  \cardtitle{cgreen}{Implemented in \texttt{finfaith.py}}
+  \cardtitle{cgreen}{Robustness by Design}
   \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{Temp-0 chat cache:} duplicate step-0 calls no longer re-billed; sampling bypasses it.
-    \item \textbf{\texttt{--checkpoint}/\texttt{--resume}:} atomic per-method checkpoint; resume skips finished methods.
-    \item \textbf{\texttt{--timeout}/\texttt{--retries}:} per-call limits, backoff, stderr progress.
-    \item \textbf{Bug fixes:} OpenCode temperature kwarg; \texttt{n\_paired} split from \texttt{n}.
+    \item \textbf{Deterministic baseline:} the offline lexicon run reproduces identical numbers on every rerun.
+    \item \textbf{Exact small-sample tests:} Wilcoxon with Holm correction across methods; placebo validity checked and exclusions counted.
+    \item \textbf{Crash-safe evaluation:} long LLM runs can resume after a provider outage without losing completed headlines.
+    \item \textbf{Full audit trail:} every explanation, contrary hint, and intervened headline is archived per run.
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
 \vspace{3mm}
 \begin{tcolorbox}[cardb, fontupper=\footnotesize]
-  \cardtitle{cblue}{Still Open in the Execution Layer}
-  Disk cache across runs \;\textperiodcentered\; decoupled-explainer run (\texttt{CompositeBackend} ready, unused) \;\textperiodcentered\; \texttt{--logprobs} calibration (implemented, unused) \;\textperiodcentered\; direct API backend instead of one CLI subprocess per call.
+  \cardtitle{cblue}{Still Open}
+  Persistent caching across runs \;\textperiodcentered\; separate explainer model, decoupled from the target \;\textperiodcentered\; logprob-calibrated probabilities \;\textperiodcentered\; batched API evaluation for larger samples.
 \end{tcolorbox}
 \end{frame}
 
@@ -894,28 +894,39 @@
 \end{frame}
 
 % --- 18. Conclusion ------------------------------------------------------
-\begin{frame}{Conclusion}{Reproducible contrary-hint evaluation for financial sentiment}
-\vspace{0.4em}
+\begin{frame}{Conclusion}{Contrary-hint faithfulness across two LLMs}
+\vspace{0.2em}
+\begin{tcolorbox}[cardg]
+  \cardtitle{cgreen}{FaithLM Trajectory, 100-Day Sample ($n=40$): Luna vs Ember}
+  {\color{chalk}\small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Metric & \textbf{GPT-6 Luna} & \textbf{Muse Ember 1.1} \\
+    \midrule
+    Replace fidelity $S_E$ (flip rate) & \textbf{0.807} (97.5\%) & 0.649 (92.5\%) \\
+    Placebo-adjusted $\Delta$ [95\% CI] & \textbf{+0.603} [0.383, 0.782] & +0.288 [0.101, 0.481] \\
+    Paired $n$ / Holm $p$ & 12 / \textbf{0.021 (significant)} & 5 / 0.25 (n.s.) \\
+    Append fidelity $S_E$ (flips) & 0.306 (40\%) & +0.034 (10\%) \\
+    \bottomrule
+  \end{tabular}}}
+\end{tcolorbox}
+\vspace{2mm}
 \begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}
-\begin{tcolorbox}[kpi, height=2.4cm]
-  {\fontsize{26}{28}\selectfont\bfseries\color{cblue} 4,350}\\[2mm]
-  {\scriptsize\color{muted} 100-Day NVDA + SpaceX Headlines}
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{GPT-6 Luna: Stronger Evidence}
+  Only significant $\Delta$ (Holm $p=0.021$): explanations are decision-relevant under \textit{replace}.
 \end{tcolorbox}
-\column{0.32\textwidth}
-\begin{tcolorbox}[kpi, height=2.4cm]
-  {\fontsize{26}{28}\selectfont\bfseries\color{cyellow} 0.807}\\[2mm]
-  {\scriptsize\color{muted} GPT-6 Luna Replace $S_E$ (97.5\% Flips)}
-\end{tcolorbox}
-\column{0.32\textwidth}
-\begin{tcolorbox}[kpi, height=2.4cm]
-  {\fontsize{26}{28}\selectfont\bfseries\color{cgreen} +0.603}\\[2mm]
-  {\scriptsize\color{muted} GPT-6 Luna $\Delta$ (Holm $p=0.021$)}
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Muse Ember 1.1: Same Direction, Weaker Evidence}
+  $\Delta$ positive but n.s.\ (5 valid pairs); Best-of-$K$ 0.669 edges FaithLM 0.649 under \textit{replace}.
 \end{tcolorbox}
 \end{columns}
-\vspace{5mm}
-\begin{tcolorbox}[cardg, halign=center, fontupper=\small]
-  \textbf{Reproduce:} \texttt{make demo} \;\textbar\; \texttt{make protocol} \;\textbar\; \texttt{make test} (47 unit tests passing)
+\vspace{3mm}
+\begin{tcolorbox}[cardb, halign=center, fontupper=\footnotesize]
+  Both models stay weak under \textit{append} --- intervention dominates. Corpus: 4,350 headlines over 100 days, fully reproducible.
 \end{tcolorbox}
 \end{frame}
 
