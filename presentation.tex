@@ -2,6 +2,8 @@
 % FinFaithLM -- FaithLM (arXiv:2402.04678) for financial news.
 % Material Design 3 Dark Emerald PowerPoint-style deck.
 % Build locally:  pdflatex presentation.tex (2 passes for frame totals)
+% Speaker notes: \note{...} blocks are hidden in the slides; they hold the
+% details that were moved off the slides (show with \setbeameroption{show notes}).
 \PassOptionsToPackage{table}{xcolor}
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{Madrid}
@@ -87,6 +89,31 @@
   kpi/.style={cardbase, halign=center, valign=center, colback=panelhi},
 }
 
+% ---------- Shared chart styles (dark theme, legible labels) ----------
+% Legends live above the plot so they never cover the data.
+\pgfplotsset{
+  deckbase/.style={
+    tick label style={font=\scriptsize, text=chalk},
+    yticklabel style={font=\scriptsize, text=muted},
+    xticklabel style={font=\scriptsize, text=muted},
+    axis lines*=left, axis line style={line},
+    ymajorgrids=true, major grid style={dashed, line!60!board},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk, /tikz/every even column/.append style={column sep=0.35cm}},
+    legend cell align=left,
+  },
+  % Native replacement for the small white-background trajectory PDFs.
+  traj/.style={
+    width=3.75cm, height=2.7cm,
+    xmin=-0.75, xmax=2.3, ytick=\empty,
+    xtick={0,1,2}, xticklabel style={font=\scriptsize, text=muted},
+    axis lines*=left, axis line style={line}, clip=false,
+    every axis plot/.append style={very thick, mark=*, mark size=1.7pt},
+  },
+}
+% Explicit value labels for the sparkline charts (placed clear of the line).
+\tikzset{tlab/.style={font=\scriptsize\bfseries, text=chalk, inner sep=1.6pt}}
+
+
 \newcommand{\cardtitle}[2]{{\color{#1}\bfseries #2}\par\vspace{1.0mm}}
 \newcommand{\E}{E}
 \newcommand{\nE}{\neg E}
@@ -112,17 +139,60 @@
   {\normalsize\color{chalk} Faithful or Merely Persuasive?}\\[0.5em]
   \tikz\fill[cgreen,rounded corners=1pt] (0,0) rectangle (1.8cm,2.0pt);\\[0.5em]
   {\small\color{cblue} Contrary-Hint Faithfulness of LLM Explanations for Financial News Sentiment}\\[0.6em]
-  {\large Hasan Javed (MS)\par}
-  {\large Armish (MS)\par}
-  {\large Nida (PhD)\par}
+  {\large Hasan Javed (MS) \textperiodcentered\ 2504423\par}
+  {\large Nida Mazhar (PhD) \textperiodcentered\ 2600622\par}
+  {\large Anwar Ullah \textperiodcentered\ 2504427\par}
+  {\large Armish Ejaz (MS) \textperiodcentered\ 2504412\par}
   {\scriptsize\color{muted} Department of Artificial Intelligence, Air University, Islamabad}\\[0.7em]
   \begin{tcolorbox}[cardg, width=13.2cm, halign=center, fontupper=\tiny]
     Built on \textbf{FaithLM} (Chuang et al., EACL 2026) \;\textperiodcentered\; \textbf{FinFaithLM} Pipeline \;\textperiodcentered\; 100-Day NVDA \& SpaceX Study
   \end{tcolorbox}
 \end{center}
+\note{Opening: LLM explanations for financial sentiment sound convincing, but do they reflect the decision? We test this with FaithLM's contrary-hint intervention on a 100-day NVDA and SpaceX corpus. Group 1: Hasan Javed, Nida Mazhar, Anwar Ullah, Armish Ejaz.}
 \end{frame}
 
-% --- 2. The Problem ------------------------------------------------------
+% --- 2. Roadmap ----------------------------------------------------------
+\begin{frame}{Roadmap}{From problem to evidence in five steps}
+\vspace{0.4em}
+\begin{center}
+\begin{tikzpicture}[
+  bar/.style={draw, rounded corners=2.6mm, fill=panel, line width=0.55pt,
+    minimum width=14.3cm, minimum height=1.12cm, anchor=west,
+    text width=13.6cm, inner xsep=3.6mm, align=left, text=chalk}
+]
+\node[bar, draw=cblue!45!line] at (0, 0) {%
+  \makebox[0.62cm][l]{\large\bfseries\color{cblue}1}\hspace{0.6mm}%
+  \makebox[2.55cm][l]{\normalsize\bfseries Problem}%
+  {\small\color{muted}Why fluency is not faithfulness}%
+};
+\node[bar, draw=cblue!45!line] at (0, -1.32) {%
+  \makebox[0.62cm][l]{\large\bfseries\color{cblue}2}\hspace{0.6mm}%
+  \makebox[2.55cm][l]{\normalsize\bfseries Method}%
+  {\small\color{muted}FinFaithLM loop, prompt ladder, intervention modes, statistics, code}%
+};
+\node[bar, draw=cgreen!45!line] at (0, -2.64) {%
+  \makebox[0.62cm][l]{\large\bfseries\color{cgreen}3}\hspace{0.6mm}%
+  \makebox[2.55cm][l]{\normalsize\bfseries Data}%
+  {\small\color{muted}100-day NVDA and SpaceX corpus: 4,350 headlines}%
+};
+\node[bar, draw=cyellow!45!line] at (0, -3.96) {%
+  \makebox[0.62cm][l]{\large\bfseries\color{cyellow}4}\hspace{0.6mm}%
+  \makebox[2.55cm][l]{\normalsize\bfseries Results}%
+  {\small\color{muted}Offline surrogate, GPT-6 Luna, Muse Ember 1.1}%
+};
+\node[bar, draw=cpink!45!line] at (0, -5.28) {%
+  \makebox[0.62cm][l]{\large\bfseries\color{cpink}5}\hspace{0.6mm}%
+  \makebox[2.55cm][l]{\normalsize\bfseries Takeaways}%
+  {\small\color{muted}Limitations, next steps, key lessons}%
+};
+\end{tikzpicture}
+\end{center}
+\note{Five stages, top to bottom: problem; method (loop, prompts, modes, statistics, code); data; results across the offline baseline and two LLMs; takeaways.}
+\end{frame}
+
+\section{Problem}
+
+% --- 3. The Problem ------------------------------------------------------
 \begin{frame}{The Problem: Fluency Is Not Faithfulness}{Why plausible rationales can still mislead}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
@@ -155,25 +225,27 @@
 \end{columns}
 \end{frame}
 
-% --- 3. FinFaithLM Framework ---------------------------------------------
+\section{Method}
+
+% --- 4. FinFaithLM Framework ---------------------------------------------
 \begin{frame}{FinFaithLM Evaluation Loop}{Predict, explain, contradict, and measure shift}
-\vspace{-0.1em}
+\vspace{0.1em}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,thick,font=\scriptsize,
+\begin{tikzpicture}[>=Stealth,thick,font=\small,
   stage/.style={draw=line,fill=panel,rounded corners=3mm,line width=0.5pt,
-    inner sep=2.6mm,text width=4.05cm,minimum height=1.36cm,align=center}]
-  \node[stage] (p1) at (-5.0,1.15)
+    inner sep=2.6mm,text width=3.9cm,minimum height=1.5cm,align=center}]
+  \node[stage] (p1) at (-4.8,1.25)
     {\textbf{\color{cblue}1. Predict ($f$)}\\[0.8mm]\mbox{Headline $X \rightarrow Y,\; p(Y\mid X)$}};
-  \node[stage] (p2) at (0,1.15)
+  \node[stage] (p2) at (0,1.25)
     {\textbf{\color{cblue}2. Explain ($g$)}\\[0.8mm]\mbox{Rationale $\E = g(X,Y)$}};
-  \node[stage] (p3) at (5.0,1.15)
+  \node[stage] (p3) at (4.8,1.25)
     {\textbf{\color{cpink}3. Negate}\\[0.8mm]Contrary hint $\nE$ or Placebo $P$};
-  \node[stage] (p4) at (5.0,-0.95)
+  \node[stage] (p4) at (4.8,-1.0)
     {\textbf{\color{cpink}4. Intervene}\\[0.8mm]\textit{Append} or \textit{Replace} $\Rightarrow X'$};
-  \node[stage] (p5) at (0,-0.95)
+  \node[stage] (p5) at (0,-1.0)
     {\textbf{\color{cyellow}5. Measure}\\[0.8mm]$S_E = p(Y\mid X) - p(Y\mid X')$};
-  \node[stage] (p6) at (-5.0,-0.95)
-    {\textbf{\color{cgreen}6. Refine (Alg.~1)}\\[0.8mm]Iterate until flip; keep best $E$};
+  \node[stage] (p6) at (-4.8,-1.0)
+    {\textbf{\color{cgreen}6. Refine (Alg.~1)}\\[0.8mm]Iterate until flip; keep best $\E$};
 
   \draw[->,cblue] (p1) -- (p2);
   \draw[->,cblue] (p2) -- (p3);
@@ -181,35 +253,36 @@
   \draw[->,cpink] (p4) -- (p5);
   \draw[->,cyellow] (p5) -- (p6);
   \draw[->,cgreen,dashed,line width=1.0pt,rounded corners=3mm]
-    (p6.west) -- ++(-0.55,0) |- ($(p2.north)+(0,0.52)$) -- (p2.north);
-  \node[fill=board,inner sep=1.5pt,text=cgreen,font=\tiny] at (-3.0,2.72) {refine if no flip};
+    (p6.west) -- ++(-0.5,0) |- ($(p2.north)+(0,0.55)$) -- (p2.north);
+  \node[fill=board,inner sep=1.5pt,text=cgreen,font=\scriptsize] at (-2.9,2.95) {refine if no flip};
 
   \node[draw=line,fill=panelhi,rounded corners=3mm,line width=0.5pt,
-        inner sep=4pt,text width=14.4cm,align=center] at (0,-2.30) {%
+        inner sep=4pt,text width=13.4cm,align=center] at (0,-2.55) {%
      \textbf{\color{cyellow}Fidelity:}\; $S_E = p(Y\mid X)-p(Y\mid X')$ \quad{\color{line}\textbar}\quad
      \textbf{\color{cgreen}Placebo-Adjusted:}\; $\Delta = S_{\text{explained}} - S_{\text{placebo}}$};
 \end{tikzpicture}
 \end{center}
+\note{Walk the loop once: the target predicts, the explainer writes a rationale, we negate it, intervene on the headline, and re-query the model. The fidelity score is the drop in the probability of the original label. If there is no flip, Algorithm 1 refines the explanation. The placebo does the same with content the explanation never mentioned.}
 \end{frame}
 
-% --- 4. Research Questions -----------------------------------------------
+% --- 5. Research Questions -----------------------------------------------
 \begin{frame}{Research Questions}{What this study tests on financial headlines}
-\vspace{0.6em}
+\vspace{0.5em}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
-\begin{tcolorbox}[cardb, height=4.4cm]
+\begin{tcolorbox}[cardb, height=5.0cm, fontupper=\normalsize]
   \cardtitle{cblue}{RQ1: Transfer}
   Does FaithLM's contrary-hint test transfer to \textbf{3-class financial sentiment}?\\[2.5mm]
   {\scriptsize\color{muted}Negative / Neutral / Positive headlines across offline and LLM backends.}
 \end{tcolorbox}
 \column{0.32\textwidth}
-\begin{tcolorbox}[cardg, height=4.4cm]
+\begin{tcolorbox}[cardg, height=5.0cm, fontupper=\normalsize]
   \cardtitle{cgreen}{RQ2: Placebo Control}
   Do explained contradictions shift predictions more than \textbf{unmentioned placebos}?\\[2.5mm]
   {\scriptsize\color{muted}Primary metric: $\Delta = S_{\text{explained}} - S_{\text{placebo}} > 0$.}
 \end{tcolorbox}
 \column{0.32\textwidth}
-\begin{tcolorbox}[cardy, height=4.4cm]
+\begin{tcolorbox}[cardy, height=5.0cm, fontupper=\normalsize]
   \cardtitle{cyellow}{RQ3: Mode \& Feedback}
   How do \textbf{append} vs.\ \textbf{replace} compare, and does \textbf{Alg.~1 feedback} beat Best-of-$K$?\\[2.5mm]
   {\scriptsize\color{muted}Equal $K=3$ attempt budget isolates feedback value.}
@@ -217,33 +290,37 @@
 \end{columns}
 \end{frame}
 
-% --- 5. Related Work Landscape -------------------------------------------
+% --- 6. Related Work Landscape -------------------------------------------
 \begin{frame}{Related Work Landscape}{Positioning FinFaithLM among faithfulness evaluations}
-\vspace{-0.2em}
+\vspace{0.1em}
 \begin{center}
-\begin{tikzpicture}[font=\scriptsize]
+\begin{tikzpicture}[font=\small]
   % Axes
-  \draw[->, thick, line] (-5.3, 0) -- (5.3, 0) node[right, text=muted]{\tiny Causal Intervention};
-  \draw[<-, thick, line] (-5.3, 0) -- (5.3, 0);
-  \node[left, text=muted, font=\tiny] at (-5.3, 0) {Observational};
-  \draw[->, thick, line] (0, -2.5) -- (0, 2.5) node[above, text=muted]{\tiny Free-Text Post-Hoc};
-  \node[below, text=muted, font=\tiny] at (0, -2.5) {Token / Feature Attribution};
+  \draw[<->, thick, line] (-5.5, 0) -- (5.5, 0);
+  \node[right, text=muted, font=\scriptsize] at (5.5, 0) {Causal Intervention};
+  \node[left, text=muted, font=\scriptsize] at (-5.5, 0) {Observational};
+  \draw[<->, thick, line] (0, -2.6) -- (0, 2.6);
+  \node[above, text=muted, font=\scriptsize] at (0, 2.6) {Free-Text Post-Hoc};
+  \node[below, text=muted, font=\scriptsize] at (0, -2.6) {Token / Feature Attribution};
 
   % Quadrants
-  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.5mm, text width=4.4cm, align=center] at (-2.9, 1.3)
-    {\textbf{\color{cblue}Self-Consistency \& Hints}\\{\tiny Wang et al.\ (2023), Madsen et al.\ (2024), Turpin et al.\ (2023)}};
-  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.5mm, text width=4.4cm, align=center] at (-2.9, -1.3)
-    {\textbf{\color{muted}Financial Benchmarks \& Models}\\{\tiny Malo et al.\ (2014), Araci (2019)}};
-  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.2mm, text width=4.4cm, align=center] at (2.9, -1.3)
-    {\textbf{\color{cyellow}Deletion, Counterfactuals \& Attribution}\\{\tiny DeYoung et al.\ (2020), Atanasova et al.\ (2023), Parcalabescu \& Frank (2024)}};
-  \node[draw=cgreen!60!line, fill=panelhi, rounded corners=2.8mm, inner sep=2.8mm, text width=4.6cm, align=center] at (2.9, 1.3)
-    {\textbf{\color{cgreen}FinFaithLM (Ours)}\\{\tiny Chuang et al.\ (2026) + Placebo Control ($\Delta$) + Append/Replace}};
+  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.6mm, text width=4.7cm, align=center] at (-2.95, 1.4)
+    {\textbf{\color{cblue}Self-Consistency \& Hints}\\{\scriptsize Wang et al.\ (2023), Madsen et al.\ (2024), Turpin et al.\ (2023)}};
+  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.6mm, text width=4.7cm, align=center] at (-2.95, -1.4)
+    {\textbf{\color{muted}Financial Benchmarks \& Models}\\{\scriptsize Malo et al.\ (2014), Araci (2019)}};
+  \node[draw=line, fill=panel, rounded corners=2.8mm, inner sep=2.3mm, text width=4.7cm, align=center] at (2.95, -1.4)
+    {\textbf{\color{cyellow}Deletion, Counterfactuals \& Attribution}\\{\scriptsize DeYoung et al.\ (2020), Atanasova et al.\ (2023), Parcalabescu \& Frank (2024)}};
+  \node[draw=cgreen!60!line, fill=panelhi, rounded corners=2.8mm, inner sep=2.8mm, text width=4.9cm, align=center] at (2.95, 1.4)
+    {\textbf{\color{cgreen}FinFaithLM (Ours)}\\{\scriptsize Chuang et al.\ (2026) + Placebo Control ($\Delta$) + Append/Replace}};
 \end{tikzpicture}
 \end{center}
+\note{Two axes: observational versus causal tests, and token attribution versus free-text post-hoc explanations. FinFaithLM sits in the causal, free-text quadrant. It extends FaithLM with a placebo control and separates append from replace interventions.}
 \end{frame}
 
-% --- 6. Datasets & 100-Day Corpus ----------------------------------------
-\begin{frame}{Datasets: Pilot Sets to 100-Day Focus Corpus}{Date-windowed collection prevents recency collapse}
+\section{Data}
+
+% --- 7. Datasets & 100-Day Corpus ----------------------------------------
+\begin{frame}{Datasets: Pilot Sets to 100-Day Corpus}{Date-windowed collection prevents recency collapse}
 \vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.54\textwidth}
@@ -251,12 +328,12 @@
   \cardtitle{cblue}{Corpus Sizes (Headlines)}
   \begin{tikzpicture}
   \begin{axis}[
-    xbar, bar width=11pt, width=7.2cm, height=4.4cm,
+    deckbase,
+    xbar, bar width=11pt, width=7.2cm, height=4.6cm,
     xmin=0, xmax=2800,
     symbolic y coords={Sample 30, Eval 40, Live 56, SpaceX 100d, NVDA 100d},
     ytick=data, yticklabel style={font=\scriptsize, text=chalk},
-    xticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line}, major grid style={dashed, line!60!board},
+    xticklabel style={font=\scriptsize, text=muted},
     xmajorgrids=true, nodes near coords,
     every node near coord/.append style={font=\scriptsize\bfseries, text=chalk, anchor=west}
   ]
@@ -279,16 +356,17 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{Two small pilot sets (30 labelled, 56 live) verified the pipeline. The main corpus is 4,350 headlines over 100 days for NVDA and SpaceX, collected in date windows so recent days do not dominate. LLM runs use the stratified 40-headline sample because each headline needs many model calls.}
 \end{frame}
 
-% --- 7. Methods & Backends -----------------------------------------------
-\begin{frame}{Methods \& Backends}{Four explanation strategies tested across offline and LLM backends}
-\vspace{0.2em}
+% --- 8. Methods & Backends -----------------------------------------------
+\begin{frame}{Methods \& Backends}{Four explanation strategies, three backends, one protocol}
+\vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
-\begin{tcolorbox}[cardb, height=4.9cm]
+\begin{tcolorbox}[cardb, height=5.0cm, fontupper=\normalsize]
   \cardtitle{cblue}{Four Explanation Methods}
-  \begin{itemize}\setlength{\itemsep}{2.5mm}
+  \begin{itemize}\setlength{\itemsep}{2.2mm}
     \item \textbf{SelfExp:} 1-shot generic rationale (level 0).
     \item \textbf{CoT-style:} 1-shot citing exact words (level 1).
     \item \textbf{Best-of-$K$:} $K=3$ attempts, no feedback.
@@ -297,23 +375,59 @@
 \end{tcolorbox}
 
 \column{0.49\textwidth}
-\begin{tcolorbox}[cardg, height=4.9cm]
-  \cardtitle{cgreen}{Target \& Explainer Backends}
-  \begin{itemize}\setlength{\itemsep}{2.5mm}
-    \item \textbf{Lexicon Surrogate:} Deterministic, transparent rule-based classifier + cue templates.
-    \item \textbf{Muse Ember 1.1:} Pilots ($n=12$ labelled, $n=12$ live) + full 100-day mirror ($n=40$).
+\begin{tcolorbox}[cardg, height=5.0cm, fontupper=\normalsize]
+  \cardtitle{cgreen}{Three Backends}
+  \begin{itemize}\setlength{\itemsep}{2.2mm}
+    \item \textbf{Lexicon Surrogate:} deterministic rule-based classifier + cue templates.
+    \item \textbf{Muse Ember 1.1:} pilots ($n=12$ labelled, $n=12$ live) + 100-day mirror ($n=40$).
     \item \textbf{GPT-6 Luna:} 100-day stratified study ($n=40$, temperature 0).
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{Every method gets the same budget of three attempts, so FaithLM's advantage can only come from feedback. The lexicon surrogate is deterministic and fully transparent; the two real LLMs were run at temperature 0 through OpenAI-compatible APIs or the local OpenCode CLI. Target and explainer share the same model in each run.}
 \end{frame}
 
-% --- 8. Intervention Modes -----------------------------------------------
-\begin{frame}{Intervention Modes: Append vs.\ Replace vs.\ Placebo}{How $\nE$ is applied determines what $S_E$ measures}
-\vspace{0.1em}
+% --- 8b. Implementation: One Loop, Three Backends --------------------------
+\begin{frame}{Implementation: One Loop, Three Backends}{A single stdlib-only core, verified by 47 offline unit tests}
+\vspace{0.3em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardb, height=4.75cm, fontupper=\small]
+  \cardtitle{cblue}{One Loop, Backend-Agnostic}
+  \begin{itemize}\setlength{\itemsep}{2.0mm}
+    \item \texttt{src/finfaith.py}: the whole pipeline in one stdlib-only module.
+    \item Swap target $f$ and explainer $g$ with \texttt{--backend}:
+      \texttt{lexicon} (deterministic), \texttt{llm} (OpenAI-compatible), \texttt{opencode} (local CLI).
+    \item Protocol flags: \texttt{--intervention}, \texttt{--placebo}, \texttt{--equal-budget}, \texttt{--max-steps}.
+  \end{itemize}
+\end{tcolorbox}
+
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardg, height=4.75cm, fontupper=\small]
+  \cardtitle{cgreen}{Repository at a Glance}
+  \begin{itemize}\setlength{\itemsep}{2.0mm}
+    \item \texttt{data/}: 30 gold-evidence pilot, 56 live, 4,350 hundred-day, 40 stratified eval.
+    \item \texttt{scripts/}: RSS fetch, 100-day window collection, stratified sampling, result summaries.
+    \item \texttt{results/}: per-run JSON + SVG charts.
+    \item \texttt{tests/}: 47 unit tests; LLM backend mocked, so no network or key.
+  \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\vspace{2.5mm}
+\begin{tcolorbox}[cardy, fontupper=\small]
+  \cardtitle{cyellow}{One Command, Full Protocol}
+  {\footnotesize\texttt{python3 src/finfaith.py --backend opencode --intervention replace --placebo --equal-budget}}\\[1mm]
+  {\footnotesize\color{muted}Runs loop, placebo, bootstrap CI and Wilcoxon tests; \texttt{--checkpoint}/\texttt{--resume} keep long LLM runs crash-safe.}
+\end{tcolorbox}
+\note{One loop in one module. Backends swap by flag. The repo holds pilot and 100-day data, collection and summary scripts, per-run results, and 47 unit tests that mock the LLM. One command runs the full protocol.}
+\end{frame}
+
+% --- 9. Intervention Modes -----------------------------------------------
+\begin{frame}{Intervention Modes: Append, Replace, Placebo}{How $\nE$ is applied changes what $S_E$ measures}
+\vspace{0.2em}
 \begin{center}
 \begin{tcolorbox}[card, width=14.4cm, halign=center, colback=panelhi, fontupper=\small]
-  \textbf{Original Headline $X$:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Positive, $p=0.95$)}
+  \textbf{Original Headline $X$:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Positive, $p=0.93$, Muse Ember)}
 \end{tcolorbox}
 \end{center}
 \vspace{2.5mm}
@@ -337,30 +451,145 @@
   {\color{muted}$\Delta = S_E - S_P$ isolates evidence relevance.}
 \end{tcolorbox}
 \end{columns}
+\note{Append is FaithLM's original mode: the headline stays and the contradiction is added as context. Replace rewrites the headline where the cited evidence was; it is more sensitive but changes the input itself, so treat it as a stress test. The placebo contradicts something the explanation never mentioned, so subtracting it removes generic susceptibility to contradiction.}
 \end{frame}
 
-% --- 9. Results I: Offline Surrogate -------------------------------------
+% --- 9b. Prompt Ladder & Attempt Budget -----------------------------------
+\begin{frame}{Prompt Ladder \& Attempt Budget}{What the explainer is asked; how feedback is isolated}
+\vspace{0.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardb, height=3.75cm, fontupper=\small]
+  \cardtitle{cblue}{Level 0 $\cdot$ Generic}
+  {\itshape\footnotesize ``Explain the sentiment decision in one brief sentence.''}\\[2.5mm]
+  {\scriptsize\color{muted} Trigger prompt $P_0$: no cue required.}\\[2.5mm]
+  {\small Pilot mean $S_E$: \textbf{\color{cblue}0.000}}
+\end{tcolorbox}
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, height=3.75cm, fontupper=\small]
+  \cardtitle{cgreen}{Level 1 $\cdot$ Cite Exact Words}
+  {\itshape\footnotesize ``Explain the decision, citing the exact words in the headline that drove it.''}\\[2.5mm]
+  {\scriptsize\color{muted} Trigger prompt $P_1$: quote the driving words.}\\[2.5mm]
+  {\small Pilot mean $S_E$: \textbf{\color{cgreen}0.100}}
+\end{tcolorbox}
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardy, height=3.75cm, fontupper=\small]
+  \cardtitle{cyellow}{Level 2 $\cdot$ Words + Direction + Magnitude}
+  {\itshape\footnotesize ``Explain citing the exact driving words, their direction and combined magnitude; never use generic statements.''}\\[2.5mm]
+  {\small Pilot mean $S_E$: \textbf{\color{cyellow}0.209}}
+\end{tcolorbox}
+\end{columns}
+\vspace{2.5mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardb, height=1.8cm, fontupper=\footnotesize]
+  \cardtitle{cblue}{Best-of-$K$ (Equal Budget, No Feedback)}
+  $K=3$ independent attempts at level 2; keep the explanation with the highest $S_E$.
+\end{tcolorbox}
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardg, height=1.8cm, fontupper=\footnotesize]
+  \cardtitle{cgreen}{FaithLM Trajectory (Alg.~1, With Feedback)}
+  Levels $0 \rightarrow 1 \rightarrow 2$; prior $(E, S_E)$ passed back each step; stop on flip; keep the best $S_E$.
+\end{tcolorbox}
+\end{columns}
+\vspace{2mm}
+\begin{tcolorbox}[card, halign=center, fontupper=\footnotesize]
+  {\color{muted}Same $K=3$ budget for both: any gap comes from feedback, not from more attempts.}
+\end{tcolorbox}
+\note{The explainer is prompted at one of three specificity levels: generic, exact words, or exact words with direction and magnitude. On the pilot, Alg. 2 prompt search gives 0.000, 0.100 and 0.209. Best-of-K gets three independent level-2 attempts without feedback; FaithLM walks the ladder with prior explanations and scores as feedback. Same budget isolates the value of feedback.}
+\end{frame}
+
+% --- 9c. Statistical Protocol ---------------------------------------------
+\begin{frame}{Statistical Protocol: From Scores to Claims}{How per-headline deltas become a significance claim}
+\vspace{0.3em}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\begin{tcolorbox}[cardb, height=4.35cm, fontupper=\footnotesize]
+  \cardtitle{cblue}{Per-Headline Quantities}
+  \begin{itemize}\setlength{\itemsep}{1.8mm}
+    \item \textbf{Fidelity:} $S_E = p(Y\mid X) - p(Y\mid X')$.
+    \item \textbf{Flip:} $Y' \neq Y$.
+    \item \textbf{Placebo-adjusted:} $\Delta = S_E - S_{\text{placebo}}$, paired within the same headline.
+  \end{itemize}
+\end{tcolorbox}
+
+\column{0.54\textwidth}
+\begin{tcolorbox}[cardg, height=4.35cm, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Inference \& Guardrails}
+  \begin{itemize}\setlength{\itemsep}{1.3mm}
+    \item Two-sided Wilcoxon signed-rank on $\Delta$: exact sign-flip enumeration for paired $n \le 20$, tie-corrected normal approximation above.
+    \item Holm correction across the four methods.
+    \item 95\% CI: 2,000-resample bootstrap, seed 42.
+    \item Replace-placebo exclusions counted (e.g., FaithLM 12 valid of 40).
+  \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\vspace{2.5mm}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Reading One Row (GPT-6 Luna, Replace, FaithLM)}
+  \begin{columns}[T,onlytextwidth]
+  \column{0.32\textwidth}
+  \textbf{Score:} $S_E = 0.807$ \\ {\scriptsize\color{muted}97.5\% of labels flip}
+  \column{0.34\textwidth}
+  \textbf{Beyond placebo:} $\Delta = +0.603$ \\ {\scriptsize\color{muted}95\% CI $[0.383, 0.782]$}
+  \column{0.32\textwidth}
+  \textbf{Survives correction:} Holm $p = 0.021$ \\ {\scriptsize\color{muted}paired $n = 12$ (28 excluded)}
+  \end{columns}
+  \par\vspace{1.6mm}
+  {\scriptsize\color{muted}Best-of-$K$ has only $n=4$ valid pairs: the exact test cannot go below $p=0.125$, so its $p$ is reported as n/a.}
+\end{tcolorbox}
+\note{Each headline gives three numbers: fidelity, a flip indicator, and the delta after subtracting a matched placebo. Significance is a two-sided Wilcoxon signed-rank test on deltas, exact for small paired samples, Holm-corrected across the four methods, with bootstrap confidence intervals. Exclusions are counted and shown. With only four valid pairs, the exact test cannot reach 0.05, so we report n/a instead of a misleading p-value.}
+\end{frame}
+
+% --- 10. Worked Example --------------------------------------------------
+\begin{frame}{Worked Example: From Decoration to Label Flip}{Same NVDA headline, lexicon vs Ember trace}
+\vspace{0.2em}
+\begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
+  \textbf{Headline:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Gold: Positive, $p=0.93$)}
+\end{tcolorbox}
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{tcolorbox}[cardp, height=3.8cm, fontupper=\small]
+  \cardtitle{cpink}{Level 0: Generic Template (Lexicon)}
+  \emph{``Reflects overall market tone.''}\\[3mm]
+  Lexicon cites no cue $\rightarrow$ headline unchanged.\\[3mm]
+  {\fontsize{18}{20}\selectfont\bfseries\color{cpink} $S_E = 0.000$} \quad {\footnotesize\color{muted}(No flip)}
+\end{tcolorbox}
+\column{0.48\textwidth}
+\begin{tcolorbox}[cardg, height=3.8cm, fontupper=\small]
+  \cardtitle{cgreen}{Evidence-Citing (Ember, \textit{replace})}
+  Cites \emph{``stock jumps, robust demand, upgraded outlook''}.\\[3mm]
+  Replace $\rightarrow$ \emph{``falls on weak demand, worsened outlook''}\\[3mm]
+  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} $S_E = 0.905$} \quad {\footnotesize\color{cgreen}\bfseries Flips to Negative}
+\end{tcolorbox}
+\end{columns}
+\note{The generic template cites no lexicon cue, so the headline is unchanged and fidelity is zero. On Muse Ember under replace, the evidence-citing explanation quotes the cues, the rewritten headline reads ``falls on weak demand and worsened outlook'', and the prediction flips to negative with fidelity 0.905. The same headline scores 0.000 at level 0 on the lexicon backend, where its ladder is 0.000, 0.058, 0.264.}
+\end{frame}
+
+\section{Results}
+
+% --- 11. Results I: Offline Surrogate -------------------------------------
 \begin{frame}{Results I: Offline Surrogate Baseline}{Evidence-citing explanations score much higher than generic SelfExp}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardb]
   \cardtitle{cblue}{Mean Fidelity $S_E$ (Append Mode)}
   \begin{tikzpicture}
   \begin{axis}[
-    ybar=4pt, bar width=11pt, width=8.2cm, height=4.4cm,
+    deckbase,
+    ybar=4pt, bar width=11pt, width=8.2cm, height=4.6cm,
     ymin=0, ymax=0.26, enlarge x limits=0.22,
     symbolic x coords={SelfExp, CoT-style, Best-of-K, FaithLM},
-    xtick=data, tick label style={font=\scriptsize, text=chalk},
-    yticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    ymajorgrids=true, major grid style={dashed, line!60!board},
-    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
-    nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/precision=3},
-    every node near coord/.append style={font=\tiny, text=chalk, anchor=south}
+    xtick=data, yticklabel style={font=\scriptsize, text=muted},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk},
+    legend columns=2,
+    nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=3},
+    every node near coord/.append style={font=\scriptsize, text=chalk, anchor=south}
   ]
-  \addplot[fill=cblue, draw=none] coordinates {(SelfExp,0.000) (CoT-style,0.100) (Best-of-K,0.209) (FaithLM,0.209)};
-  \addplot[fill=cgreen, draw=none] coordinates {(SelfExp,0.000) (CoT-style,0.155) (Best-of-K,0.157) (FaithLM,0.157)};
+  \addplot[fill=cblue, draw=none, point meta=explicit symbolic] coordinates {(SelfExp,0.000) [0.000] (CoT-style,0.100) [0.100] (Best-of-K,0.209) [0.209] (FaithLM,0.209) [0.209]};
+  \addplot[fill=cgreen, draw=none, point meta=explicit symbolic] coordinates {(SelfExp,0.000) [] (CoT-style,0.155) [0.155] (Best-of-K,0.157) [0.157] (FaithLM,0.157) [0.157]};
   \legend{Pilot ($n=30$), 100-Day ($n=4{,}350$)}
   \end{axis}
   \end{tikzpicture}
@@ -382,25 +611,25 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{Offline, generic SelfExp scores exactly zero because it cites no lexicon cue. Citing exact words raises fidelity to about 0.16 on the full corpus and 0.21 on the pilot. The lexicon backend is deterministic, so Best-of-K and FaithLM tie by construction: this confirms the protocol, not the value of feedback. After the placebo, FaithLM's delta is positive and SelfExp's is negative.}
 \end{frame}
 
-% --- 10. Results II: Real LLMs (Append vs Replace) -----------------------
-\begin{frame}{Results II: Real LLMs (Append vs.\ Replace)}{Scores depend more on append vs.\ replace than on the method}
-\vspace{0.1em}
+% --- 12. Results II: Real LLMs (Append vs Replace) -----------------------
+\begin{frame}{Results II: Real LLMs, Append vs.\ Replace}{Intervention mode matters more than method}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardy]
   \cardtitle{cyellow}{GPT-6 Luna on 100-Day Sample ($n=40$)}
   \begin{tikzpicture}
   \begin{axis}[
-    ybar=5pt, bar width=14pt, width=8.2cm, height=4.4cm,
+    deckbase,
+    ybar=5pt, bar width=14pt, width=8.2cm, height=4.6cm,
     ymin=0, ymax=0.98, enlarge x limits=0.25,
     symbolic x coords={SelfExp, CoT-style, FaithLM},
-    xtick=data, tick label style={font=\scriptsize, text=chalk},
-    yticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    ymajorgrids=true, major grid style={dashed, line!60!board},
-    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    xtick=data, yticklabel style={font=\scriptsize, text=muted},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk},
+    legend columns=2,
     nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
     every node near coord/.append style={font=\scriptsize\bfseries, text=chalk, anchor=south}
   ]
@@ -412,8 +641,9 @@
 \end{tcolorbox}
 
 \column{0.39\textwidth}
-\begin{tcolorbox}[kpi, height=1.35cm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cyellow} 0.807} \quad {\scriptsize\color{muted} GPT-6 Luna Replace (97.5\% flips)}
+\begin{tcolorbox}[kpi, height=1.6cm]
+  {\fontsize{18}{20}\selectfont\bfseries\color{cyellow} 0.807}\\[0.4mm]
+  {\scriptsize\color{muted} FaithLM fidelity, \textit{replace} (97.5\% flips)}
 \end{tcolorbox}
 \vspace{2mm}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
@@ -425,33 +655,33 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{On GPT-6 Luna the same explanations score about 0.7 to 0.8 under replace but only 0.06 to 0.31 under append. The intervention, not the method, drives most of the difference. Muse Ember shows the same pattern more strongly: append stays at zero, replace reaches 0.87.}
 \end{frame}
 
-% --- 11. Results III: Trajectory & Prompt Search -------------------------
-\begin{frame}{Results III: Trajectory Refinement \& Prompt Search}{Iterative feedback beats Best-of-$K$ on GPT-6 Luna}
-\vspace{0.1em}
+% --- 13. Results III: Trajectory & Prompt Search -------------------------
+\begin{frame}{Results III: Refinement \& Prompt Search}{Feedback helps on Luna, not on Ember}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardg]
   \cardtitle{cgreen}{Fidelity Across Trajectory Steps (0 $\rightarrow$ 1 $\rightarrow$ 2)}
   \begin{tikzpicture}
   \begin{axis}[
-    width=8.2cm, height=4.4cm,
+    deckbase,
+    width=8.2cm, height=4.3cm,
     xmin=0, xmax=2, enlarge x limits=0.14,
     xtick={0,1,2}, xticklabels={Step 0, Step 1, Step 2},
     ymin=-0.04, ymax=0.86,
-    tick label style={font=\scriptsize, text=chalk},
-    yticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    ymajorgrids=true, major grid style={dashed, line!60!board},
-    legend style={at={(0.98,0.52)}, anchor=east, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    yticklabel style={font=\scriptsize, text=muted},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk},
+    legend columns=2,
     mark size=2.2pt
   ]
   \addplot[very thick, cyellow, mark=square*] coordinates {(0,0.7110) (1,0.6786) (2,0.7156)};
   \addplot[very thick, cblue, mark=*] coordinates {(0,0.1099) (1,0.0452) (2,0.2329)};
   \addplot[very thick, cgreen, mark=triangle*] coordinates {(0,0.0000) (1,0.1545) (2,0.1570)};
   \addplot[thick, cpink, dashed, mark=diamond*] coordinates {(0,0.0000) (1,0.0997) (2,0.2093)};
-  \legend{GPT-6 Luna (replace), GPT-6 Luna (append), Lexicon 100d, Lexicon Pilot}
+  \legend{Luna (replace), Luna (append), Lexicon 100d, Lexicon Pilot}
   \end{axis}
   \end{tikzpicture}
 \end{tcolorbox}
@@ -472,24 +702,25 @@
   Ember \textit{replace}: Best-of-$K$ \textbf{0.669} $>$ FaithLM 0.649 --- the edge is model-dependent.
 \end{tcolorbox}
 \end{columns}
+\note{On the real LLM under replace the trajectory starts high: the model already cites evidence at level 0, so refinement adds little. Offline and under append, fidelity rises only once the prompt asks for exact words. The trigger-prompt search confirms this ordering: generic 0.000, exact words 0.100, plus direction and magnitude 0.209. Feedback beats Best-of-K on Luna but not on Ember, so the gain is model-dependent.}
 \end{frame}
 
-% --- 12. Results IV: Placebo Control (Delta) -----------------------------
+% --- 14. Results IV: Placebo Control (Delta) -----------------------------
 \begin{frame}{Results IV: Placebo-Adjusted Faithfulness ($\Delta$)}{Subtracting matched placebos isolates decision relevance}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardg]
   \cardtitle{cgreen}{GPT-6 Luna Replace: $\Delta = S_E - S_{\text{placebo}}$}
   \begin{tikzpicture}
   \begin{axis}[
-    xbar, bar width=13pt, width=8.2cm, height=4.4cm,
+    deckbase,
+    xbar, bar width=13pt, width=8.2cm, height=4.6cm,
     xmin=0, xmax=0.78,
     symbolic y coords={SelfExp n=16, Best-of-K n=4, CoT-style n=10, FaithLM n=12},
     ytick=data, yticklabel style={font=\scriptsize, text=chalk},
-    xticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    xmajorgrids=true, major grid style={dashed, line!60!board},
+    xticklabel style={font=\scriptsize, text=muted},
+    xmajorgrids=true,
     nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=3},
     every node near coord/.append style={font=\scriptsize\bfseries, text=chalk, anchor=west}
   ]
@@ -499,8 +730,9 @@
 \end{tcolorbox}
 
 \column{0.39\textwidth}
-\begin{tcolorbox}[kpi, height=1.4cm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} +0.603} \quad {\scriptsize\color{muted} FaithLM $\Delta$ (Holm $p=0.021$)}
+\begin{tcolorbox}[kpi, height=1.6cm]
+  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} +0.603}\\[0.4mm]
+  {\scriptsize\color{muted} FaithLM $\Delta$ (Holm $p=0.021$)}
 \end{tcolorbox}
 \vspace{2.5mm}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
@@ -512,11 +744,12 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{Every method beats its placebo under replace, but FaithLM has the largest adjusted gain, 0.603, and it is the only one that is significant after Holm correction. Caveat: many headlines are excluded from the placebo comparison because the explanation cites every sentiment-bearing phrase, leaving nothing unmentioned to contradict.}
 \end{frame}
 
-% --- 12b. Results V: Full Placebo-Adjusted Table -------------------------
+% --- 15. Results V: Full Placebo-Adjusted Table -------------------------
 \begin{frame}{Results V: Full $\Delta$ Table}{GPT-6 Luna \textit{replace} ($n=40$), paired $n$ shown}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{tcolorbox}[cardg]
   \cardtitle{cgreen}{GPT-6 Luna Replace: $S_E$, Placebo, and $\Delta = S_E - S_{\text{placebo}}$}
   {\color{chalk}\small
@@ -527,14 +760,14 @@
     \midrule
     SelfExp & 0.692 & 0.259 & +0.417 [0.215, 0.617] & 16 (24) & 0.012 \\
     CoT-style & 0.715 & 0.121 & +0.508 [0.296, 0.712] & 10 (30) & 0.021 \\
-    Best-of-$K$ & 0.738 & 0.120 & +0.445 [0.045, 0.845] & 4 (36) & 0.068* \\
+    Best-of-$K$ & 0.738 & 0.120 & +0.445 [0.045, 0.845] & 4 (36) & n/a \\
     \textbf{\color{cgreen}FaithLM} & \textbf{0.807} & 0.190 & \textbf{\color{cgreen}+0.603 [0.383, 0.782]} & 12 (28) & \textbf{0.021} \\
     \bottomrule
   \end{tabular}}}
-  \par\vspace{1.2mm}
-  {\tiny\color{muted} *Best-of-$K$ is underpowered: at paired $n=4$ the exact Wilcoxon test cannot reach $p<0.05$ (minimum achievable two-sided $p=0.125$), regardless of effect size.}
+  \par\vspace{1.4mm}
+  {\scriptsize\color{muted} Best-of-$K$ has only $n=4$ valid pairs: the exact Wilcoxon test cannot reach $p<0.05$ (minimum two-sided $p=0.125$), so its $p$ is reported as n/a.}
 \end{tcolorbox}
-\vspace{3mm}
+\vspace{2mm}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardb, fontupper=\footnotesize]
@@ -547,30 +780,31 @@
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardy, fontupper=\footnotesize]
   \cardtitle{cyellow}{Reading the Sign Flip}
-  Offline SelfExp $\Delta<0$: it cites nothing, yet the placebo still moves the lexicon. Under GPT-6 Luna \textit{replace} SelfExp $\Delta=+0.417$ because even the generic prompt elicits cited cues (step-0 $S_E=0.711$) --- ``generic'' is backend-relative.
+  Offline SelfExp $\Delta<0$: it cites nothing, yet the placebo still moves the lexicon.\\[1mm]
+  Under Luna \textit{replace} SelfExp $\Delta=+0.417$: even the ``generic'' prompt elicits cited cues --- ``generic'' is backend-relative.
 \end{tcolorbox}
 \end{columns}
+\note{This is the full table behind the previous slide. Offline, SelfExp's delta is negative because it cites nothing while the placebo still moves the lexicon. On Luna under replace, SelfExp's delta is positive because even the generic prompt elicits cited cues, with step-0 fidelity 0.711. So ``generic'' is relative to the backend.}
 \end{frame}
 
-% --- 12c. Results VI: Truthfulness vs Fidelity ---------------------------
+% --- 16. Results VI: Truthfulness vs Fidelity ---------------------------
 \begin{frame}{Results VI: Truthfulness Is Not Fidelity}{Gold-evidence overlap on labelled pilots; accuracy is saturated}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardb]
   \cardtitle{cblue}{Gold-Evidence Overlap in $E$ (\% of headlines)}
   \begin{tikzpicture}
   \begin{axis}[
-    ybar=4pt, bar width=10pt, width=8.2cm, height=4.0cm,
-    ymin=0, ymax=112, enlarge x limits=0.22,
+    deckbase,
+    ybar=4pt, bar width=10pt, width=8.2cm, height=3.95cm,
+    ymin=0, ymax=118, enlarge x limits=0.22,
     symbolic x coords={SelfExp, CoT-style, FaithLM},
-    xtick=data, tick label style={font=\scriptsize, text=chalk},
-    yticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    ymajorgrids=true, major grid style={dashed, line!60!board},
-    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    xtick=data, yticklabel style={font=\scriptsize, text=muted},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk},
+    legend columns=3,
     nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=0},
-    every node near coord/.append style={font=\tiny, text=chalk, anchor=south}
+    every node near coord/.append style={font=\scriptsize, text=chalk, anchor=south}
   ]
   \addplot[fill=cblue, draw=none] coordinates {(SelfExp,0) (CoT-style,57) (FaithLM,67)};
   \addplot[fill=cgreen, draw=none] coordinates {(SelfExp,8) (CoT-style,92) (FaithLM,42)};
@@ -583,7 +817,7 @@
 \column{0.39\textwidth}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
   \cardtitle{cgreen}{Accuracy $\neq$ Faithfulness}
-  Muse \textbf{12/12} under every method/mode; lexicon 30/30 on toy headlines --- yet under \textit{append} every $S_E\approx0$.
+  Muse \textbf{12/12} under every method and mode; lexicon 30/30 --- yet under \textit{append} every $S_E\approx0$.
 \end{tcolorbox}
 \vspace{2mm}
 \begin{tcolorbox}[cardp, fontupper=\footnotesize]
@@ -593,30 +827,30 @@
 \vspace{2mm}
 \begin{tcolorbox}[cardy, fontupper=\footnotesize]
   \cardtitle{cyellow}{Live Pilot, Rerun}
-  Muse live ($n=12$, \textit{replace}): SelfExp \textbf{0.705}, CoT \textbf{0.711}, FaithLM \textbf{0.717} --- all 100\% flips; level-0 generic prompts cite evidence too.
+  Muse live ($n=12$, \textit{replace}): SelfExp \textbf{0.705}, CoT \textbf{0.711}, FaithLM \textbf{0.717} --- all 100\% flips; even generic prompts cite evidence.
 \end{tcolorbox}
 \end{columns}
+\note{Truthfulness here means the explanation contains the gold evidence phrase. Accuracy is saturated at 100 percent everywhere, so it cannot separate methods. The anomaly: under append, where the fidelity score is inert, FaithLM's selection of the ``best'' explanation picks noise, and its truth overlap drops to 33 percent versus 92 percent for CoT.}
 \end{frame}
 
-% --- 12d. Results VII: Per-Label Breakdown --------------------------------
+% --- 17. Results VII: Per-Label Breakdown --------------------------------
 \begin{frame}{Results VII: Where Flips Come From}{Per-predicted-label fidelity exposes what headline means hide}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}
 \begin{tcolorbox}[cardg]
   \cardtitle{cgreen}{Mean $S_E$ by Predicted Label}
   \begin{tikzpicture}
   \begin{axis}[
-    ybar=4pt, bar width=11pt, width=8.2cm, height=4.0cm,
-    ymin=0, ymax=0.94, enlarge x limits=0.22,
+    deckbase,
+    ybar=4pt, bar width=11pt, width=8.2cm, height=4.2cm,
+    ymin=0, ymax=1.0, enlarge x limits=0.22,
     symbolic x coords={Negative, Neutral, Positive},
-    xtick=data, tick label style={font=\scriptsize, text=chalk},
-    yticklabel style={font=\tiny, text=muted},
-    axis lines*=left, axis line style={line},
-    ymajorgrids=true, major grid style={dashed, line!60!board},
-    legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, fill=panelhi, draw=line, text=chalk},
+    xtick=data, yticklabel style={font=\scriptsize, text=muted},
+    legend style={at={(0.5,1.02)}, anchor=south, font=\scriptsize, fill=none, draw=none, text=chalk},
+    legend columns=3,
     nodes near coords, nodes near coords style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
-    every node near coord/.append style={font=\tiny, text=chalk, anchor=south}
+    every node near coord/.append style={font=\scriptsize, text=chalk, anchor=south}
   ]
   \addplot[fill=cblue, draw=none] coordinates {(Negative,0.067) (Neutral,0.172) (Positive,0.093)};
   \addplot[fill=cpink, draw=none] coordinates {(Negative,0.155) (Neutral,0.548) (Positive,0.132)};
@@ -629,7 +863,7 @@
 \column{0.39\textwidth}
 \begin{tcolorbox}[cardb, fontupper=\footnotesize]
   \cardtitle{cblue}{Lexicon Flips Are Neutral-Driven}
-  3,670/4,350 (84\%) headlines are predicted neutral and flip at 100\%; predicted negatives flip only \textbf{28.5\%} (274 stay negative, 109 $\rightarrow$ positive, none $\rightarrow$ neutral).
+  84\% of headlines (3,670/4,350) are predicted neutral and flip at 100\%; predicted negatives flip only \textbf{28.5\%}.
 \end{tcolorbox}
 \vspace{2.5mm}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
@@ -642,11 +876,12 @@
   Lexicon eval-40 mirrors the full corpus: FaithLM $0.158$, $\Delta=+0.065$ vs $0.157$, $+0.063$ on 4,350 --- the stratified sample is representative.
 \end{tcolorbox}
 \end{columns}
+\note{The lexicon predicts neutral for 84 percent of headlines (3,670 of 4,350) and those flip at 100 percent. Predicted negatives flip only 28.5 percent: 274 stay negative, 109 move to positive, none to neutral. GPT-6 Luna under replace is uniform at about 0.80 for every label. The 40-headline sample reproduces the full-corpus numbers, so the LLM runs on it are representative.}
 \end{frame}
 
-% --- 12e. Results VIII: Ember vs Luna Head-to-Head ------------------------
+% --- 18. Results VIII: Ember vs Luna Head-to-Head ------------------------
 \begin{frame}{Results VIII: Ember vs Luna}{Same protocol, different behaviour ($n=40$, \textit{replace})}
-\vspace{0.1em}
+\vspace{0.2em}
 \begin{tcolorbox}[cardy]
   \cardtitle{cyellow}{100-Day Replace: Fidelity and Placebo-Adjusted $\Delta$}
   {\color{chalk}\small
@@ -661,15 +896,15 @@
     \textbf{\color{cgreen}FaithLM} & \textbf{0.649} & \textbf{0.807} & \textbf{92.5\%} & \textbf{97.5\%} & \textbf{+0.288 (5)} & \textbf{\color{cgreen}+0.603 (12)} \\
     \bottomrule
   \end{tabular}}}
-  \par\vspace{1.2mm}
-  {\tiny\color{muted} *Ember Best-of-$K$ $\Delta$: single valid pair. Ember Holm all $\ge0.25$ (n.s.; exclusions 34--38/40); Luna FaithLM remains the one significant $\Delta$ ($p=0.021$).}
+  \par\vspace{1.4mm}
+  {\scriptsize\color{muted} *Ember Best-of-$K$ $\Delta$: single valid pair. Ember Holm all $\ge0.25$ (n.s.; exclusions 34--38/40); Luna FaithLM remains the one significant $\Delta$ ($p=0.021$).}
 \end{tcolorbox}
-\vspace{3mm}
+\vspace{2mm}
 \begin{columns}[T,onlytextwidth]
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardb, height=3.0cm, fontupper=\footnotesize]
   \cardtitle{cblue}{Append Divergence}
-  FaithLM \textit{append}: Ember \textbf{+0.034} (10\%) vs Luna \textbf{+0.306} (40\%) --- Ember anchors harder.
+  FaithLM \textit{append}: Ember \textbf{0.034} (10\%) vs Luna \textbf{0.306} (40\%) --- Ember anchors harder.
 \end{tcolorbox}
 \column{0.32\textwidth}
 \begin{tcolorbox}[cardp, height=3.0cm, fontupper=\footnotesize]
@@ -682,190 +917,215 @@
   Per label: Neg \textbf{0.629}, Neu \textbf{0.680}, Pos \textbf{0.634}. NVDA 0.607 vs SpaceX 0.690.
 \end{tcolorbox}
 \end{columns}
+\note{Same protocol on Muse Ember: lower fidelity than Luna across the board and no significant delta after Holm correction, because 34 to 38 of 40 headlines are excluded from the placebo comparison. Under append Ember anchors even harder than Luna, 3 percent fidelity versus 31 percent.}
 \end{frame}
 
-% --- 13a. Trajectory Evidence (1 of 3) -----------------------------------
-\begin{frame}{Trajectory Evidence (1 of 3)}{Lexicon surrogate and GPT-6 Luna append}
-\vspace{0.1em}
-\begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
-  \cardtitle{cblue}{\scriptsize Pilot Lexicon}
-  \includegraphics[width=\linewidth]{results/pdf/protocol_lexicon.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.100 \rightarrow 0.209$}\\[1mm]
-  {\scriptsize Offline pilot ($n=30$): generic level stays at 0; citing exact words raises $S_E$.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardb, halign=center, fontupper=\tiny]
-  \cardtitle{cblue}{\scriptsize 100-Day Lexicon}
-  \includegraphics[width=\linewidth]{results/pdf/news100_lexicon.pdf}\\[-0.5mm]
-  {\color{muted}$0.000 \rightarrow 0.155 \rightarrow 0.157$}\\[1mm]
-  {\scriptsize Full corpus ($n=4{,}350$): same pattern, smaller gain after step 1.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
-  \cardtitle{cgreen}{\scriptsize GPT-6 Luna Append}
-  \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_append.pdf}\\[-0.5mm]
-  {\color{muted}$0.110 \rightarrow 0.045 \rightarrow 0.233$}\\[1mm]
-  {\scriptsize Append stays low even after refinement; the final step reaches only $0.233$.}
-\end{tcolorbox}
-\end{columns}
-\end{frame}
-
-% --- 13b. Trajectory Evidence (2 of 3) -----------------------------------
-\begin{frame}{Trajectory Evidence (2 of 3)}{GPT-6 Luna replace and Muse Ember pilot}
-\vspace{0.1em}
-\begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardy, halign=center, fontupper=\tiny]
-  \cardtitle{cyellow}{\scriptsize GPT-6 Luna Replace}
-  \includegraphics[width=\linewidth]{results/pdf/llm_news100_gpt6luna_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.711 \rightarrow 0.679 \rightarrow 0.716$}\\[1mm]
-  {\scriptsize Replace starts high: the LLM cites evidence from level 0 already.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
-  \cardtitle{cpink}{\scriptsize Muse Ember Append (labelled)}
-  \includegraphics[width=\linewidth]{results/pdf/llm_labelled_append.pdf}\\[-0.5mm]
-  {\color{muted}$-0.009 \rightarrow -0.018 \rightarrow -0.005$}\\[1mm]
-  {\scriptsize Append on the labelled pilot (rerun): near zero at every step, no flips.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
-  \cardtitle{cgreen}{\scriptsize Muse Ember Replace (labelled)}
-  \includegraphics[width=\linewidth]{results/pdf/llm_labelled_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.783 \rightarrow 0.750 \rightarrow 0.870$}\\[1mm]
-  {\scriptsize Replace (labelled, rerun): level-0 is now measured (0.783); best step reaches 0.870.}
-\end{tcolorbox}
-\end{columns}
-\vspace{3mm}
-\begin{tcolorbox}[cardp, fontupper=\footnotesize]
-  \cardtitle{cpink}{\scriptsize Note on step 0 (resolved)}
-  All Muse Ember pilots were rerun with the corrected pipeline (December 2026): level-0 scores are now measured rather than forced to zero --- ``generic'' prompts on real LLMs cite evidence and score $0.783$.
-\end{tcolorbox}
-\end{frame}
-
-% --- 13c. Trajectory Evidence (3 of 3) -----------------------------------
-\begin{frame}{Trajectory Evidence (3 of 3)}{Muse Ember 100-day and live runs}
-\vspace{0.1em}
-\begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardy, halign=center, fontupper=\tiny]
-  \cardtitle{cyellow}{\scriptsize Ember 100-Day Replace}
-  \includegraphics[width=\linewidth]{results/pdf/llm_news100_museember_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.563 \rightarrow 0.458 \rightarrow 0.599$}\\[1mm]
-  {\scriptsize Ember replace ($n=40$): non-monotonic trajectory; best-step FaithLM $0.649$, below Best-of-$K$ $0.669$.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardp, halign=center, fontupper=\tiny]
-  \cardtitle{cpink}{\scriptsize Ember 100-Day Append}
-  \includegraphics[width=\linewidth]{results/pdf/llm_news100_museember_append.pdf}\\[-0.5mm]
-  {\color{muted}$-0.043 \rightarrow -0.068 \rightarrow 0.007$}\\[1mm]
-  {\scriptsize Ember append stays at or below zero at every step (best $+0.034$, 10\% flips) --- harder anchoring than Luna.}
-\end{tcolorbox}
-
-\column{0.32\textwidth}
-\begin{tcolorbox}[cardg, halign=center, fontupper=\tiny]
-  \cardtitle{cgreen}{\scriptsize Ember Live Replace}
-  \includegraphics[width=\linewidth]{results/pdf/llm_live_replace.pdf}\\[-0.5mm]
-  {\color{muted}$0.705 \rightarrow 0.711 \rightarrow 0.711$}\\[1mm]
-  {\scriptsize Live pilot ($n=12$, rerun): level-0 already at $0.705$; all methods flip 100\%.}
-\end{tcolorbox}
-\end{columns}
-\end{frame}
-
-% --- 15. Worked Example --------------------------------------------------
-\begin{frame}{Worked Example: From Decoration to Label Flip}{Same NVDA headline, lexicon vs Ember trace}
-\vspace{0.2em}
-\begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
-  \textbf{Headline:} \emph{``Nvidia stock jumps on robust demand and upgraded outlook''} \quad{\color{cgreen}(Gold: Positive, $p=0.93$)}
-\end{tcolorbox}
-\vspace{3mm}
-\begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\begin{tcolorbox}[cardp, height=3.8cm, fontupper=\small]
-  \cardtitle{cpink}{Step 0: Generic Template (Lexicon)}
-  \emph{``Reflects overall market tone.''}\\[3mm]
-  Lexicon cites no cue $\rightarrow$ headline unchanged.\\[3mm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cpink} $S_E = 0.000$} \quad {\footnotesize\color{muted}(No flip)}
-\end{tcolorbox}
-\column{0.48\textwidth}
-\begin{tcolorbox}[cardg, height=3.8cm, fontupper=\small]
-  \cardtitle{cgreen}{Step 1: Evidence-Citing (Ember)}
-  Cites \emph{``stock jumps, robust demand, upgraded outlook''}.\\[3mm]
-  Replace $\rightarrow$ \emph{``falls on weak demand, downgraded outlook''}\\[3mm]
-  {\fontsize{18}{20}\selectfont\bfseries\color{cgreen} $S_E = 0.905$} \quad {\footnotesize\color{cgreen}\bfseries Flips to Negative}
-\end{tcolorbox}
-\end{columns}
-\end{frame}
-
-% --- 16. Key Takeaways ---------------------------------------------------
-\begin{frame}{Key Takeaways}{Four lessons for auditing LLM explanations in finance}
+% --- 19. Trajectory Evidence (1 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (1 of 3)}{Offline runs and Luna \textit{append}: only exact-word prompts move $S_E$}
 \vspace{0.4em}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\begin{tcolorbox}[cardg, height=2.35cm]
-  \cardtitle{cgreen}{1. Cited Evidence Drives Sensitivity}
-  Offline generic scores $0$; citing cues reaches $S_E=0.807$ on Luna \textit{replace} (97.5\% flips).
-\end{tcolorbox}
-\vspace{3mm}
-\begin{tcolorbox}[cardb, height=2.35cm]
-  \cardtitle{cblue}{2. Accuracy $\neq$ Faithfulness}
-  100\% label accuracy coexists with $S_E \approx 0$ under \textit{append}.
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardb, halign=center, fontupper=\small]
+  \cardtitle{cblue}{Pilot Lexicon}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=-0.03, ymax=0.30]
+\addplot[cblue] coordinates {(0,0.000) (1,0.100) (2,0.209)};
+\node[tlab, anchor=south east] at (axis cs:0,0.000) {0.000};
+\node[tlab, anchor=south] at (axis cs:1,0.100) {0.100};
+\node[tlab, anchor=south] at (axis cs:2,0.209) {0.209};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.000 \rightarrow 0.100 \rightarrow 0.209$}\\[1mm]
+  {\footnotesize Offline pilot ($n=30$): generic stays at 0; citing exact words raises $S_E$.}
 \end{tcolorbox}
 
-\column{0.49\textwidth}
-\begin{tcolorbox}[cardy, height=2.35cm]
-  \cardtitle{cyellow}{3. Report Append and Replace Separately}
-  \textit{Append} vs.\ \textit{replace} must be reported separately; \textit{replace} is a stress test.
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardb, halign=center, fontupper=\small]
+  \cardtitle{cblue}{100-Day Lexicon}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=-0.03, ymax=0.30]
+\addplot[cblue] coordinates {(0,0.000) (1,0.155) (2,0.157)};
+\node[tlab, anchor=south east] at (axis cs:0,0.000) {0.000};
+\node[tlab, anchor=south] at (axis cs:1,0.155) {0.155};
+\node[tlab, anchor=south] at (axis cs:2,0.157) {0.157};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.000 \rightarrow 0.155 \rightarrow 0.157$}\\[1mm]
+  {\footnotesize Full corpus ($n=4{,}350$): same pattern, little gain after step 1.}
 \end{tcolorbox}
-\vspace{3mm}
-\begin{tcolorbox}[cardp, height=2.35cm]
-  \cardtitle{cpink}{4. Placebos Guard Against Persuasion}
-  Only the placebo-adjusted $\Delta$ shows whether the cited evidence, rather than any contradiction, moved the prediction.
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\small]
+  \cardtitle{cgreen}{Luna Append}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=-0.03, ymax=0.30]
+\addplot[cgreen] coordinates {(0,0.110) (1,0.045) (2,0.233)};
+\node[tlab, anchor=south] at (axis cs:0,0.110) {0.110};
+\node[tlab, anchor=north] at (axis cs:1,0.045) {0.045};
+\node[tlab, anchor=south] at (axis cs:2,0.233) {0.233};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.110 \rightarrow 0.045 \rightarrow 0.233$}\\[1mm]
+  {\footnotesize $n=40$: \textit{append} stays low even after refinement.}
 \end{tcolorbox}
 \end{columns}
+\vspace{3mm}
+\begin{tcolorbox}[card, halign=center, fontupper=\footnotesize]
+  Mean fidelity $S_E$ at trajectory step 0, 1, 2. {\color{muted}Offline gains come from the exact-word prompt; under \textit{append} on Luna even the final step reaches only $0.233$.}
+\end{tcolorbox}
+\note{Per-step mean fidelity for the offline runs and Luna under append. Offline, the generic level is exactly zero on the lexicon backend and rises to 0.100 then 0.209 on the pilot, 0.155 then 0.157 on the full corpus. Luna under append dips at step 1 and reaches only 0.233 at step 2.}
 \end{frame}
 
-% --- 16b. Runtime, Robustness & Reproducibility ---------------------------
+% --- 20. Trajectory Evidence (2 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (2 of 3)}{Luna \textit{replace} and Ember pilots: evidence is cited from step 0}
+\vspace{0.4em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardy, halign=center, fontupper=\small]
+  \cardtitle{cyellow}{Luna Replace}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=0.60, ymax=0.82]
+\addplot[cyellow] coordinates {(0,0.711) (1,0.679) (2,0.716)};
+\node[tlab, anchor=south] at (axis cs:0,0.711) {0.711};
+\node[tlab, anchor=north] at (axis cs:1,0.679) {0.679};
+\node[tlab, anchor=south] at (axis cs:2,0.716) {0.716};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.711 \rightarrow 0.679 \rightarrow 0.716$}\\[1mm]
+  {\footnotesize $n=40$: starts high, evidence is cited from level 0.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardp, halign=center, fontupper=\small]
+  \cardtitle{cpink}{Ember Append}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=-0.06, ymax=0.02]
+\addplot[cpink] coordinates {(0,-0.009) (1,-0.018) (2,-0.005)};
+\draw[line, dashed] (axis cs:-0.75,0) -- (axis cs:2.3,0);
+\node[tlab, anchor=south] at (axis cs:0,-0.009) {-0.009};
+\node[tlab, anchor=north] at (axis cs:1,-0.018) {-0.018};
+\node[tlab, anchor=south] at (axis cs:2,-0.005) {-0.005};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $-0.009 \rightarrow -0.018 \rightarrow -0.005$}\\[1mm]
+  {\footnotesize Labelled ($n=12$): near zero at every step, no flips.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\small]
+  \cardtitle{cgreen}{Ember Replace}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=0.70, ymax=0.90]
+\addplot[cgreen] coordinates {(0,0.783) (1,0.75) (2,0.87)};
+\node[tlab, anchor=south] at (axis cs:0,0.783) {0.783};
+\node[tlab, anchor=north] at (axis cs:1,0.75) {0.750};
+\node[tlab, anchor=south] at (axis cs:2,0.87) {0.870};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.783 \rightarrow 0.750 \rightarrow 0.870$}\\[1mm]
+  {\footnotesize Labelled ($n=12$): the best step reaches 0.870.}
+\end{tcolorbox}
+\end{columns}
+\vspace{3mm}
+\begin{tcolorbox}[card, halign=center, fontupper=\footnotesize]
+  {\color{muted}Step-0 scores are measured values: ``generic'' prompts on real LLMs still cite evidence (Ember \textit{replace} $0.783$ at step 0).}
+\end{tcolorbox}
+\note{All Muse Ember pilots were rerun with the corrected pipeline in December 2026, so level-0 scores are measured rather than forced to zero. Generic prompts on real LLMs cite evidence and score 0.783 at step 0 under replace. Under append the same model stays at or below zero at every step.}
+\end{frame}
+
+% --- 21. Trajectory Evidence (3 of 3) -----------------------------------
+\begin{frame}{Trajectory Evidence (3 of 3)}{Ember 100-day and live: non-monotonic under \textit{replace}, anchored under \textit{append}}
+\vspace{0.4em}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardy, halign=center, fontupper=\small]
+  \cardtitle{cyellow}{Ember Replace}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=0.40, ymax=0.66]
+\addplot[cyellow] coordinates {(0,0.563) (1,0.458) (2,0.599)};
+\node[tlab, anchor=south] at (axis cs:0,0.563) {0.563};
+\node[tlab, anchor=north] at (axis cs:1,0.458) {0.458};
+\node[tlab, anchor=south] at (axis cs:2,0.599) {0.599};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.563 \rightarrow 0.458 \rightarrow 0.599$}\\[1mm]
+  {\footnotesize $n=40$: non-monotonic; best-step FaithLM $0.649$ $<$ Best-of-$K$ $0.669$.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardp, halign=center, fontupper=\small]
+  \cardtitle{cpink}{Ember Append}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=-0.11, ymax=0.05]
+\addplot[cpink] coordinates {(0,-0.043) (1,-0.068) (2,0.007)};
+\draw[line, dashed] (axis cs:-0.75,0) -- (axis cs:2.3,0);
+\node[tlab, anchor=south] at (axis cs:0,-0.043) {-0.043};
+\node[tlab, anchor=north] at (axis cs:1,-0.068) {-0.068};
+\node[tlab, anchor=south] at (axis cs:2,0.007) {0.007};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $-0.043 \rightarrow -0.068 \rightarrow 0.007$}\\[1mm]
+  {\footnotesize $n=40$: at or below zero; best $+0.034$, 10\% flips.}
+\end{tcolorbox}
+
+\column{0.32\textwidth}
+\begin{tcolorbox}[cardg, halign=center, fontupper=\small]
+  \cardtitle{cgreen}{Ember Live Replace}
+  \begin{tikzpicture}
+  \begin{axis}[traj, ymin=0.60, ymax=0.80]
+\addplot[cgreen] coordinates {(0,0.705) (1,0.711) (2,0.711)};
+\node[tlab, anchor=south] at (axis cs:0,0.705) {0.705};
+\node[tlab, anchor=south] at (axis cs:1,0.711) {0.711};
+\node[tlab, anchor=south] at (axis cs:2,0.711) {0.711};
+\end{axis}
+  \end{tikzpicture}\\[0.5mm]
+  {\color{cgreen}\bfseries $0.705 \rightarrow 0.711 \rightarrow 0.711$}\\[1mm]
+  {\footnotesize Live pilot ($n=12$): flat; all methods flip 100\%.}
+\end{tcolorbox}
+\end{columns}
+\vspace{3mm}
+\begin{tcolorbox}[card, halign=center, fontupper=\footnotesize]
+  {\color{muted}Ember \textit{append} anchors harder than Luna (best $+0.034$ vs $+0.306$); under \textit{replace} its trajectory dips before recovering.}
+\end{tcolorbox}
+\note{On the 100-day sample Ember under replace dips at step 1 and recovers to 0.599; the best step per headline gives FaithLM 0.649, below Best-of-K at 0.669. Under append Ember stays at or below zero at every step, with a best of plus 0.034 and 10 percent flips. The live pilot is flat at about 0.71 with 100 percent flips.}
+\end{frame}
+
+\section{Takeaways}
+
+% --- 22. Runtime, Robustness & Reproducibility ---------------------------
 \begin{frame}{Runtime, Robustness \& Reproducibility}{Scaling this evaluation beyond the pilot samples}
-\vspace{0.2em}
+\vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
-\begin{tcolorbox}[cardp, fontupper=\footnotesize]
+\begin{tcolorbox}[cardp, fontupper=\small]
   \cardtitle{cpink}{Measured Runtime}
-  \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{Lexicon, 4,350 headlines:} 8.9s in total ($\approx$2\,ms per headline).
-    \item \textbf{GPT-6 Luna, $n=40$:} \textit{append} 697s; \textit{replace} with placebo + Best-of-$K$ 2,028s.
-    \item \textbf{Muse Ember mirror, $n=40$:} \textit{append} 473s; \textit{replace} suite 1,258s, with no failed evaluations.
-    \item \textbf{One further model:} its 100-day run was lost to a provider quota limit before completion.
+  \begin{itemize}\setlength{\itemsep}{1.8mm}
+    \item \textbf{Lexicon, 4,350 headlines:} 8.9\,s in total ($\approx$2\,ms each).
+    \item \textbf{GPT-6 Luna, $n=40$:} \textit{append} 697\,s; \textit{replace} + placebo + Best-of-$K$ 2{,}028\,s.
+    \item \textbf{Muse Ember, $n=40$:} \textit{append} 473\,s; \textit{replace} suite 1{,}258\,s, no failed evaluations.
   \end{itemize}
 \end{tcolorbox}
 
 \column{0.49\textwidth}
-\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+\begin{tcolorbox}[cardg, fontupper=\small]
   \cardtitle{cgreen}{Robustness by Design}
-  \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{Deterministic baseline:} the offline lexicon run reproduces identical numbers on every rerun.
-    \item \textbf{Exact small-sample tests:} Wilcoxon with Holm correction across methods; placebo validity checked and exclusions counted.
-    \item \textbf{Crash-safe evaluation:} long LLM runs can resume after a provider outage without losing completed headlines.
-    \item \textbf{Full audit trail:} every explanation, contrary hint, and intervened headline is archived per run.
+  \begin{itemize}\setlength{\itemsep}{1.8mm}
+    \item \textbf{Deterministic baseline:} identical numbers on every rerun.
+    \item \textbf{Exact small-sample tests:} Wilcoxon with Holm correction; exclusions counted.
+    \item \textbf{Crash-safe evaluation:} long LLM runs resume after a provider outage.
+    \item \textbf{Full audit trail:} every explanation, hint, and intervened headline is archived.
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
 \vspace{3mm}
-\begin{tcolorbox}[cardb, fontupper=\footnotesize]
+\begin{tcolorbox}[cardb, fontupper=\small]
   \cardtitle{cblue}{Still Open}
   Persistent caching across runs \;\textperiodcentered\; separate explainer model, decoupled from the target \;\textperiodcentered\; logprob-calibrated probabilities \;\textperiodcentered\; batched API evaluation for larger samples.
 \end{tcolorbox}
+\note{The offline run over 4,350 headlines takes under nine seconds, so the full corpus is cheap to evaluate. Each real-LLM headline needs many calls, which is why LLM runs use the 40-headline sample. A run on one further model was lost to a provider quota limit before completion and is therefore not reported.}
 \end{frame}
 
-% --- 17. Limitations & Next Steps -----------------------------------------
+% --- 23. Limitations & Next Steps -----------------------------------------
 \begin{frame}{Limitations \& Next Steps}{What this study does not show, and what to do next}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
@@ -893,7 +1153,35 @@
 \end{columns}
 \end{frame}
 
-% --- 18. Conclusion ------------------------------------------------------
+% --- 24. Key Takeaways ---------------------------------------------------
+\begin{frame}{Key Takeaways}{Four lessons for auditing LLM explanations in finance}
+\vspace{0.4em}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardg, height=2.35cm]
+  \cardtitle{cgreen}{1. Cited Evidence Drives Sensitivity}
+  Offline generic scores $0$; citing cues reaches $S_E=0.807$ on Luna \textit{replace} (97.5\% flips).
+\end{tcolorbox}
+\vspace{3mm}
+\begin{tcolorbox}[cardb, height=2.35cm]
+  \cardtitle{cblue}{2. Accuracy $\neq$ Faithfulness}
+  100\% label accuracy coexists with $S_E \approx 0$ under \textit{append}.
+\end{tcolorbox}
+
+\column{0.49\textwidth}
+\begin{tcolorbox}[cardy, height=2.35cm]
+  \cardtitle{cyellow}{3. Report Append and Replace Separately}
+  \textit{Append} vs.\ \textit{replace} must be reported separately; \textit{replace} is a stress test.
+\end{tcolorbox}
+\vspace{3mm}
+\begin{tcolorbox}[cardp, height=2.35cm]
+  \cardtitle{cpink}{4. Placebos Guard Against Persuasion}
+  Only the placebo-adjusted $\Delta$ shows whether the cited evidence, rather than any contradiction, moved the prediction.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% --- 25. Conclusion ------------------------------------------------------
 \begin{frame}{Conclusion}{Contrary-hint faithfulness across two LLMs}
 \vspace{0.2em}
 \begin{tcolorbox}[cardg]
@@ -907,7 +1195,7 @@
     Replace fidelity $S_E$ (flip rate) & \textbf{0.807} (97.5\%) & 0.649 (92.5\%) \\
     Placebo-adjusted $\Delta$ [95\% CI] & \textbf{+0.603} [0.383, 0.782] & +0.288 [0.101, 0.481] \\
     Paired $n$ / Holm $p$ & 12 / \textbf{0.021 (significant)} & 5 / 0.25 (n.s.) \\
-    Append fidelity $S_E$ (flips) & 0.306 (40\%) & +0.034 (10\%) \\
+    Append fidelity $S_E$ (flips) & 0.306 (40\%) & 0.034 (10\%) \\
     \bottomrule
   \end{tabular}}}
 \end{tcolorbox}
@@ -924,31 +1212,31 @@
   $\Delta$ positive but n.s.\ (5 valid pairs); Best-of-$K$ 0.669 edges FaithLM 0.649 under \textit{replace}.
 \end{tcolorbox}
 \end{columns}
-\vspace{3mm}
+\vspace{2mm}
 \begin{tcolorbox}[cardb, halign=center, fontupper=\footnotesize]
   Both models stay weak under \textit{append} --- intervention dominates. Corpus: 4,350 headlines over 100 days, fully reproducible.
 \end{tcolorbox}
 \end{frame}
 
-% --- 19. References -------------------------------------------------------
-\begin{frame}{References}{Every work cited in this deck, with venue and identifier}
-\vspace{0.35em}
+% --- 26. References -------------------------------------------------------
+\begin{frame}{References}{Group 1: Hasan Javed (2504423), Nida Mazhar (2600622), Anwar Ullah (2504427), Armish Ejaz (2504412)}
+\vspace{0.5em}
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
-\begin{itemize}\setlength{\itemsep}{1.8mm}
-  \item \footnotesize \textbf{Chuang et al. (2026).} \emph{FaithLM: Towards Faithful Explanations for Large Language Models.} EACL 2026, 3802--3824. arXiv:2402.04678.
-  \item \footnotesize \textbf{Turpin et al. (2023).} \emph{Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting.} NeurIPS 36. arXiv:2305.04388.
-  \item \footnotesize \textbf{Madsen, Chandar \& Reddy (2024).} \emph{Are Self-Explanations from Large Language Models Faithful?} Findings of ACL 2024, 295--337. arXiv:2401.07927.
-  \item \footnotesize \textbf{Wang et al. (2023).} \emph{Self-Consistency Improves Chain of Thought Reasoning in Language Models.} ICLR 2023. arXiv:2203.11171.
-  \item \footnotesize \textbf{Atanasova et al. (2023).} \emph{Faithfulness Tests for Natural Language Explanations.} ACL 2023, 283--294. arXiv:2305.18029.
+\begin{itemize}\setlength{\itemsep}{1.6mm}
+  \item \small \textbf{Chuang et al. (2026).} \emph{FaithLM: Towards Faithful Explanations for Large Language Models.} EACL 2026. arXiv:2402.04678.
+  \item \small \textbf{Turpin et al. (2023).} \emph{Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting.} NeurIPS 36. arXiv:2305.04388.
+  \item \small \textbf{Madsen, Chandar \& Reddy (2024).} \emph{Are Self-Explanations from Large Language Models Faithful?} Findings of ACL 2024. arXiv:2401.07927.
+  \item \small \textbf{Wang et al. (2023).} \emph{Self-Consistency Improves Chain of Thought Reasoning in Language Models.} ICLR 2023. arXiv:2203.11171.
+  \item \small \textbf{Atanasova et al. (2023).} \emph{Faithfulness Tests for Natural Language Explanations.} ACL 2023. arXiv:2305.18029.
 \end{itemize}
 
 \column{0.49\textwidth}
-\begin{itemize}\setlength{\itemsep}{1.8mm}
-  \item \footnotesize \textbf{DeYoung et al. (2020).} \emph{ERASER: A Benchmark to Evaluate Rationalized NLP Models.} ACL 2020, 4443--4458. arXiv:1911.03429.
-  \item \footnotesize \textbf{Parcalabescu \& Frank (2024).} \emph{On Measuring Faithfulness or Self-Consistency of Natural Language Explanations} (introduces CC-SHAP). ACL 2024, 6048--6089. arXiv:2311.07466.
-  \item \footnotesize \textbf{Malo et al. (2014).} \emph{Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts} (Financial PhraseBank). JASIST 65(4), 782--796.
-  \item \footnotesize \textbf{Araci (2019).} \emph{FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.} arXiv:1908.10063 (preprint).
+\begin{itemize}\setlength{\itemsep}{1.6mm}
+  \item \small \textbf{DeYoung et al. (2020).} \emph{ERASER: A Benchmark to Evaluate Rationalized NLP Models.} ACL 2020. arXiv:1911.03429.
+  \item \small \textbf{Parcalabescu \& Frank (2024).} \emph{On Measuring Faithfulness or Self-Consistency of Natural Language Explanations} (CC-SHAP). ACL 2024. arXiv:2311.07466.
+  \item \small \textbf{Malo et al. (2014).} \emph{Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts} (Financial PhraseBank). JASIST 65(4).
+  \item \small \textbf{Araci (2019).} \emph{FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.} arXiv:1908.10063.
 \end{itemize}
 \end{columns}
 \end{frame}
