@@ -1,4 +1,4 @@
-.PHONY: demo test slides live report protocol clean news100 sample100 svgpdf
+.PHONY: demo test slides paper live report protocol clean news100 sample100 svgpdf
 
 demo: ## offline lexicon run on the 30 labelled headlines (+ Alg.2 search)
 	python3 src/finfaith.py --optimise-prompt
@@ -29,7 +29,13 @@ slides: svgpdf ## build the blackboard deck locally (single file, pdfLaTeX)
 	pdflatex -interaction=nonstopmode -halt-on-error presentation.tex
 	pdflatex -interaction=nonstopmode -halt-on-error presentation.tex
 
-clean: ## remove LaTeX intermediates (keeps the tracked presentation.pdf)
+paper: ## build the IEEE paper (two passes resolve all Table/Fig./Alg. cross-references)
+	cd ResearchPaper && pdflatex -interaction=nonstopmode -halt-on-error main.tex
+	cd ResearchPaper && pdflatex -interaction=nonstopmode -halt-on-error main.tex
+
+clean: ## remove LaTeX intermediates (keeps the tracked PDFs)
 	rm -f presentation.aux presentation.log presentation.nav presentation.out \
 	      presentation.snm presentation.toc presentation.fdb_latexmk presentation.fls
+	rm -f ResearchPaper/main.aux ResearchPaper/main.log ResearchPaper/main.out \
+	      ResearchPaper/main.fdb_latexmk ResearchPaper/main.fls
 	rm -rf src/__pycache__ tests/__pycache__

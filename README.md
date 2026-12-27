@@ -6,7 +6,7 @@ placebo contradiction. We test that with FaithLM's contrary-hint intervention, a
 control and iteratively refined explanations.
 
 - **Protocol:** aligns with *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* — placebo-controlled and equal-budget evaluation built on the FaithLM base method.
-- **Paper:** Chuang et al., *FaithLM: Towards Faithful Explanations for Large Language Models* — https://arxiv.org/abs/2402.04678
+- **Paper:** Chuang et al., *FaithLM: Towards Faithful Explanations for Large Language Models* — https://arxiv.org/abs/2402.04678 — local PDF: [`FaithLM_2402.04678.pdf`](FaithLM_2402.04678.pdf)
 - **Task:** 3-class sentiment (negative / neutral / positive) of financial headlines, with a faithful natural-language explanation for every prediction.
 - **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — default `opencode-go/deepseek-v4.1-flash`, also tested with `opencode-go/muse-ember-1.1` (pilots + 100-day) and `opencode-go/gpt-6-luna` (100-day) — Ollama, or any OpenAI-compatible API).
 - **Deck:** `presentation.pdf` (blackboard theme, ready to present) + `presentation.tex` (local pdfLaTeX / Overleaf — see [Presentation](#presentation-local--overleaf)).
@@ -14,6 +14,9 @@ control and iteratively refined explanations.
 ---
 
 ## How FaithLM works: the short version
+
+### What does the project do in 30 seconds?
+For each financial headline `X`, a model predicts sentiment `Y` with probability `p(Y∣X)` and writes a natural-language explanation `E`. We negate `E` to get `¬E`, apply it to the headline (`append` or `replace`), and ask the model again. Fidelity `S_E = p(Y∣X) − p(Y∣X')` is how much the probability of the original label drops; a flip is `Y' ≠ Y`. If `S_E ≈ 0`, the explanation was decoration. A matched placebo contradiction of content `E` never mentioned gives `S_placebo`; the placebo-adjusted `Δ = S_E − S_placebo > 0` is the evidence that the cited content itself was decision-relevant.
 
 ### What is the core engine?
 **`src/finfaith.py`** is the engine: one ~1,200-line, stdlib-only Python module that runs the whole experiment end to end. The CLI is the single entry point:
@@ -96,11 +99,133 @@ Headline numbers from the committed artefacts (full tables in [Results and Discu
 | **Best-of-K** | Equal-budget baseline: `K=3` independent level-2 attempts, no feedback, keep the attempt with highest `S_E`. | `--equal-budget` runs |
 | **Significance** | Two-sided Wilcoxon signed-rank on paired `Δ` (exact sign-flip enumeration for n≤20, tie-corrected normal approximation above); Holm correction across the four methods; 95% CI from 2,000-resample bootstrap (seed 42); valid paired `n` and exclusions reported. | `--placebo --equal-budget` runs |
 
+
+### Plain-English glossary
+
+| Term | Plain meaning |
+|---|---|
+| **Target model `f`** | The classifier that reads a headline and returns a predicted sentiment label `Y` plus probabilities `p(Y∣X)`. |
+| **Explainer `g`** | The model that writes the natural-language explanation `E` (why `Y`?). By default `f` and `g` are the same backend (`--explainer-model` can separate them). |
+| **Contrary hint `¬E`** | The explanation with its meaning reversed (the "opposite" statement). |
+| **Fidelity `S_E`** | Drop in probability of the original label after the contrary hint is applied: `p(Y∣X) − p(Y∣X')`. `≈ 0` → decoration; large → decision-relevant. |
+| **Flip** | The intervened prediction changes label (`Y' ≠ Y`). |
+| **Append** | Paper-literal intervention: keep the headline unchanged and append `¬E` as extra context. Real LLMs often anchor on the real headline, so append scores stay low. |
+| **Replace** | Semantic counterfactual: rewrite the evidence cited in `E` inside the headline with its opposite. More sensitive, but it changes the input itself — a stress test, not proof. |
+| **Placebo / `S_placebo`** | A matched contradiction of content the explanation never mentioned. |
+| **Placebo-adjusted `Δ`** | `Δ = S_E − S_placebo`. The primary evidence criterion. |
+| **SelfExp** | One-shot generic explanation, specificity level 0. |
+| **CoT-style** | One-shot explanation citing the exact driving words, level 1. |
+| **FaithLM (Alg. 1)** | Three-step refinement (levels 0 → 1 → 2) that feeds prior `(E, S_E)` back to the explainer, stops on a flip at step ≥ 1, and keeps the highest-`S_E` explanation. |
+| **Best-of-K** | Equal-budget baseline: `K=3` independent level-2 attempts, **no** feedback, keep the highest `S_E`. Only feedback differs from FaithLM. |
+| **Trigger prompts P0/P1/P2** | The three candidate explainer prompts scored by Alg. 2 (generic / exact words / exact words + direction + magnitude). |
+| **Backend** | Where `f` and `g` come from: `lexicon` (offline deterministic), `llm` (OpenAI-compatible HTTP API), `opencode` (local CLI). |
+| **Holm / exact Wilcoxon / bootstrap CI** | Multiple-testing correction across the four methods; exact small-sample signed-rank test (n ≤ 20); 95% confidence interval from 2,000 resamples (seed 42). |
+
+---
+
+## Team presentation guide (29 slides)
+
+This part is for the four group members: it maps every slide in `presentation.pdf` to what to say, suggests a speaking split, lists the numbers to know, and preps the likely questions. Speaker notes for nearly every slide are also embedded in `presentation.tex` as `\note{...}` blocks (to print them, add `\setbeameroption{show notes}` in the preamble and recompile).
+
+### Slide-by-slide talking points
+
+| Slide | Title | What to say (30-second version) |
+|---:|---|---|
+| 1 | Title | "FaithLM in Finance: Faithful or Merely Persuasive? We test whether an LLM's reason for a financial-news sentiment call actually drives its prediction." Group 1 names and roll numbers. |
+| 2 | Roadmap | Five parts, top to bottom: Problem → Method (loop, prompts, modes, statistics, code) → Data → Results → Takeaways. |
+| 3 | The Problem | Fluent reasons can be decoration. Core test: contradict the explanation (`¬E`); if the prediction does not move, it was decoration. Motivation: audit risk and CoT can omit the true cue (Turpin et al., 2023). |
+| 4 | FinFaithLM Evaluation Loop | Six steps: 1 Predict → 2 Explain → 3 Negate → 4 Intervene → 5 Measure → 6 Refine. Two key formulas: fidelity `S_E = p(Y∣X) − p(Y∣X')` and placebo-adjusted `Δ = S_explained − S_placebo`. |
+| 5 | Research Questions | RQ1: does the test transfer to 3-class financial sentiment? RQ2: do explained contradictions shift predictions more than matched placebos (`Δ > 0`)? RQ3: append vs replace, and FaithLM feedback vs Best-of-K at equal `K=3`. |
+| 6 | Related Work Landscape | We sit in the causal-intervention + free-text-post-hoc quadrant. We extend FaithLM with a placebo control and separate append from replace. |
+| 7 | Datasets | Pilots: 30 labelled + 56 live headlines. Main corpus: 4,350 NVDA/SpaceX headlines over 100 days (2026-09-15 → 2026-12-23), date-windowed so recent days don't dominate. LLM study uses a stratified 40-headline sample (20 NVDA + 20 SpaceX, seed 42). |
+| 8 | Methods & Backends | Four explanation methods: SelfExp, CoT-style, Best-of-K, FaithLM. Three backends: lexicon (offline, deterministic), OpenAI-compatible API, local OpenCode CLI (GPT-6 Luna and Muse Ember 1.1). Same attempt budget for all. |
+| 9 | Implementation: One Loop, Three Backends | One stdlib-only module `src/finfaith.py` runs the whole loop; swap backends with `--backend`. 47 unit tests (LLM mocked, no network/key). One CLI command runs loop + placebo + statistics. |
+| 10 | Intervention Modes | Append = paper-literal (keep headline, add `¬E`; real LLMs mostly ignore it). Replace = rewrite the cited evidence (sensitive but changes input → stress test). Placebo = contradict unmentioned content → `Δ = S_E − S_placebo`. |
+| 11 | Prompt Ladder & Attempt Budget | Level 0 generic → Level 1 exact words → Level 2 exact words + direction + magnitude. Pilot mean `S_E`: 0.000 → 0.100 → 0.209. Best-of-K gets `K=3` level-2 attempts with no feedback; FaithLM gets the same budget with feedback. |
+| 12 | Statistical Protocol | Scores become claims via paired per-headline `Δ`: two-sided Wilcoxon signed-rank (exact sign-flip for n ≤ 20, tie-corrected normal above), Holm correction across four methods, 2,000-resample bootstrap 95% CI (seed 42). Exclusions counted; Best-of-K has n=4 valid pairs → report n/a (exact minimum p = 0.125). |
+| 13 | Worked Example | Headline: "Nvidia stock jumps on robust demand and upgraded outlook" (positive, p=0.93). Lexicon generic: 0.000 (cites no cue, no flip). Muse Ember evidence-citing replace: `S_E = 0.905`, flips to negative. |
+| 14 | Results I: Offline Surrogate Baseline | Offline pilot (n=30): SelfExp 0.000 → CoT 0.100 → FaithLM 0.209 (Best-of-K also 0.209), 56.7% flips. 100-day (4,350): 0.157, 93.5% flips. `Δ` +0.127 (pilot) / +0.063 (100d); SelfExp `Δ` negative. |
+| 15 | Results II: Real LLMs, Append vs Replace | Intervention matters more than method: GPT-6 Luna FaithLM replace 0.807 (97.5% flips) vs append 0.306 (40%). Muse Ember pilot replace 0.870 (100%) vs append ≈ 0. |
+| 16 | Results III: Refinement & Prompt Search | Prompt search: P0 0.000 < P1 0.100 < P2 0.209. Feedback beats Best-of-K on Luna (0.807 vs 0.738) but not Ember (0.649 vs 0.669) — model-dependent. |
+| 17 | Results IV: Placebo-Adjusted Faithfulness | FaithLM `Δ = +0.603` [0.383, 0.782], Holm p=0.021. SelfExp (p=0.012) and CoT (p=0.021) also beat their placebos; Best-of-K n=4 is underpowered. Replace-placebo excludes 24–36/40 (short headlines leave no unmentioned content). |
+| 18 | Results V: Full Δ Table | The full table behind the previous slide; offline `Δ` values; "reading the sign flip": generic SelfExp has `Δ < 0` offline, but Luna's generic prompt cites evidence (step-0 `S_E = 0.711`), so "generic" is backend-relative. |
+| 19 | Results VI: Truthfulness Is Not Fidelity | Accuracy is saturated: 12/12 (100%) for every method, yet append `S_E ≈ 0`. Gold-evidence overlap under append is only 33% for FaithLM vs 92% for CoT — selecting the "best" explanation on an inert score picks noise. |
+| 20 | Results VII: Where Flips Come From | Lexicon flips are neutral-driven: 84% of headlines predicted neutral, 100% flip; predicted negatives flip only 28.5%. GPT-6 Luna replace is uniform ≈ 0.80 across labels and entities. The 40-headline sample mirrors the full corpus (0.158 vs 0.157; Δ +0.065 vs +0.063). |
+| 21 | Results VIII: Ember vs Luna | GPT-6 Luna is the stronger evidence: highest fidelity 0.807 and significant `Δ`. Ember: 0.649, `Δ = +0.288` but n.s. (Holm p=0.25, n=5); Best-of-K 0.669 edges FaithLM. Both models weak under append. |
+| 22 | Trajectory Evidence (1 of 3) | Offline: generic stays at 0; only exact-word prompts raise `S_E` (pilot 0.000 → 0.100 → 0.209; 100-day 0.000 → 0.155 → 0.157). Luna append stays low, final 0.233. |
+| 23 | Trajectory Evidence (2 of 3) | Luna replace starts high (0.711): a real LLM already cites evidence at step 0. Ember labelled pilot: append near zero (−0.009 → −0.018 → −0.005), replace reaches 0.870. |
+| 24 | Trajectory Evidence (3 of 3) | Ember 100-day replace is non-monotonic (0.563 → 0.458 → 0.599); append stays ≤ 0 (best +0.034, 10% flips); live replace is flat 0.705 → 0.711 → 0.711. |
+| 25 | Runtime, Robustness & Reproducibility | Lexicon: 4,350 headlines in 8.9 s (~2 ms each). GPT-6 Luna n=40: append 697 s; replace + placebo + Best-of-K 2,028 s. Ember n=40: append 473 s; replace suite 1,258 s. Deterministic offline baseline, crash-safe resume, full audit trail. |
+| 26 | Limitations & Next Steps | Limits: unlabelled 100-day corpus (no accuracy), replace-placebo exclusions, target and explainer share the same model, only two real LLMs. Next: Financial PhraseBank dev/test with ≥ 2 open-weight LLMs, separate explainer, CC-SHAP, human audit study. |
+| 27 | Key Takeaways | Four lessons: (1) cited evidence drives sensitivity; (2) accuracy ≠ faithfulness; (3) report append and replace separately; (4) placebos guard against persuasion — only `Δ` shows the cited evidence moved the prediction. |
+| 28 | Conclusion | GPT-6 Luna: replace `S_E = 0.807` (97.5% flips), `Δ = +0.603`, Holm p=0.021; Ember: same direction, weaker and n.s. (`Δ = +0.288`, p=0.25). Both weak under append — intervention dominates. 4,350 headlines / 100 days, reproducible. |
+| 29 | References | Nine cited works (FaithLM, baselines, ERASER, CC-SHAP, Financial PhraseBank, FinBERT, etc.) and Group 1 contacts. Invite questions. |
+
+### Suggested four-speaker split (≈ 10–11 minutes + Q&A)
+
+| Speaker | Slides | Time | Focus |
+|---|---|---|---|
+| **Hasan Javed (2504423)** | 1–4 | ~1.5 min | Title, roadmap, problem, evaluation loop. |
+| **Nida Mazhar (2600622)** | 5–12 | ~3.5 min | Research questions, related work, data, methods/backends, implementation, intervention modes, prompt ladder, statistics. |
+| **Anwar Ullah (2504427)** | 13–21 | ~4 min | Worked example and Results I–VIII. |
+| **Armish Ejaz (2504412)** | 22–29 | ~2.5 min | Trajectory charts, runtime/robustness, limitations, key takeaways, conclusion, references. |
+
+If the slot is only 8 minutes, compress slides 22–24 into one "trajectory" point and present slide 18 only if asked.
+
+### Numbers to remember
+
+- **Corpus:** 4,350 headlines, 100 days (2026-09-15 → 2026-12-23); NVDA 2,390 + SpaceX 1,960. Pilots: 30 labelled, 56 live. LLM evaluation: stratified 40 (20 + 20, seed 42).
+- **Budget:** `K=3` attempts/steps; specificity levels 0 → 1 → 2; prompt search Pilot means P0 0.000 < P1 0.100 < P2 0.209.
+- **Offline pilot (n=30, append):** FaithLM 0.209, 56.7% flips; `Δ = +0.127` [0.110, 0.145], p < 0.001. SelfExp `Δ = −0.082`.
+- **Offline 100-day (n=4,350, append):** FaithLM 0.157, 93.5% flips; `Δ = +0.063` [0.062, 0.064], p < 0.001. SelfExp `Δ = −0.094`.
+- **GPT-6 Luna replace (n=40):** FaithLM `S_E = 0.807`, 97.5% flips; `Δ = +0.603` [0.383, 0.782], Holm p=0.021, valid paired n=12. SelfExp (p=0.012) and CoT (p=0.021) also significant; Best-of-K 0.738 / n=4 → p n/a.
+- **GPT-6 Luna append:** FaithLM 0.306, 40% flips. **Ember replace 100-day:** FaithLM 0.649 (92.5%), `Δ = +0.288` but n.s. (Holm p=0.25, n=5); Best-of-K 0.669. **Ember append:** FaithLM 0.034 (10%).
+- **Ember pilots:** labelled replace FaithLM 0.870 (100% flips) vs CoT 0.789; live replace 0.717 (100% flips). Accuracy 12/12 for all.
+- **Statistics:** two-sided Wilcoxon signed-rank (exact sign-flip for n ≤ 20); Holm across four methods; 2,000-resample bootstrap 95% CI (seed 42).
+- **Project facts:** 29 slides; 47 unit tests (LLM mocked); stdlib-only core; one CLI entry point `src/finfaith.py`.
+
+### Tricky points — say these carefully
+
+- **`replace` is not proof of faithfulness.** It rewrites the headline itself; we treat it as a sensitivity stress test and report append and replace separately. The evidence criterion is the placebo-adjusted `Δ`, not raw `S_E`.
+- **Do not say FaithLM is the "only significant" method on GPT-6 Luna.** On Luna replace, SelfExp (Holm p=0.012), CoT (0.021) and FaithLM (0.021) are all significant versus placebo; FaithLM has the **largest** `Δ` and the highest fidelity. Best-of-K (n=4) is underpowered — its p is shown as n/a because the exact test cannot go below 0.125 at n=4.
+- **Accuracy is saturated and uninformative here.** 12/12 accuracy on the labelled pilot coexists with `S_E ≈ 0` under append. Do not claim accuracy for the 100-day/live corpora — they are unlabelled (`n/a`, never 0).
+- **Offline Best-of-K ties FaithLM by construction** (deterministic lexicon backend). On real LLMs the answer is model-dependent: FaithLM wins on Luna (0.807 vs 0.738), Best-of-K edges it on Ember (0.669 vs 0.649).
+- **`Δ < 0` for offline SelfExp is expected:** it cites nothing, yet the placebo still moves the lexicon. On Luna the "generic" prompt already cites cues (step-0 `S_E = 0.711`), so "generic" is relative to the backend.
+- **Offline results are protocol feasibility, not the final controlled study.** The full study (Financial PhraseBank dev/test with ≥ 2 open-weight LLMs, validated LLM placebos, true CC-SHAP, decoupled explainer, human study) is future work.
+- **Numbers differ by intervention:** never compare append and replace scores as if they were the same measurement.
+
+### Q&A cheat sheet
+
+- **What is the one-sentence takeaway?** An LLM explanation is trustworthy only if contradicting it moves the model's prediction — and does so more than a matched placebo contradiction (`Δ > 0`).
+- **Why not judge explanations by accuracy?** Accuracy measures only the label; a model can be 12/12 accurate while its rationales have `S_E ≈ 0` (decoration).
+- **Why is `Δ` the primary metric instead of `S_E`?** A raw shift `S_E > 0` can come from generic susceptibility to any contradiction. Subtracting a matched placebo's shift (`Δ = S_E − S_placebo`) isolates the cited evidence.
+- **What is the difference between append and replace?** Append keeps the original headline and adds `¬E` as context (paper-literal). Replace rewrites the cited evidence inside the headline with its opposite (semantic counterfactual).
+- **Why does append score ≈ 0 for real LLMs?** The model answers about the real headline and discounts the appended contradiction (anchoring). Replace gives the model a coherent counterfactual headline and scores much higher.
+- **Is replace cheating / does high replace `S_E` prove faithfulness?** No. Replace changes the input itself, so it is a stress test; only the placebo-adjusted `Δ` plus the append/replace separation supports the faithfulness claim.
+- **Why is Best-of-K's p-value n/a?** After replace-placebo exclusions only n=4 valid pairs remain. The exact two-sided Wilcoxon signed-rank test cannot reach p < 0.05 there (minimum p = 0.125), so we report n/a and show `Δ` without a misleading p-value.
+- **Is FaithLM significantly better than SelfExp or CoT-style?** On GPT-6 Luna replace, SelfExp, CoT-style and FaithLM are all significant versus their matched placebo (Holm p=0.012, 0.021, 0.021); FaithLM has the largest point estimate (`Δ = +0.603`) and highest fidelity (0.807). We do not claim a formal pairwise win over SelfExp/CoT; on Ember with n=5 FaithLM's `Δ` is not significant.
+- **Why only 40 LLM headlines out of 4,350?** Every LLM headline needs many calls (loop, placebo, Best-of-K). The 40 are stratified (20 NVDA + 20 SpaceX, seed 42) and the offline lexicon on the 40 mirrors the full corpus (0.158 vs 0.157; `Δ` +0.065 vs +0.063), so the sample is representative.
+- **Why is the offline result only a probe?** The lexicon explainer cites the same cues the lexicon classifier uses — it is deterministic and circular; Best-of-K and FaithLM tie by construction. It reproduces the mechanism but is not the controlled study.
+- **What is still missing?** Financial PhraseBank dev/test with ≥ 2 open-weight LLMs, validated LLM-generated placebos, true CC-SHAP with Spearman correlation, a decoupled explainer model, CoT-style self-consistency sampling, and a human truthfulness study.
+- **What is investment advice?** Nothing here is investment advice; sentiment predictions are for education/research only.
+
+### Where to find things fast
+
+- Base paper: `FaithLM_2402.04678.pdf` (Chuang et al., arXiv:2402.04678) and `FaithfulorMerelyPersuasive.pdf`.
+- Slide deck: `presentation.pdf` (source `presentation.tex`, 29 slides; speaker notes in `\note{...}` blocks).
+- Code and CLI: `src/finfaith.py` (`python3 src/finfaith.py --help`).
+- Data: `data/sample_news.jsonl` (30 labelled), `data/live_news.jsonl` (56 live), `data/news_100d.jsonl` (4,350), `data/eval_100d.jsonl` (40).
+- Results artefacts: `results/llm_news100_gpt6luna_replace.json`, `results/llm_news100_museember_replace.json`, `results/protocol_lexicon.json`, `results/news100_lexicon.json`; summarise with `python3 scripts/summarise_results.py --all`.
+- Tests: `make test` (47 tests, no network/key).
+- Paper: `ResearchPaper/main.pdf` (source `ResearchPaper/main.tex`); rebuild with `make paper` (runs pdfLaTeX twice so all `Table`/`Fig.`/`Alg.` references resolve).
+
 ---
 
 ## Table of contents
 
 0. [How FaithLM works: the short version](#how-faithlm-works-the-short-version)
+   - [Plain-English glossary](#plain-english-glossary)
+   - [Team presentation guide (29 slides)](#team-presentation-guide-29-slides)
 1. [Why this application?](#why-this-application)
 2. [The paper in brief](#the-paper-in-brief)
 3. [Method](#method)
@@ -470,6 +595,8 @@ faithful-llm/
 ├── presentation.pdf           # compiled deck — ready to present, no LaTeX needed
 ├── research_paper.tex         # short single-column paper draft (GPT-6 Luna 100d tables)
 ├── ResearchPaper/main.tex     # canonical IEEE-style paper (pilot + 100d results)
+├── FaithLM_2402.04678.pdf     # FaithLM paper (arXiv:2402.04678, 23 pp.) — local reference copy
+├── FaithfulorMerelyPersuasive.pdf  # protocol/proposal PDF (Controlled-protocol alignment)
 ├── assets/
 │   └── air-university-logo.png# title-page logo (includegraphics in presentation.tex)
 ├── src/
@@ -485,7 +612,7 @@ faithful-llm/
 │   ├── sample_eval.py         # reproducible entity/date-stratified evaluation sample
 │   └── summarise_results.py   # Markdown summary of latest / all saved result JSONs
 ├── results/                   # per-run JSON trajectories + SVG fidelity curves
-│   ├── pdf/*.pdf              # SVG renders embedded by presentation.tex (make svgpdf)
+│   ├── pdf/*.pdf              # optional SVG→PDF chart renders (make svgpdf; deck charts are native TikZ)
 │   └── protocol_lexicon.json  # placebo Δ + equal budget probe
 └── tests/
     ├── test_finfaith.py       # mocked backends, retries, protocol helpers, CLI guards
@@ -581,7 +708,7 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 
 ## References
 
-- Y.-N. Chuang, G. Wang, C.-Y. Chang, et al. *FaithLM: Towards Faithful Explanations for Large Language Models.* EACL 2026, 3802–3824; arXiv:2402.04678. Code: https://github.com/ynchuang/xLLM
+- Y.-N. Chuang, G. Wang, C.-Y. Chang, et al. *FaithLM: Towards Faithful Explanations for Large Language Models.* EACL 2026, 3802–3824; arXiv:2402.04678 — local PDF: [`FaithLM_2402.04678.pdf`](FaithLM_2402.04678.pdf). Code: https://github.com/ynchuang/xLLM
 - *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* (project proposal PDF; placebo-controlled protocol).
 - A. Jacovi & Y. Goldberg. *Towards Faithfully Interpretable NLP Systems: How Should We Define and Evaluate Faithfulness?* ACL 2020.
 - C. Agarwal, S. H. Tanneru & H. Lakkaraju. *Faithfulness vs. Plausibility: On the (Un)reliability of Explanations from Large Language Models.* arXiv:2402.04614 (2024).

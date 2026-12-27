@@ -141,7 +141,7 @@
   {\small\color{cblue} Contrary-Hint Faithfulness of LLM Explanations for Financial News Sentiment}\\[0.6em]
   {\large Hasan Javed (MS) \textperiodcentered\ 2504423\par}
   {\large Nida Mazhar (PhD) \textperiodcentered\ 2600622\par}
-  {\large Anwar Ullah \textperiodcentered\ 2504427\par}
+  {\large Anwar Ullah (MS) \textperiodcentered\ 2504427\par}
   {\large Armish Ejaz (MS) \textperiodcentered\ 2504412\par}
   {\scriptsize\color{muted} Department of Artificial Intelligence, Air University, Islamabad}\\[0.7em]
   \begin{tcolorbox}[cardg, width=13.2cm, halign=center, fontupper=\tiny]
@@ -223,6 +223,7 @@
 \end{tikzpicture}
 \end{center}
 \end{columns}
+\note{Fluency is not faithfulness: a plausible rationale can still be decoration. Audit risk grows when explanations enter analyst review without a test. Chain-of-thought can omit the true biasing cue (Turpin et al., 2023). Core test: contradict the explanation; if the prediction does not move, it was decoration.}
 \end{frame}
 
 \section{Method}
@@ -288,6 +289,7 @@
   {\scriptsize\color{muted}Equal $K=3$ attempt budget isolates feedback value.}
 \end{tcolorbox}
 \end{columns}
+\note{Three research questions: RQ1 does the contrary-hint test transfer to 3-class financial sentiment; RQ2 do explained contradictions shift predictions more than matched placebos (primary metric $\Delta > 0$); RQ3 how do append and replace compare, and does FaithLM feedback beat Best-of-K under the same $K=3$ attempt budget?}
 \end{frame}
 
 % --- 6. Related Work Landscape -------------------------------------------
@@ -744,7 +746,7 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
-\note{Every method beats its placebo under replace, but FaithLM has the largest adjusted gain, 0.603, and it is the only one that is significant after Holm correction. Caveat: many headlines are excluded from the placebo comparison because the explanation cites every sentiment-bearing phrase, leaving nothing unmentioned to contradict.}
+\note{Every method beats its placebo under replace. FaithLM has the largest adjusted gain, 0.603 and is significant after Holm (p = 0.021); SelfExp (p = 0.012) and CoT-style (p = 0.021) are also significant. Best-of-K has only n = 4 valid pairs and is underpowered. Caveat: many headlines are excluded from the placebo comparison because explanations cite every sentiment-bearing phrase, leaving nothing unmentioned to contradict.}
 \end{frame}
 
 % --- 15. Results V: Full Placebo-Adjusted Table -------------------------
@@ -897,7 +899,7 @@
     \bottomrule
   \end{tabular}}}
   \par\vspace{1.4mm}
-  {\scriptsize\color{muted} *Ember Best-of-$K$ $\Delta$: single valid pair. Ember Holm all $\ge0.25$ (n.s.; exclusions 34--38/40); Luna FaithLM remains the one significant $\Delta$ ($p=0.021$).}
+  {\scriptsize\color{muted} *Ember Best-of-$K$ $\Delta$: single valid pair. Ember Holm all $\ge0.25$ (n.s.; exclusions 34--38/40). On Luna, FaithLM has the largest $\Delta$ (Holm $p=0.021$; SelfExp and CoT-style also significant); Best-of-$K$ ($n=4$) is underpowered.}
 \end{tcolorbox}
 \vspace{2mm}
 \begin{columns}[T,onlytextwidth]
@@ -1151,6 +1153,7 @@
   \end{itemize}
 \end{tcolorbox}
 \end{columns}
+\note{Limitations: the 100-day corpus is unlabelled so no accuracy claim; replace-placebo exclusions shrink the paired n; target and explainer share the same model; only two real LLMs. Next: Financial PhraseBank dev/test with at least two open-weight LLMs, a decoupled explainer, true CC-SHAP alignment and a human audit study.}
 \end{frame}
 
 % --- 24. Key Takeaways ---------------------------------------------------
@@ -1179,6 +1182,7 @@
   Only the placebo-adjusted $\Delta$ shows whether the cited evidence, rather than any contradiction, moved the prediction.
 \end{tcolorbox}
 \end{columns}
+\note{Four lessons: cited evidence drives sensitivity; accuracy does not imply faithfulness; report append and replace separately because replace is a stress test; and only the placebo-adjusted $\Delta$ rules out generic persuasion to contradiction.}
 \end{frame}
 
 % --- 25. Conclusion ------------------------------------------------------
@@ -1204,7 +1208,7 @@
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardg, fontupper=\footnotesize]
   \cardtitle{cgreen}{GPT-6 Luna: Stronger Evidence}
-  Only significant $\Delta$ (Holm $p=0.021$): explanations are decision-relevant under \textit{replace}.
+  Largest $\Delta$ (Holm $p=0.021$; SelfExp/CoT also significant): explanations matter under \textit{replace}.
 \end{tcolorbox}
 \column{0.49\textwidth}
 \begin{tcolorbox}[cardy, fontupper=\footnotesize]
@@ -1216,6 +1220,7 @@
 \begin{tcolorbox}[cardb, halign=center, fontupper=\footnotesize]
   Both models stay weak under \textit{append} --- intervention dominates. Corpus: 4,350 headlines over 100 days, fully reproducible.
 \end{tcolorbox}
+\note{Summary: on GPT-6 Luna replace, FaithLM reaches $S_E=0.807$ (97.5\% flips) with $\Delta=+0.603$ and Holm $p=0.021$; on Muse Ember replace it reaches 0.649 with positive but non-significant $\Delta=+0.288$ ($p=0.25$). Both stay weak under append, so the intervention dominates. Offline, Best-of-K ties FaithLM by construction. Corpus: 4,350 headlines over 100 days.}
 \end{frame}
 
 % --- 26. References -------------------------------------------------------
@@ -1239,6 +1244,7 @@
   \item \small \textbf{Araci (2019).} \emph{FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.} arXiv:1908.10063.
 \end{itemize}
 \end{columns}
+\note{Close by thanking the audience, pointing to the README for reproduction commands and full per-run tables, and inviting questions. Group 1: Hasan Javed, Nida Mazhar, Anwar Ullah, Armish Ejaz.}
 \end{frame}
 
 \end{document}

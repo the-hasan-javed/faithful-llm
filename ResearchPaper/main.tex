@@ -1,4 +1,7 @@
 % !TEX program = pdflatex
+% Build with TWO passes so Table/Fig./Alg. cross-references resolve (one pass leaves "Table ??"):
+%   cd ResearchPaper && pdflatex main.tex && pdflatex main.tex
+%   or from repo root:  make paper
 \documentclass[10pt,twocolumn,letterpaper]{article}
 
 % --- Packages (all standard TeX Live / BasicTeX + Overleaf compatible) ---
@@ -63,7 +66,7 @@
 \vspace{8pt}
 {\large Hasan Javed (MS) \textperiodcentered\ 2504423\par}
 {\large Nida Mazhar (PhD) \textperiodcentered\ 2600622\par}
-{\large Anwar Ullah \textperiodcentered\ 2504427\par}
+{\large Anwar Ullah (MS) \textperiodcentered\ 2504427\par}
 {\large Armish Ejaz (MS) \textperiodcentered\ 2504412\par}
 {\normalsize FinFaithLM Project, GenAI Semester III\par}
 {\normalsize\itshape Department of Artificial Intelligence, Air University, Islamabad, Pakistan\par}
@@ -99,7 +102,7 @@ Our contributions are threefold:
 \begin{enumerate}[leftmargin=*,nosep]
     \item \textbf{FinFaithLM Pipeline:} We built a reproducible, stdlib-only framework that implements FaithLM's~\cite{chuang2026faithlm} trajectory refinement (Alg.~1) and trigger-prompt search (Alg.~2). It includes a deterministic finance-lexicon surrogate, OpenAI/OpenCode LLM backends, matched placebo controls, bootstrap confidence intervals, Wilcoxon signed-rank tests, and an equal-budget Best-of-$K$ baseline, and is verified by 47 unit tests.
     \item \textbf{Date-Controlled 100-Day Corpus:} We collected a new 4,350-headline corpus covering NVDA (2,390) and SpaceX (1,960) over 100 consecutive days (2026-09-15 to 2026-12-23) using recursive date-windowed RSS collection, plus a stratified 40-headline evaluation sample drawn with seed 42.
-    \item \textbf{Empirical Evaluation Across Interventions:} We ran experiments on offline surrogates ($n=30, 56, 4{,}350$) and real LLMs (Muse Ember 1.1 Free on pilot sets; GPT-6 Luna on the 100-day sample). The results show that scores depend more on the intervention mode than on the method, and that placebo-adjusted $\Delta$ separates evidence effects from generic susceptibility to contradiction.
+    \item \textbf{Empirical Evaluation Across Interventions:} We ran experiments on offline surrogates ($n=30, 56, 4{,}350$) and real LLMs (Muse Ember 1.1 on the pilot sets and a 100-day mirror; GPT-6 Luna on the 100-day sample). The results show that scores depend more on the intervention mode than on the method, and that placebo-adjusted $\Delta$ separates evidence effects from generic susceptibility to contradiction.
 \end{enumerate}
 
 \section{Related Work}
@@ -228,7 +231,7 @@ Statistical significance is assessed via two-sided paired Wilcoxon signed-rank t
 \subsection{Backends: Offline Surrogate and Real LLMs}
 \begin{itemize}
     \item \textbf{Offline Lexicon Surrogate (\texttt{LexiconBackend}):} A deterministic stdlib-only classifier over curated positive/negative financial words and phrases, with softmax probabilities from fixed weights $\text{softmax}([\text{neg}\cdot 0.35,\, 0.35,\, \text{pos}\cdot 0.35])$. Its explainer cites the exact lexicon tokens/phrases used by $f$, and its \textit{append} placebo draws from a 10-clause unmentioned-factor bank (\texttt{PLACEBO\_CLAUSES}).
-    \item \textbf{Real LLM Backends (\texttt{LLMBackend}, \texttt{OpenCodeBackend}):} These backends query real LLMs at temperature~0 through OpenAI-compatible HTTP APIs or the local OpenCode CLI, parse JSON \texttt{\{"label", "confidence"\}} replies, and strip agentic narration lines. We evaluate \textbf{Muse Ember 1.1 Free} (\texttt{opencode-go/muse-ember-1.1-free}) on pilot subsets and \textbf{GPT-6 Luna} (\texttt{opencode-go/gpt-6-luna}) on the 100-day sample.
+    \item \textbf{Real LLM Backends (\texttt{LLMBackend}, \texttt{OpenCodeBackend}):} These backends query real LLMs at temperature~0 through OpenAI-compatible HTTP APIs or the local OpenCode CLI, parse JSON \texttt{label}/\texttt{confidence} replies, and strip agentic narration lines. We evaluate \textbf{Muse Ember 1.1} (\texttt{opencode-go/muse-ember-1.1}) on the pilot sets and the 100-day sample, and \textbf{GPT-6 Luna} (\texttt{opencode-go/gpt-6-luna}) on the 100-day sample.
 \end{itemize}
 
 \section{Datasets and Collection Pipeline}
@@ -281,7 +284,7 @@ Corpus ($n$) & Method & $S_E$ & Flip & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 \midrule
 \multirow{4}{*}{100d (4,350)}
  & SelfExp & 0.000 & 0.0\% & .094 & $-.094$ $[-.094,-.093]$ & $<.001$ \\
- & CoT-style & 0.155 & 91.2\% & .094 & $.061$ $[.060,.062]$ & $<.001$ \\
+ & CoT-style & 0.155 & 91.1\% & .094 & $.061$ $[.060,.062]$ & $<.001$ \\
  & Best-of-$K$ & \textbf{0.157} & \textbf{93.5\%} & .094 & \textbf{.064} $[.063,.065]$ & $<.001$ \\
  & FaithLM & \textbf{0.157} & \textbf{93.5\%} & .094 & \textbf{.063} $[.062,.064]$ & $<.001$ \\
 \midrule
@@ -294,12 +297,12 @@ Corpus ($n$) & Method & $S_E$ & Flip & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Pilot Real-LLM Study: Muse Ember 1.1 Free}
-Table~\ref{tab:muse} summarizes the pilot real-LLM evaluation on Muse Ember 1.1 Free across 12 stratified labelled headlines and 12 live headlines. On the labelled subset, the model achieves 12/12 (100\%) sentiment accuracy under all methods. Yet under \textit{append}, every method yields $S_E \approx 0$ ($-0.010$ to $-0.005$) and $0\%$ flips: the model appears to anchor on the real headline and discount the appended contradiction. Under \textit{replace}, evidence-citing methods produce large shifts: FaithLM reaches $S_E = 0.785$ (83.3\% flips, 100\% gold-evidence overlap) vs.\ CoT-style $0.643$ (66.7\% flips, 91.7\% overlap) on labelled headlines, and $0.666$ (91.7\% flips) vs.\ $0.705$ (100\% flips) on live headlines. Note that the committed Muse Ember \textit{replace} JSONs predate a level-0 counterfactual bugfix, so their SelfExp and step-0 cells were forced to $0.000$ by construction and are omitted as non-measured.
+\subsection{Pilot Real-LLM Study: Muse Ember 1.1}
+Table~\ref{tab:muse} summarizes the corrected pilot real-LLM evaluation on Muse Ember 1.1 across 12 stratified labelled headlines and 12 live headlines (rerun 2026-12-25 with the level-0 counterfactual measured). On the labelled subset, every method reaches 12/12 (100\%) sentiment accuracy. Under \textit{replace}, evidence-citing explanations produce the largest shifts: FaithLM reaches $S_E = 0.870$ (100.0\% flips; 41.7\% gold-evidence overlap), CoT-style $0.789$ (91.7\% flips; 91.7\% overlap), and SelfExp $0.806$ (91.7\% flips; 8.3\% overlap). Under \textit{append}, all methods collapse ($S_E$ between $-0.013$ and $-0.002$; 0.0\% flips) because the model anchors on the real headline and discounts the appended contradiction. On live headlines under \textit{replace}, SelfExp $0.705$, CoT-style $0.711$, and FaithLM $0.717$ all flip 100\% of predictions. Note that under \textit{append}, gold-evidence overlap of FaithLM's selected explanation is only 33.3\% versus 91.7\% for CoT-style: selecting the ``best'' explanation on an inert score picks noise.
 
 \begin{table}[t]
 \centering
-\caption{Pilot Real-LLM Results on Muse Ember 1.1 Free ($n=12$ each)}
+\caption{Pilot Real-LLM Results on Muse Ember 1.1 ($n=12$ each; corrected reruns)}
 \label{tab:muse}
 \scriptsize
 \begin{tabular}{@{}llcccc@{}}
@@ -307,17 +310,19 @@ Table~\ref{tab:muse} summarizes the pilot real-LLM evaluation on Muse Ember 1.1 
 Set ($n$) & Method & Interv. & $S_E$ & Flip & Overlap \\
 \midrule
 \multirow{3}{*}{Labelled (12)}
- & SelfExp & \textit{append} & $-0.006$ & 0.0\% & 16.7\% \\
- & CoT-style & \textit{append} & $-0.010$ & 0.0\% & 91.7\% \\
- & FaithLM & \textit{append} & $-0.005$ & 0.0\% & 25.0\% \\
+ & SelfExp & \textit{append} & $-0.013$ & 0.0\% & 25.0\% \\
+ & CoT-style & \textit{append} & $-0.007$ & 0.0\% & 91.7\% \\
+ & FaithLM & \textit{append} & $-0.002$ & 0.0\% & 33.3\% \\
 \midrule
-\multirow{2}{*}{Labelled (12)}
- & CoT-style & \textit{replace} & 0.643 & 66.7\% & 91.7\% \\
- & FaithLM & \textit{replace} & \textbf{0.785} & \textbf{83.3\%} & \textbf{100.0\%} \\
+\multirow{3}{*}{Labelled (12)}
+ & SelfExp & \textit{replace} & 0.806 & 91.7\% & 8.3\% \\
+ & CoT-style & \textit{replace} & 0.789 & 91.7\% & 91.7\% \\
+ & FaithLM & \textit{replace} & \textbf{0.870} & \textbf{100.0\%} & 41.7\% \\
 \midrule
-\multirow{2}{*}{Live (12)}
- & CoT-style & \textit{replace} & \textbf{0.705} & \textbf{100.0\%} & n/a \\
- & FaithLM & \textit{replace} & 0.666 & 91.7\% & n/a \\
+\multirow{3}{*}{Live (12)}
+ & SelfExp & \textit{replace} & 0.705 & 100.0\% & n/a \\
+ & CoT-style & \textit{replace} & 0.711 & 100.0\% & n/a \\
+ & FaithLM & \textit{replace} & \textbf{0.717} & \textbf{100.0\%} & n/a \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -414,6 +419,9 @@ Mode & Method & $S_E$ & Flip & Valid & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 \label{fig:trajectories}
 \end{figure}
 
+\subsection{100-Day Sample: Muse Ember 1.1}
+On the same 40-headline 100-day sample (unlabelled), Muse Ember 1.1 under \textit{replace} reaches $S_E = 0.649$ (92.5\% flips) with FaithLM, versus Best-of-$K$ $0.669$ (95.0\%), SelfExp $0.605$ (87.5\%), and CoT-style $0.450$ (65.0\%). After replace-placebo exclusions, FaithLM's placebo-adjusted effect is positive but not significant ($\Delta = +0.288$, 95\% CI $[0.101, 0.481]$, Holm-adjusted $p = 0.25$, 5 valid pairs; all Ember Holm $p \ge 0.25$, exclusions 34--38/40). Under \textit{append}, Ember anchors even harder than Luna: FaithLM $S_E = 0.034$ (10.0\% flips), SelfExp $-0.051$ (2.5\%), and CoT-style $-0.031$ (5.0\%). The feedback edge is therefore model-dependent: FaithLM beats Best-of-$K$ on GPT-6 Luna (0.807 vs.\ 0.738) but Best-of-$K$ edges FaithLM on Muse Ember 1.1 (0.669 vs.\ 0.649). On GPT-6 Luna, FaithLM's $\Delta = +0.603$ (Holm $p = 0.021$) is the largest significant placebo-adjusted effect (SelfExp and CoT-style are also significant on Luna); all Muse Ember 1.1 effects are non-significant.
+
 \section{Discussion, Limitations, and Future Work}
 \label{sec:discussion}
 
@@ -421,8 +429,8 @@ Mode & Method & $S_E$ & Flip & Valid & $S_P$ & $\Delta$ [95\% CI] & $p$ \\
 Three findings:
 \begin{enumerate}[leftmargin=*,nosep]
     \item \textbf{Accuracy is not faithfulness:} Muse Ember achieved 12/12 (100\%) sentiment accuracy on the labelled pilot while scoring $S_E \approx 0$ under \textit{append}. High classification accuracy cannot validate post-hoc rationales.
-    \item \textbf{Intervention choice dominates $S_E$:} Under \textit{append}, real LLMs appear to anchor on the original headline and discount appended contradictions ($S_E \le 0.306$ on GPT-6 Luna; $\approx 0$ on Muse Ember). Under \textit{replace}, rewriting cited evidence yields $S_E \approx 0.79$--$0.81$, but because \textit{replace} alters the input itself, it should be interpreted as a sensitivity stress test, not as standalone proof of faithfulness.
-    \item \textbf{Placebo controls and feedback matter:} Subtracting a matched placebo ($\Delta$) separates decision-relevant evidence ($\Delta = +0.603$ for FaithLM on GPT-6 Luna) from generic persuasion. On GPT-6 Luna under \textit{replace}, FaithLM with trajectory feedback ($0.807$, $97.5\%$ flips) outperforms equal-budget Best-of-$K$ without feedback ($0.738$, $90.0\%$ flips).
+    \item \textbf{Intervention choice dominates $S_E$:} Under \textit{append}, real LLMs appear to anchor on the original headline and discount appended contradictions ($S_E \le 0.306$ on GPT-6 Luna; $\le 0.034$ on Muse Ember 1.1). Under \textit{replace}, rewriting cited evidence yields much higher scores ($S_E \approx 0.65$--$0.87$: GPT-6 Luna 0.807, Muse Ember pilot 0.870 / 100-day 0.649), but because \textit{replace} alters the input itself, it should be interpreted as a sensitivity stress test, not as standalone proof of faithfulness.
+    \item \textbf{Placebo controls and feedback matter:} Subtracting a matched placebo ($\Delta$) separates decision-relevant evidence ($\Delta = +0.603$ for FaithLM on GPT-6 Luna) from generic persuasion. On GPT-6 Luna under \textit{replace}, FaithLM with trajectory feedback ($0.807$, $97.5\%$ flips) outperforms equal-budget Best-of-$K$ without feedback ($0.738$, $90.0\%$ flips). On Muse Ember 1.1, however, Best-of-$K$ ($0.669$) edges FaithLM ($0.649$) and FaithLM's $\Delta$ is not significant ($p = 0.25$, 5 valid pairs), so the feedback advantage is model-dependent.
 \end{enumerate}
 
 \subsection{Limitations and Future Work}
@@ -430,13 +438,13 @@ Limitations and future work:
 (i) \texttt{news\_100d} and \texttt{eval\_100d} are unlabelled, precluding accuracy and gold-evidence overlap claims on the 100-day study;
 (ii) replace-placebo exclusions reduce valid paired sample sizes (e.g., $n=4$ for Best-of-$K$), motivating softer placebo generation or append-only placebo designs;
 (iii) target and explainer share the same model per run, whereas a decoupled explainer would isolate explainer effects;
-(iv) real-LLM experiments cover two models (Muse Ember 1.1 Free and GPT-6 Luna), leaving broader open-weight model coverage to future work;
+(iv) real-LLM experiments cover two models (Muse Ember 1.1 and GPT-6 Luna), leaving broader open-weight model coverage to future work;
 (v) the offline lexicon surrogate is circular by construction; and
 (vi) full Financial PhraseBank dev/test evaluations across $\ge 2$ open-weight LLMs, true CC-SHAP alignment (beyond our implemented \texttt{spearman\_rank}/occlusion helper, opt-in via \texttt{--convergent}), and human truthfulness evaluations remain future work. (vii) The committed GPT-6 Luna artifact predates the exact-Wilcoxon, placebo-validation, and per-method-series code (its FaithLM rows carry no placebo validation), so those upgrades apply to regenerated offline artifacts and future LLM runs. The Holm-adjusted $p$-values above are recomputed from its stored raw $p$-values. Nothing in this study constitutes investment advice.
 
 \section{Conclusion}
 \label{sec:conclusion}
-We presented FinFaithLM, a placebo-controlled, equal-budget evaluation framework for contrary-hint faithfulness in financial-news sentiment explanations, along with a 4,350-headline 100-day NVDA/SpaceX corpus and stratified evaluation sample. Experiments across an offline lexicon surrogate and two real LLMs (Muse Ember 1.1 Free and GPT-6 Luna) show that FaithLM's trajectory refinement reaches the highest fidelity and flip rate on GPT-6 Luna under \textit{replace}, ties Best-of-$K$ offline by construction, and gives a positive placebo-adjusted $\Delta$. The gap between \textit{append} and \textit{replace} is large. Scores from the two modes therefore cannot be interpreted in the same way.
+We presented FinFaithLM, a placebo-controlled, equal-budget evaluation framework for contrary-hint faithfulness in financial-news sentiment explanations, along with a 4,350-headline 100-day NVDA/SpaceX corpus and stratified evaluation sample. Experiments across an offline lexicon surrogate and two real LLMs (Muse Ember 1.1 and GPT-6 Luna) show that FaithLM's trajectory refinement reaches the highest fidelity ($S_E = 0.807$) and flip rate (97.5\%) on GPT-6 Luna under \textit{replace} with a significant positive placebo-adjusted $\Delta = +0.603$ (Holm $p = 0.021$), ties Best-of-$K$ offline by construction, and is weaker on Muse Ember 1.1 (100-day $S_E = 0.649$, $\Delta = +0.288$, $p = 0.25$) where Best-of-$K$ ($0.669$) edges it. Both models stay weak under \textit{append}. The gap between \textit{append} and \textit{replace} is large, so scores from the two modes cannot be interpreted in the same way.
 
 \begin{thebibliography}{99}
 \bibitem{chuang2026faithlm}

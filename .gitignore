@@ -1,6 +1,6 @@
 # FinFaithLM — .gitignore
 # Tracked deliverables that must stay in git (never delete these rules' subjects):
-#   presentation.pdf, ResearchPaper/main.pdf, FaithfulorMerelyPersuasive.pdf  (built PDFs)
+#   presentation.pdf, ResearchPaper/main.pdf, FaithfulorMerelyPersuasive.pdf, FaithLM_2402.04678.pdf
 #   results/*.json, results/*.svg                                            (run outputs)
 #   data/*.jsonl                                                             (corpora)
 
@@ -61,6 +61,7 @@ _minted-*/
 !presentation.pdf
 !ResearchPaper/main.pdf
 !FaithfulorMerelyPersuasive.pdf
+!FaithLM_2402.04678.pdf
 
 # --- Generated result renders (keep results/*.json, *.svg and pdf/*.pdf tracked:
 #     presentation.tex embeds results/pdf/*.pdf, so they must be committable) ---
