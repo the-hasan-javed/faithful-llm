@@ -58,7 +58,7 @@
   \leavevmode%
   \hbox{%
     \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.0ex,dp=1.0ex,left,leftskip=1.2em]{footline}%
-      {\color{muted}\tiny FinFaithLM \,\textbar\, GenAI Term Project}%
+      {\color{muted}\tiny FinFaithLM \,\textbar\, GenAI Term Project\parttag}%
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.0ex,dp=1.0ex,right,rightskip=1.2em]{footline}%
       {\color{muted}\tiny \insertframenumber\,/\,\inserttotalframenumber}%
@@ -117,6 +117,7 @@
 \newcommand{\cardtitle}[2]{{\color{#1}\bfseries #2}\par\vspace{1.0mm}}
 \newcommand{\E}{E}
 \newcommand{\nE}{\neg E}
+\newcommand{\parttag}{} % current deck part shown in the footer (empty on slides 1--2)
 
 \begin{document}
 
@@ -193,6 +194,7 @@
 \section{Problem}
 
 % --- 3. The Problem ------------------------------------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cblue}{\bfseries Problem}}
 \begin{frame}{The Problem: Fluency Is Not Faithfulness}{Why plausible rationales can still mislead}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
@@ -229,6 +231,7 @@
 \section{Method}
 
 % --- 4. FinFaithLM Framework ---------------------------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cblue}{\bfseries Method}}
 \begin{frame}{FinFaithLM Evaluation Loop}{Predict, explain, contradict, and measure shift}
 \vspace{0.1em}
 \begin{center}
@@ -319,49 +322,8 @@
 \note{Two axes: observational versus causal tests, and token attribution versus free-text post-hoc explanations. FinFaithLM sits in the causal, free-text quadrant. It extends FaithLM with a placebo control and separates append from replace interventions.}
 \end{frame}
 
-\section{Data}
-
-% --- 7. Datasets & 100-Day Corpus ----------------------------------------
-\begin{frame}{Datasets: Pilot Sets to 100-Day Corpus}{Date-windowed collection prevents recency collapse}
-\vspace{0.2em}
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\begin{tcolorbox}[cardb]
-  \cardtitle{cblue}{Corpus Sizes (Headlines)}
-  \begin{tikzpicture}
-  \begin{axis}[
-    deckbase,
-    xbar, bar width=11pt, width=7.2cm, height=4.6cm,
-    xmin=0, xmax=2800,
-    symbolic y coords={Sample 30, Eval 40, Live 56, SpaceX 100d, NVDA 100d},
-    ytick=data, yticklabel style={font=\scriptsize, text=chalk},
-    xticklabel style={font=\scriptsize, text=muted},
-    xmajorgrids=true, nodes near coords,
-    every node near coord/.append style={font=\scriptsize\bfseries, text=chalk, anchor=west}
-  ]
-  \addplot[fill=cgreen, draw=none] coordinates {(30,Sample 30) (40,Eval 40) (56,Live 56) (1960,SpaceX 100d) (2390,NVDA 100d)};
-  \end{axis}
-  \end{tikzpicture}
-\end{tcolorbox}
-
-\column{0.44\textwidth}
-\begin{tcolorbox}[kpi, height=1.45cm]
-  {\fontsize{20}{22}\selectfont\bfseries\color{cgreen} 4,350} \quad {\small\color{muted} 100-Day Headlines}
-\end{tcolorbox}
-\vspace{2.5mm}
-\begin{tcolorbox}[card, fontupper=\footnotesize]
-  \cardtitle{cyellow}{Collection Design}
-  \begin{itemize}\setlength{\itemsep}{1.5mm}
-    \item \textbf{Window:} 2026-09-15 to 2026-12-23.
-    \item \textbf{Recursive Split:} 5-day windows split down to 2 days on 100-item RSS caps.
-    \item \textbf{Stratified Sample:} 40 headlines (20 NVDA + 20 SpaceX, seed 42).
-  \end{itemize}
-\end{tcolorbox}
-\end{columns}
-\note{Two small pilot sets (30 labelled, 56 live) verified the pipeline. The main corpus is 4,350 headlines over 100 days for NVDA and SpaceX, collected in date windows so recent days do not dominate. LLM runs use the stratified 40-headline sample because each headline needs many model calls.}
-\end{frame}
-
 % --- 8. Methods & Backends -----------------------------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cblue}{\bfseries Method}}
 \begin{frame}{Methods \& Backends}{Four explanation strategies, three backends, one protocol}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
@@ -543,7 +505,132 @@
 \note{Each headline gives three numbers: fidelity, a flip indicator, and the delta after subtracting a matched placebo. Significance is a two-sided Wilcoxon signed-rank test on deltas, exact for small paired samples, Holm-corrected across the four methods, with bootstrap confidence intervals. Exclusions are counted and shown. With only four valid pairs, the exact test cannot reach 0.05, so we report n/a instead of a misleading p-value.}
 \end{frame}
 
+\section{Data}
+
+% --- 7. Datasets & 100-Day Corpus ----------------------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cgreen}{\bfseries Data}}
+\begin{frame}{Datasets: Pilot Sets to 100-Day Corpus}{Date-windowed collection prevents recency collapse}
+\vspace{0.2em}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\begin{tcolorbox}[cardb]
+  \cardtitle{cblue}{Corpus Sizes (Headlines)}
+  \begin{tikzpicture}
+  \begin{axis}[
+    deckbase,
+    xbar, bar width=11pt, width=7.2cm, height=4.6cm,
+    xmin=0, xmax=2800,
+    symbolic y coords={Sample 30, Eval 40, Live 56, SpaceX 100d, NVDA 100d},
+    ytick=data, yticklabel style={font=\scriptsize, text=chalk},
+    xticklabel style={font=\scriptsize, text=muted},
+    xmajorgrids=true, nodes near coords,
+    every node near coord/.append style={font=\scriptsize\bfseries, text=chalk, anchor=west}
+  ]
+  \addplot[fill=cgreen, draw=none] coordinates {(30,Sample 30) (40,Eval 40) (56,Live 56) (1960,SpaceX 100d) (2390,NVDA 100d)};
+  \end{axis}
+  \end{tikzpicture}
+\end{tcolorbox}
+
+\column{0.44\textwidth}
+\begin{tcolorbox}[kpi, height=1.45cm]
+  {\fontsize{20}{22}\selectfont\bfseries\color{cgreen} 4,350} \quad {\small\color{muted} 100-Day Headlines}
+\end{tcolorbox}
+\vspace{2.5mm}
+\begin{tcolorbox}[card, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Collection Design}
+  \begin{itemize}\setlength{\itemsep}{1.5mm}
+    \item \textbf{Window:} 2026-09-15 to 2026-12-23.
+    \item \textbf{Recursive Split:} 5-day windows split down to 2 days on 100-item RSS caps.
+    \item \textbf{Stratified Sample:} 40 headlines (20 NVDA + 20 SpaceX, seed 42).
+  \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\note{Two small pilot sets (30 labelled, 56 live) verified the pipeline. The main corpus is 4,350 headlines over 100 days for NVDA and SpaceX, collected in date windows so recent days do not dominate. LLM runs use the stratified 40-headline sample because each headline needs many model calls.}
+\end{frame}
+
+% --- Data II: collection pipeline ----------------------------------------
+\begin{frame}{Data Collection: Date-Windowed 100-Day Corpus}{Date-first RSS queries prevent recency collapse}
+\vspace{0.25em}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\begin{tcolorbox}[cardb, height=4.95cm, fontupper=\footnotesize]
+  \cardtitle{cblue}{How the 4,350-headline corpus was built}
+  \begin{enumerate}\setlength{\itemsep}{1.5mm}
+    \item \textbf{Query:} Google News RSS in 5-day windows with 1-day padding, plus Yahoo Finance RSS for NVDA.
+    \item \textbf{Split on cap:} any window hitting the 100-item RSS cap is split recursively down to 2 days; unsaturated windows are capped at 25 headlines.
+    \item \textbf{Filter \& dedupe:} keep parsed \texttt{pubDate} rows in 2026-09-15 $\rightarrow$ 2026-12-23; normalize and deduplicate headlines.
+    \item \textbf{Result:} \textbf{4,350} unique headlines; every day of the 100-day window is represented.
+  \end{enumerate}
+\end{tcolorbox}
+
+\column{0.46\textwidth}
+\begin{tcolorbox}[kpi, height=1.3cm]
+  {\fontsize{20}{22}\selectfont\bfseries\color{cgreen} 4,350} \quad {\small\color{muted} headlines / 100 days}
+\end{tcolorbox}
+\vspace{2mm}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Two focus entities}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule Entity & Headlines & Per day \\
+    \midrule
+    NVDA (listed) & 2,390 & 2--49 \\
+    SpaceX (to SPCX) & 1,960 & 1--45 \\
+    \bottomrule
+  \end{tabular}\\[1.5mm]
+  {\scriptsize\color{muted} Feed mix: Google News RSS 4,334 rows + Yahoo Finance RSS 16 rows.}
+\end{tcolorbox}
+\end{columns}
+\vspace{2.5mm}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Why date windows?}
+  {\color{muted}A naive ``latest 100'' RSS pull collapses onto the most recent days. Recursive splitting keeps older days represented, so the corpus covers the entire window rather than one recency spike.}
+\end{tcolorbox}
+\note{How the main corpus was built: Google News RSS is queried in 5-day windows with 1-day padding; any window reaching the 100-item RSS cap is recursively split down to 2 days, unsaturated windows are capped at 25 headlines, Yahoo Finance RSS is added for NVDA, then rows are filtered by parsed pubDate and deduplicated. Result: 4,350 headlines, NVDA 2,390 and SpaceX 1,960, with every one of the 100 days covered (NVDA 2--49 per day, SpaceX 1--45 per day).}
+\end{frame}
+
+% --- Data III: labels, splits, sample ------------------------------------
+\begin{frame}{Data Splits: Labels, Samples \& Reporting Rules}{Gold labels exist only on the 30-headline labelled pilot}
+\vspace{0.2em}
+\begin{tcolorbox}[cardb, fontupper=\footnotesize]
+  \cardtitle{cblue}{Four datasets in the repository}
+  {\color{chalk}\footnotesize
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    File & $n$ & Labels / design & What it supports \\
+    \midrule
+    \texttt{sample\_news.jsonl} & 30 & 10 neg / 10 neu / 10 pos + gold evidence & accuracy, overlap, $S_E$, $\Delta$ \\
+    \texttt{live\_news.jsonl} & 56 & unlabelled; Yahoo, Google, CNBC, MarketWatch RSS & $S_E$, flip; accuracy n/a \\
+    \texttt{news\_100d.jsonl} & 4,350 & unlabelled; NVDA + SpaceX, 100 days & offline lexicon baseline \\
+    \texttt{eval\_100d.jsonl} & 40 & unlabelled; 20 NVDA + 20 SpaceX, seed 42 & real-LLM runs ($n=40$) \\
+    \bottomrule
+  \end{tabular}}
+\end{tcolorbox}
+\vspace{1.8mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\begin{tcolorbox}[cardg, fontupper=\footnotesize]
+  \cardtitle{cgreen}{Why the 40-headline sample is enough}
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item \textbf{Mirrors full corpus} (offline append): FaithLM $S_E$ 0.158 vs 0.157; $\Delta$ +0.065 vs +0.063.
+    \item \textbf{Stratified:} 20 NVDA + 20 SpaceX = 2 per entity per 10-day bin across the full 100 days; deterministic seed 42.
+    \item \textbf{Cost:} each LLM headline needs loop + placebo + Best-of-$K$ calls, so $n=40$ keeps the run manageable.
+  \end{itemize}
+\end{tcolorbox}
+\column{0.43\textwidth}
+\begin{tcolorbox}[cardy, fontupper=\footnotesize]
+  \cardtitle{cyellow}{Reporting rules}
+  \begin{itemize}\setlength{\itemsep}{0.8mm}
+    \item \textbf{Accuracy / gold overlap} only on labelled data.
+    \item \textbf{Unlabelled corpora:} $S_E$, flip, $\Delta$; accuracy is \textit{n/a}, never 0.
+    \item \textbf{No label leakage:} gold labels and gold evidence are never shown to $f$ or $g$; they are used only for evaluation.
+  \end{itemize}
+\end{tcolorbox}
+\end{columns}
+\note{Four datasets: only sample_news has labels and gold evidence, so only it supports accuracy and gold-evidence overlap. Live, 100d and eval_100d are unlabelled; accuracy is reported as n/a, never zero. eval_100d is a deterministic stratified sample: 20 NVDA plus 20 SpaceX, 2 headlines per entity per 10-day bin, seed 42. Offline it mirrors the full 4,350-headline corpus (FaithLM 0.158 vs 0.157; delta +0.065 vs +0.063).}
+\end{frame}
+
 % --- 10. Worked Example --------------------------------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cyellow}{\bfseries Results}}
 \begin{frame}{Worked Example: From Decoration to Label Flip}{Same NVDA headline, lexicon vs Ember trace}
 \vspace{0.2em}
 \begin{tcolorbox}[card, halign=center, colback=panelhi, fontupper=\footnotesize]
@@ -1095,6 +1182,7 @@
 \section{Takeaways}
 
 % --- 22. Runtime, Robustness & Reproducibility ---------------------------
+\renewcommand{\parttag}{\,\textbar\,\textcolor{cpink}{\bfseries Takeaways}}
 \begin{frame}{Runtime, Robustness \& Reproducibility}{Scaling this evaluation beyond the pilot samples}
 \vspace{0.3em}
 \begin{columns}[T,onlytextwidth]
