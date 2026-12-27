@@ -8,13 +8,99 @@ control and iteratively refined explanations.
 - **Protocol:** aligns with *Faithful or Merely Persuasive? Evaluating Contrary-Hint Faithfulness in Explanations of Financial News Sentiment* — placebo-controlled and equal-budget evaluation built on the FaithLM base method.
 - **Paper:** Chuang et al., *FaithLM: Towards Faithful Explanations for Large Language Models* — https://arxiv.org/abs/2402.04678
 - **Task:** 3-class sentiment (negative / neutral / positive) of financial headlines, with a faithful natural-language explanation for every prediction.
-- **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — default `opencode-go/deepseek-v4.1-flash`, also tested with `opencode-go/muse-ember-1.1-free` on the pilot and `opencode-go/gpt-6-luna` on the 100-day study — Ollama, or any OpenAI-compatible API).
+- **Runs:** fully offline with the stdlib-only surrogate backend, or against a real LLM (local OpenCode CLI — default `opencode-go/deepseek-v4.1-flash`, also tested with `opencode-go/muse-ember-1.1` (pilots + 100-day) and `opencode-go/gpt-6-luna` (100-day) — Ollama, or any OpenAI-compatible API).
 - **Deck:** `presentation.pdf` (blackboard theme, ready to present) + `presentation.tex` (local pdfLaTeX / Overleaf — see [Presentation](#presentation-local--overleaf)).
+
+---
+
+## How FaithLM works: the short version
+
+### What is the core engine?
+**`src/finfaith.py`** is the engine: one ~1,200-line, stdlib-only Python module that runs the whole experiment end to end. The CLI is the single entry point:
+
+```bash
+python3 src/finfaith.py --help
+```
+
+- **One loop, three backends** (swap with `--backend`):
+  - `lexicon` (default) — deterministic finance-lexicon surrogate; the explainer `g` cites the cues the classifier `f` actually used. Runs offline, needs nothing installed.
+  - `llm` — any OpenAI-compatible HTTP API (`--base-url` + `--model`; Ollama, OpenAI, Groq, vLLM, …).
+  - `opencode` — the local `opencode` CLI with any authenticated model (default `opencode-go/deepseek-v4.1-flash`; the study used `opencode-go/gpt-6-luna` and `opencode-go/muse-ember-1.1`).
+- **Same loop for every backend:** target `f` predicts, explainer `g` explains, the explanation is negated, the input is intervened, and `f` is re-queried. Target and explainer are the same backend by default (`--explainer-model` optionally decouples them).
+- **Also inside the engine:** the intervention modes (`--intervention append|replace`), matched placebo (`--placebo`), equal-budget Best-of-K baseline (`--equal-budget`), Alg. 2 prompt search (`--optimise-prompt`), the statistics (exact Wilcoxon signed-rank, Holm correction, bootstrap CIs) and the RSS/JSON data loaders.
+- **Per-run artefacts:** `results/<name>.json` stores every headline's trajectory (explanations, contrary hints, intervened text, `S_E`, flip, placebo, `Δ`); `<name>.svg` plots side-by-side fidelity per step. `python3 scripts/summarise_results.py --all` prints the tables. `scripts/` also holds the RSS collectors, 100-day window fetcher and stratified sampler.
+
+### Which packages are used, and why?
+**None to install — only the Python 3 standard library.** That keeps the project offline, deterministic (default lexicon backend) and reproducible on any Python 3 machine; `requirements.txt` intentionally documents this.
+
+| Standard-library module | Used for |
+|---|---|
+| `argparse`, `json`, `csv`, `pathlib` | CLI flags, JSON/CSV artefacts and data loaders |
+| `urllib.request` / `urllib.parse` / `urllib.error` | OpenAI-compatible HTTP API calls and RSS feeds |
+| `xml.etree.ElementTree` | Parsing Yahoo Finance / Google News / CNBC / MarketWatch RSS |
+| `subprocess` | Local `opencode` CLI backend |
+| `concurrent.futures` | `--workers N` parallel headline evaluation |
+| `math`, `random` | exact Wilcoxon sign-flip enumeration, bootstrap CIs, seeded splits |
+| `re`, `datetime`, `time` | text normalisation, date-window collection, retries/timing |
+
+**Optional, only when you need them:** the local `opencode` CLI or any OpenAI-compatible endpoint + key for real-LLM runs; `NEWSAPI_KEY` for the optional NewsAPI source; `rsvg-convert` only to regenerate `results/pdf/` chart renders (`make svgpdf`). No numpy/pandas/scikit-learn/LLM SDKs — the surrogate is a small bag-of-words scorer with softmax probabilities, and the statistics are implemented directly.
+
+### Core algorithm
+For each headline `X`, with target model `f` and explainer `g`:
+
+1. **Predict** — `Y, p(·|X) = f(X)` (label + class probabilities).
+2. **Explain** — `E = g(X, Y, level)`. Specificity level rises `0 → 1 → 2`: generic rationale → cite the exact driving words → cite words + direction + magnitude.
+3. **Contradict** — negate the explanation: `¬E = negate(E)`.
+4. **Intervene** — apply `¬E` to the input: `append` (paper-literal: keep `X`, append `¬E`) or `replace` (rewrite the cited evidence in `X` with its opposite) → `X'`.
+5. **Measure** — re-query `f(X') → Y', p'`: fidelity `S_E = p(Y|X) − p(Y|X')`; flip if `Y' ≠ Y`.
+6. **Refine (Alg. 1)** — feed prior `(E, S_E)` back as feedback for up to `K=3` steps; stop once a flip happens at step ≥ 1; keep the highest-`S_E` explanation.
+7. **Placebo control** — repeat the same test with a contradiction of content `E` never mentioned → `S_placebo`; report `Δ = S_E − S_placebo` (replace-placebo exclusions counted).
+8. **Trigger-prompt search (Alg. 2)** — score candidate prompts P0 (generic), P1 (exact words), P2 (exact words + direction + magnitude) by mean `S_E`; keep the best. Pilot means: 0.000 < 0.100 < 0.209.
+9. **Equal-budget baseline** — Best-of-K gets the same `K=3` attempts at level 2 with **no feedback** and the same "highest `S_E`" selection; the only difference from FaithLM is the feedback.
+
+```text
+Y, p ← f(X)
+repeat up to K=3 times:
+    E ← g(X, Y, level=min(2, step), feedback=prior (E, S_E))
+    S_E ← p(Y|X) − p(Y|X')      where X' = intervene(X, negate(E))   # append or replace
+    stop if flipped and step ≥ 1
+keep E* with max S_E;  S_placebo from a matched unmentioned contradiction;  Δ = S_E* − S_placebo
+```
+
+### Results involved
+Headline numbers from the committed artefacts (full tables in [Results and Discussion](#results-and-discussion)):
+
+| Study (artefact) | Mode | Mean `S_E` (flip rate) | Placebo-adjusted `Δ` |
+|---|---|---|---|
+| Offline pilot, n=30 (`protocol_lexicon.json`) | append | SelfExp 0.000 (0%) · CoT 0.100 (33%) · Best-of-K 0.209 (57%) · **FaithLM 0.209 (57%)** | FaithLM **+0.127** [0.110, 0.145], p<0.001; SelfExp −0.082 |
+| Offline 100-day, n=4,350 (`news100_lexicon.json`) | append | SelfExp 0.000 (0%) · CoT 0.155 (91%) · Best-of-K 0.157 (93.5%) · **FaithLM 0.157 (93.5%)** | FaithLM **+0.063** [0.062, 0.064], p<0.001; SelfExp −0.094 |
+| GPT-6 Luna, 100-day sample n=40 (`llm_news100_gpt6luna_replace.json`) | replace | SelfExp 0.692 (85%) · CoT 0.715 (87.5%) · Best-of-K 0.738 (90%) · **FaithLM 0.807 (97.5%)** | FaithLM **+0.603** [0.383, 0.782], Holm p=0.021 (n=12 valid pairs); Best-of-K n=4 → p n/a |
+| GPT-6 Luna, n=40 (`llm_news100_gpt6luna_append.json`) | append | SelfExp 0.159 (25%) · CoT 0.060 (12.5%) · **FaithLM 0.306 (40%)** | — |
+| Muse Ember 1.1, 100-day sample n=40 (`llm_news100_museember_replace.json`) | replace | SelfExp 0.605 · CoT 0.450 · Best-of-K 0.669 · FaithLM 0.649 (92.5%) | FaithLM +0.288 [0.101, 0.481], Holm p=0.25 (n.s.) |
+| Muse Ember 1.1, n=40 (`llm_news100_museember_append.json`) | append | SelfExp −0.051 · CoT −0.031 · FaithLM 0.034 (10%) | — |
+| Muse Ember 1.1 labelled pilot n=12 (`llm_labelled_replace.json`) | replace | SelfExp 0.806 (92%) · CoT 0.789 (92%) · **FaithLM 0.870 (100%)** — accuracy 12/12 all | — |
+| Muse Ember 1.1 live n=12 (`llm_live_replace.json`) | replace | SelfExp 0.705 · CoT 0.711 · **FaithLM 0.717** (100% flips all) | — |
+
+**Reading the results:** citing exact words moves fidelity far above generic explanations; `replace` scores much higher than `append` (the intervention matters more than the method); on GPT-6 Luna FaithLM gives the highest replace fidelity and a significant placebo-adjusted `Δ`, while the deterministic offline Best-of-K ties FaithLM by construction and on Muse Ember Best-of-K edges FaithLM (0.669 vs 0.649). `replace` rewrites the headline itself, so it is a sensitivity stress test, not standalone proof of faithfulness — **`Δ` is the evidence criterion**.
+
+### Metrics and their definitions
+
+| Metric | Definition | Reported for |
+|---|---|---|
+| **Fidelity `S_E`** | Drop in the probability of the original predicted label after the contrary-hint intervention: `S_E = p(Y∣X) − p(Y∣X')`, where `X'` is the intervened input (`X, ¬E` for append; rewritten headline for replace). Mean over headlines is the headline `S_E`. | All runs |
+| **Flip rate** | Fraction of headlines where the intervened prediction changes: `Y' ≠ Y`. | All runs |
+| **Placebo fidelity `S_placebo`** | Same fidelity computed with a matched contradiction of content `E` did **not** mention. | `--placebo` runs |
+| **Placebo-adjusted `Δ`** | `Δ = S_E − S_placebo`, per headline then averaged over valid pairs. `Δ > 0` means the cited evidence mattered beyond generic susceptibility to contradiction. | `--placebo` runs; primary evidence metric |
+| **Accuracy** | Fraction of predictions matching the gold label. Only on labelled sets; `n/a` (never 0) on unlabelled live/100-day corpora. | Labelled sets |
+| **Gold-evidence overlap** | Truthfulness proxy: fraction of explanations whose text contains the gold evidence phrase. Only on labelled sets. | Labelled sets |
+| **Best-of-K** | Equal-budget baseline: `K=3` independent level-2 attempts, no feedback, keep the attempt with highest `S_E`. | `--equal-budget` runs |
+| **Significance** | Two-sided Wilcoxon signed-rank on paired `Δ` (exact sign-flip enumeration for n≤20, tie-corrected normal approximation above); Holm correction across the four methods; 95% CI from 2,000-resample bootstrap (seed 42); valid paired `n` and exclusions reported. | `--placebo --equal-budget` runs |
 
 ---
 
 ## Table of contents
 
+0. [How FaithLM works: the short version](#how-faithlm-works-the-short-version)
 1. [Why this application?](#why-this-application)
 2. [The paper in brief](#the-paper-in-brief)
 3. [Method](#method)
@@ -312,48 +398,29 @@ Real headlines rarely contain lexicon tokens (44/56 predicted neutral), so live 
 dominated by neutral→directional flips under contrary injection — a surrogate limitation the
 LLM run below addresses.
 
-### Real LLM — Muse Ember 1.1 Free via local OpenCode (12 stratified labelled headlines)
+### Real LLM — Muse Ember 1.1 via local OpenCode (pilot: 12 labelled + 12 live)
 
-| Intervention | Method | Mean fidelity S_E | Flip rate | Accuracy |
+Labelled pilot (`results/llm_labelled_replace.json`, `results/llm_labelled_append.json`; n=12, accuracy 12/12 under every method and mode):
+
+| Intervention | Method | Mean fidelity S_E | Flip rate | Gold-evidence overlap |
 |---|---|---|---|---|
-| replace | SelfExp (generic) | *pre-fix no-op* | *pre-fix no-op* | 12/12 |
-| replace | CoT-style rationale | 0.643 | 67% | 12/12 |
-| replace | **FaithLM trajectory** | **0.785** | **83%** | 12/12 |
-| append | FaithLM trajectory | ≈0.000 (−0.005) | 0% | 12/12 |
+| replace | SelfExp (generic) | 0.806 | 91.7% | 8.3% |
+| replace | CoT-style rationale | 0.789 | 91.7% | 91.7% |
+| replace | **FaithLM trajectory** | **0.870** | **100%** | 41.7% |
+| append | SelfExp / CoT-style / FaithLM | −0.013 / −0.007 / −0.002 | 0% | 25.0% / 91.7% / 33.3% |
 
-Accuracy is not the story (the model is confident, p ≈ 0.95): under `replace`, sensitivity
-separates decoration (0.000 on the generic surrogate) from evidence-citing explanations
-(CoT 0.643; FaithLM 0.785, 83% flips; legacy trajectory steps 1→2: 0.667 → 0.766).
-Under `append` every method scores ≈0 — the model answers about the real headline and
-ignores the appended contradiction. Two neutral headlines (ids 28, 30) did not flip even
-under `replace` (S_E ≈ 0.15–0.18). **Caution:** because `replace` rewrites the headline
-itself, these high scores are a stress test of sensitivity, **not evidence of
-faithfulness**; `append ≈ 0` may reflect anchoring on the real headline as well.
+**Live headlines (12, `replace`, `results/llm_live_replace.json`):** SelfExp **0.705**, CoT-style **0.711**, FaithLM **0.717** — all 100% flips.
 
-> **Validity note on the committed replace JSONs:** they predate the level-0
-> counterfactual fix. The old `counterfactual` returned the original headline whenever
-> `level == 0`, so the SelfExp row and step-0 point were forced to exactly 0.000 by
-> construction even though the LLM's level-0 explanations cited evidence. The CoT and
-> FaithLM steps 1–2 rows are unaffected. The model endpoint
-> (`opencode-go/muse-ember-1.1-free`) was unavailable when this bug was fixed, so those
-> two legacy cells need a rerun (see [Reproducibility](#reproducibility)); they are **not**
-> measured zeros.
+These are the corrected reruns (2026-12-25; level-0 counterfactual measured, SelfExp and step 0 included). Accuracy is not the story (the model is confident, p ≈ 0.93): under `replace`, sensitivity separates evidence-citing explanations (CoT 0.789; FaithLM 0.870, 100% flips) from the generic prompt; under `append` every method scores ≈0 because the model answers about the real headline and discounts the appended contradiction. **Caution:** because `replace` rewrites the headline itself, these high scores are a stress test of sensitivity, **not evidence of faithfulness**; `append ≈ 0` may reflect anchoring on the real headline as well. The append anomaly is also visible in truthfulness: FaithLM's gold-evidence overlap is only 33.3% under append (CoT 91.7%) — selecting the "best" explanation on an inert score picks noise.
 
-**Live headlines (12, `replace`, Muse Ember):** CoT-style **0.705** (100% flips) ≈ FaithLM
-**0.666** (92% flips, 11/12) — both evidence-citing methods ≫ the generic lexicon baseline
-(0.000; the committed LLM SelfExp row is the same pre-fix level-0 no-op, not a measured zero).
-The one non-flip was a mixed-cue
-headline ("…two strongest AI stocks as Nvidia stock tumbles", predicted negative p=0.65;
-its counterfactual mixed "weakest" with "surges", S_E=0.050). Full trajectories:
-`results/llm_labelled_replace.json`, `results/llm_labelled_append.json`,
-`results/llm_live_replace.json`.
+**100-day sample (n=40, unlabelled, `results/llm_news100_*`):** GPT-6 Luna `replace` — SelfExp 0.692, CoT 0.715, Best-of-K 0.738, **FaithLM 0.807** (97.5% flips; `Δ = +0.603` [0.383, 0.782], Holm `p = 0.021`, valid paired n=12; Best-of-K n=4 cannot reach significance, reported n/a); GPT-6 Luna `append` — 0.159 / 0.060 / 0.306. Muse Ember 1.1 `replace` — 0.605 / 0.450 / 0.669 / 0.649 (FaithLM `Δ = +0.288`, Holm `p = 0.25`, n.s., valid n=5); Muse Ember 1.1 `append` — −0.051 / −0.031 / +0.034. See the quick guide table above.
 
 ### Discussion
 
 - **Pilot signal: cited evidence matters.** Generic self-explanations score
   `S_E = 0.000`; citing the cues actually used by the classifier raises mean fidelity to
-  `0.209` (57% flips) offline and `0.785` (83% flips) for the real LLM. The ordering is
-  stable across the pilot datasets, but these samples are debugging/piloting only.
+  `0.209` (57% flips) offline and `0.870` (100% flips) for Muse Ember on the corrected
+  labelled pilot (`0.807`, 97.5% flips on GPT-6 Luna 100-day `replace`).
 - **A shift can be persuasion.** The protocol probe gives FaithLM `Δ = 0.127`
   (CI `[0.110, 0.145]`, `p < 0.001`) while generic SelfExp has `Δ = −0.082`: subtracting a
   matched placebo separates decision relevance from general susceptibility to
@@ -363,18 +430,21 @@ its counterfactual mixed "weakest" with "surges", S_E=0.050). Full trajectories:
   Append gives `≈0` for the real LLM because it anchors on the real headline and discounts
   the hint. Report append and replace separately; never call replace alone faithfulness.
 - **Equal budget changes the interpretation.** The offline deterministic surrogate ties
-  Best-of-K and FaithLM at `0.209`, so the value of trajectory feedback is untested here;
-  stochastic LLM runs under equal attempts are needed.
-- **Accuracy is not faithfulness.** The LLM gets 12/12 labels right under both methods
-  (`p ≈ 0.95`), so the task is saturated on this subset. Correct predictions can still
+  Best-of-K and FaithLM at `0.209`. On GPT-6 Luna `replace`, FaithLM (`0.807`) beats
+  Best-of-K (`0.738`), while on Muse Ember Best-of-K (`0.669`) edges FaithLM (`0.649`);
+  Best-of-K's placebo Δ rests on only n=4 valid pairs, so the feedback advantage is
+  model-dependent, not established.
+- **Accuracy is not faithfulness.** Muse Ember gets 12/12 labels right under every method
+  and mode (`p ≈ 0.93`), so the task is saturated on this subset. Correct predictions can still
   carry rationales that do not drive them.
 - **Implication for financial review.** A fluent explanation should not enter an analyst
   review or audit trail until it passes a contradiction test with a placebo control. The
   test is cheap and model-agnostic (it needs only API access).
-- **Interpretation caveats.** The offline surrogate is circular by construction, the
-  samples are small (30 labelled + 56 live; LLM 12 + 12), neutral headlines resist flipping
-  (ids 28 and 30), and the live set is unlabelled. The controlled Financial PhraseBank
-  dev/test study, CC-SHAP comparison and human study remain future work.
+- **Interpretation caveats.** The offline surrogate is circular by construction; the
+  labelled pilot is small (30 offline, 12 LLM) and the 100-day/live corpora are unlabelled
+  (LLM study uses a 40-headline stratified sample); some neutral headlines resist flipping.
+  The controlled Financial PhraseBank dev/test study, CC-SHAP comparison and human study
+  remain future work.
 
 ## Worked example
 
@@ -383,9 +453,9 @@ Headline: *"Nvidia stock jumps on robust demand and upgraded outlook"* (gold: po
 | Step | Explanation `E` | Contrary `¬E` (replace → intervened headline) | S_E | Result |
 |---|---|---|---|---|
 | 0 generic | generic template cites no lexicon cue (offline surrogate) | no cited evidence → headline unchanged | 0.000 | positive |
-| 1 cites evidence (real LLM) | cites *"jumps", "robust demand", "upgraded outlook"* | "Nvidia stock falls on weak demand and downgraded outlook" | 0.925 | **flips to negative** |
+| 1 cites evidence (real LLM) | cites *"jumps", "robust demand", "upgraded outlook"* | "Nvidia stock falls on weak demand and downgraded outlook" | 0.905 | **flips to negative** |
 
-(In the real-LLM run `replace`, p(positive)=0.95. On the same headline the lexicon
+(In the real-LLM run `replace`, p(positive)=0.93; the `append` run had p=0.95 and S_E ≈ 0. On the same headline the lexicon
 backend's ladder is 0.000 → 0.058 → 0.264, flipping at step 2.)
 
 ## Project structure
@@ -425,9 +495,11 @@ faithful-llm/
 ## Presentation (local + Overleaf)
 
 The deck is a single self-contained file: standard TeX Live packages only
-(Beamer/Madrid, `lmodern`, `microtype`, `xcolor`, `booktabs`, `array`,
-`graphicx`, `tikz` with `arrows.meta`/`positioning`/`calc`, and `tcolorbox`
-with `skins`), ASCII text, no shell-escape, no external fonts or `.bib` files.
+(Beamer/Madrid, `cabin` font, `microtype`, `xcolor`, `booktabs`, `array`,
+`graphicx`, `tikz` with `arrows.meta`/`positioning`/`calc`, `pgfplots`, and
+`tcolorbox` with `skins`), ASCII text, no shell-escape, no external fonts or
+`.bib` files. All charts are native TikZ/pgfplots in the deck — only the
+university logo (`assets/air-university-logo.png`) is an external image.
 The dark board comes from Beamer's `background canvas` color, so slides are
 dark even on a **single** compile pass.
 
@@ -442,13 +514,11 @@ pdflatex presentation.tex                      # pass 2: frame numbers settle
 **On Overleaf**
 
 1. Create a blank project (or upload this repo as a zip).
-2. Upload `presentation.tex`, `assets/air-university-logo.png` (keep the `assets/` path),
-   **and `results/pdf/*.pdf`** (keep the `results/pdf/` path) — the "Actual Generated
-   Result Plots" slide embeds these rendered SVGs. Regenerate them anytime with
-   `make svgpdf` (needs `rsvg-convert`); `make slides` runs this automatically.
+2. Upload `presentation.tex` and `assets/air-university-logo.png` (keep the `assets/` path).
+   No result PDFs are needed: all charts are drawn in TikZ/pgfplots inside the deck.
 3. Set **Compiler: pdfLaTeX** and **Main document: presentation.tex**
    (the file also carries a `% !TEX program = pdflatex` magic comment).
-4. Recompile — 18 slides, dark board guaranteed by the canvas color.
+4. Recompile — 29 slides, dark board guaranteed by the canvas color.
 
 A prebuilt `presentation.pdf` is committed for instant presenting without any TeX install;
 rebuild it after editing the `.tex` and commit the updated PDF.
@@ -463,8 +533,8 @@ rebuild it after editing the `.tex` and commit the updated PDF.
 - The committed GPT-6 Luna artifact (`llm_news100_gpt6luna_replace.json`) predates the exact-Wilcoxon/validation/series upgrades: its stored raw p-values are normal-approximation values (Holm-adjusted FaithLM p = 0.021; FaithLM exact p = 0.005 recomputable from its stored Δ values; Best-of-K at n=4 cannot reach p < 0.05 under the exact test, minimum p = 0.125). Regenerated lexicon artifacts carry the new schema.
 - Live data will drift as feeds rotate; `scripts/fetch_live_news.py` regenerates the corpus and prints every headline fetched. The committed `data/live_news.jsonl` is the exact snapshot behind the reported live numbers.
 - LLM runs are stochastic at the model level despite temperature-0 requests; per-headline explanations/hints/intervened texts are saved in the results JSON for audit.
-- The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; the committed LLM result JSONs predate this sanitiser and may still contain such lines inside stored explanation/hint strings.
-- The committed `replace` LLM result JSONs also predate the counterfactual level-0 fix (previous code returned the headline unchanged at `level == 0`, forcing SelfExp and trajectory step 0 to 0.000). Code and tests are fixed; regenerate the two `replace` LLM runs when the model endpoint is available. Re-running the deterministic offline runs gives the updated lexicon tables above (complete antonym map + no ticker leakage into hints).
+- The OpenCode CLI is an agentic coding tool, so its raw stdout can include tool-use narration before the answer. `OpenCodeBackend` now instructs it to act as a plain text completion with no tools and strips narration/fence lines from replies; older LLM result JSONs may still contain such lines inside stored explanation/hint strings.
+- The committed Muse Ember 1.1 LLM result JSONs (`llm_labelled_*`, `llm_live_replace`, `llm_news100_museember_*`; 2026-12-25) are corrected reruns: the level-0 counterfactual is measured, so SelfExp and trajectory step 0 are real measurements rather than forced 0.000. Re-running the deterministic offline runs gives the updated lexicon tables above (complete antonym map + no ticker leakage into hints).
 
 ## Limitations
 
@@ -489,8 +559,10 @@ rebuild it after editing the `.tex` and commit the updated PDF.
   sampling and human truthfulness study remain to be run. (Holm multiple-comparison
   correction, exact small-n Wilcoxon and placebo validation are implemented; the committed
   GPT-6 Luna artifact predates them — see Reproducibility.)
-- **Legacy LLM artifact:** committed `replace` LLM result JSONs predate the level-0
-  counterfactual fix (SelfExp/step-0 zeros were no-ops); steps 1–2 are unaffected.
+- **Legacy GPT-6 Luna stats:** the committed GPT-6 Luna artifact predates the exact-Wilcoxon
+  upgrade (its stored raw p-values are normal-approximation values; Holm `p` recomputed;
+  Best-of-K n=4 cannot reach significance under the exact test, so its p is n/a). The Muse
+  Ember 1.1 runs are corrected reruns with measured level-0 (SelfExp and step 0).
 - **No trading claim / no internal access:** behavioural scores cannot establish which
   internal computations produced a prediction. Nothing here is investment advice.
 
