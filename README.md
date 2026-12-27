@@ -70,6 +70,16 @@ repeat up to K=3 times:
 keep E* with max S_E;  S_placebo from a matched unmentioned contradiction;  Δ = S_E* − S_placebo
 ```
 
+### How `p(Y|X)` is obtained
+
+| Backend | How the probability is computed |
+|---|---|
+| `lexicon` (offline surrogate) | Sum positive and negative lexicon-cue weights in the text (`pos`, `neg`), form logits `[neg·0.35, 0.35, pos·0.35]` for negative / neutral / positive, and apply a softmax. `p(Y∣X)` is the softmax probability of the predicted label. |
+| `llm` (OpenAI-compatible API) | The prompt asks for JSON `{"label": ..., "confidence": 0-100}`; the confidence is clamped to `[0.34, 0.98]` and mapped to a distribution: predicted label gets `c`, the other two labels split `(1−c)/2`. With `--logprobs`, label-token log-probabilities (when the API returns them) are softmaxed into the distribution instead. |
+| `opencode` (local CLI) | Same JSON prompt and parser as `llm`; the CLI reply is parsed for `label` and `confidence`. |
+
+After the intervention, the same backend is re-queried on `X'`; `p(Y∣X')` is the probability it assigns to the **original** label `Y` (even if the new argmax label `Y'` is different). Then `S_E = p(Y∣X) − p(Y∣X')`, and `p(Y∣X)` from this step is stored as the per-headline `prob` in the result JSON. LLM confidences are self-reported, so they are treated as probabilities but not assumed perfectly calibrated.
+
 ### Results involved
 Headline numbers from the committed artefacts (full tables in [Results and Discussion](#results-and-discussion)):
 
